@@ -52,7 +52,9 @@ def gen(trace_id: str | None, wait_s: int = 90) -> dict | None:
 psql = L.psql
 
 
-print(f"── run {st.get('run_id')}{' (FAULT)' if st.get('fault') else ''} · Langfuse {L.state().get('version', '4.75.0')}")
+_image = subprocess.run(["docker", "inspect", "-f", "{{.Config.Image}}", f"{L.PROJECT}-langfuse-web-1"],
+                       capture_output=True, text=True).stdout.strip()
+print(f"── run {st.get('run_id')}{' (FAULT)' if st.get('fault') else ''} · Langfuse {_image.rsplit(':', 1)[-1] or '?'}")
 
 # 1. Only base URL and key change: s1 --------------------------------------------------------------
 c = calls["s1-sdk-basic"]
@@ -185,10 +187,13 @@ if controls:
     check(r["before"] == [200, 200] and r["reached"] and r["calls"] == 1, "revocation: the first call after revoke gets 401",
           f"401 after {r['after_s']} s on call {r['calls']}")
     d = controls["role_change"]
+    # 4.75.0 deleted the keys on the role change (the key stopped on the next call); 4.88.0 keeps them
+    # (langfuse/langfuse#20067: "Role downgrades keep user-bound keys"). These checks are for 4.88.0.
     check(d["before"] == 200 and d["to_viewer"]["reached"] and d["to_viewer"]["calls"] == 1,
-          "role change to VIEWER: the user key stops on the next call", f"401 after {d['to_viewer']['after_s']} s")
-    check(d["key_rows_after_viewer"] == 0, "role change to VIEWER deletes the user's gateway keys", f"api_keys rows left: {d['key_rows_after_viewer']}")
-    check(d["old_key_after_restore"] == 401 and d["new_key"] == 200, "role back to AI_GATEWAY: the old key stays dead, a new key works",
+          "role change to VIEWER: the user key is refused on the next call",
+          f"{d['to_viewer'].get('status')} after {d['to_viewer']['after_s']} s on call {d['to_viewer']['calls']}: {d['to_viewer'].get('last', '')[:80]}")
+    check(d["key_rows_after_viewer"] == 1, "role change to VIEWER keeps the user's gateway key row", f"api_keys rows left: {d['key_rows_after_viewer']}")
+    check(d["old_key_after_restore"] == 200 and d["new_key"] == 200, "role back to AI_GATEWAY: the old key works again, a new key works",
           f"old {d['old_key_after_restore']} · new {d['new_key']}")
     u = controls["usage_mode"]
     g = gen(u["trace_id"])

@@ -845,3 +845,11 @@ UI:
   - `2026-11-29 16:12:57 | bob-laptop | sk-lf-...f6ab | B Bob | No expiration | No budget | 21 minutes ago | All models | team: data +1`
 - **carol** · keys · `/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys` → [081-b13-end-carol-keys.jpg](screens/081-b13-end-carol-keys.jpg)
   - `carol-laptop | C Carol | Unlimited`
+
+## after the run — the reset dialog again
+
+The run's captures of the reset dialogs (056, 059) caught them while fading in. After the run, on the same stack, the admin opened Bob's **Reset budget** dialog once more and pressed **Cancel** (nothing was reset); 16-screens.mjs now waits 500 ms for the dialog.
+
+- **admin** · menu → [082-b11-reset-dialog-recaptured-admin-menu.jpg](screens/082-b11-reset-dialog-recaptured-admin-menu.jpg)
+- **admin** · dialog → [083-b11-reset-dialog-recaptured-admin-reset-dialog.jpg](screens/083-b11-reset-dialog-recaptured-admin-reset-dialog.jpg)
+  - dialog: “Reset user budget? Close Resets Bob's spend to $0 for this period. Their budget limit stays unchanged. Cancel Reset budget”

@@ -201,7 +201,7 @@ What it needs on a self-hosted instance: a Redis of the gateway's own for the sp
 
 ![Edit key budget: reset period Never, email alerts at 85, 95 and 100 %](results/budgets/screens/051-b10-thresholds-alice-edit-dialog.jpg)
 
-![Reset user budget?, opened from the row menu](results/budgets/screens/056-b11-admin-resets-bob-admin-reset-dialog.jpg)
+![Reset user budget?, opened from the row menu (captured again after the run and cancelled: the run's capture caught it fading in)](results/budgets/screens/083-b11-reset-dialog-recaptured-admin-reset-dialog.jpg)
 
 ![The 85 % warning in Mailpit](results/budgets/screens/070-b13-mailpit-mailpit-message-1.jpg)
 
@@ -502,7 +502,7 @@ Alice의 0.0398 USD는 거의 전부 Claude Code 호출 한 번입니다. Claude
 
 ![Edit key budget: 초기화 주기 Never, 85·95·100 % 이메일 알림](results/budgets/screens/051-b10-thresholds-alice-edit-dialog.jpg)
 
-![행 메뉴에서 연 Reset user budget?](results/budgets/screens/056-b11-admin-resets-bob-admin-reset-dialog.jpg)
+![행 메뉴에서 연 Reset user budget?(실행 중 캡처는 다이얼로그가 나타나는 도중이라, 실행 뒤 같은 화면을 다시 열어 찍고 취소했습니다)](results/budgets/screens/083-b11-reset-dialog-recaptured-admin-reset-dialog.jpg)
 
 ![Mailpit에 온 85 % 경고](results/budgets/screens/070-b13-mailpit-mailpit-message-1.jpg)
 

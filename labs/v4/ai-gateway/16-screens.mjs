@@ -5,7 +5,7 @@
 // Protocol: one JSON command per stdin line, one JSON reply per stdout line.
 //   {"cmd":"login","as":"carol","email":…,"password":…}         sign in one more account
 //   {"cmd":"shot","step":"b01-key-budget","views":{"admin":["users","keys"],"alice":["keys"]}}
-//   {"cmd":"reset","as":"admin","tab":"users","row":"Bob","step":…}  Reset budget from the row menu
+//   {"cmd":"reset","as":"admin","tab":"users","row":"Bob","step":…}  Reset budget from the row menu ("dry":true: Cancel)
 //   {"cmd":"edit","as":"alice","tab":"keys","row":"alice-warn","step":…}  open Edit budget, shoot, close
 //   {"cmd":"traces","as":"admin","tab":"users","row":"Bob","step":…}  Show traces from the row menu
 //   {"cmd":"mail","step":…,"ids":[…]}                                 Mailpit inbox and the given messages
@@ -97,7 +97,13 @@ const handlers = {
     await page.getByRole("menuitem", { name: "Reset budget" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.waitFor();
+    await page.waitForTimeout(500); // the dialog fades in
     shots.push({ who: c.as, view: "dialog", file: await snap(page, c.step, c.as, "reset-dialog", false), text: (await dialog.innerText()).replace(/\s+/g, " ") });
+    if (c.dry) {
+      // Look only: Cancel, nothing is reset.
+      await dialog.getByRole("button", { name: "Cancel" }).click();
+      return { shots };
+    }
     await dialog.getByRole("button", { name: "Reset budget" }).click();
     await dialog.waitFor({ state: "hidden", timeout: 15000 });
     await settle(page);

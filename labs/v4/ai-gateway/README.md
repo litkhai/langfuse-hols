@@ -12,6 +12,8 @@
 
 **Follow-ups verified on 2026-11-05** ([#91](https://github.com/litkhai/langfuse-hols/issues/91)): LiteLLM in front of the gateway ([12-chain-check.py](12-chain-check.py) 6 PASS, 2 INFO; a wrong upstream key fails 5), the gateway through the Helm chart 2.2.3 on kind with Traefik TLS and two replicas ([14-helm-check.py](14-helm-check.py) 15 PASS; one replica fails 2), and the cosign signature of the LiteLLM image (verified; the rotated-out key does not verify). Model calls of the follow-ups: about 0.27 USD at Claude Haiku 4.5 list prices, most of it two 8,000-token streams and four Claude Code calls. See [LiteLLM in front of the gateway](#litellm-in-front-of-the-gateway) and [On Helm with TLS and two replicas](#on-helm-with-tls-and-two-replicas).
 
+**Spend budgets, verified end to end on 2026-11-29** ([#112](https://github.com/litkhai/langfuse-hols/issues/112)) with **Langfuse v4.88.0 web and worker / `langfuse/ai-gateway` 4.88.0 / SDK 4.17.0 / CH 26.8.22.13**, from empty volumes, real Claude Haiku 4.5 calls, Anthropic Python SDK 1.12.1, Claude Code 2.1.330, Docker 29.9.3, Compose v5.7.0, Python 3.12.14, Playwright 1.63.0: 01–05 again on 4.88.0 ([05-check.py](05-check.py) 34 PASS, 2 INFO; its fault run was not repeated), then [16-budgets.py](16-budgets.py) (13 scenarios, 81 screenshots of admin, alice, bob, carol and Mailpit) and [17-budgets-check.py](17-budgets-check.py): 33 PASS, 2 INFO; with injected faults 4 of them failed. Steps 06–15 were not re-run on 4.88.0; their lines above stay as measured on 4.75.0. Model calls of the run: 0.0299 USD (96 generations; 0.0279 of it one Claude Code call), as Langfuse priced them. Log: [results/budgets/run-log.md](results/budgets/run-log.md). See [Spend budgets, measured](#spend-budgets-measured-4880-2026-11-29).
+
 The gateway went into public beta with Langfuse v4.75.0 (released 2026-11-04). Apps and coding agents send their OpenAI or Anthropic requests to the gateway with a gateway key; the gateway swaps in the organization's provider key, forwards the request unchanged, and records the call as a Langfuse generation.
 
 ### The short answer
@@ -25,6 +27,8 @@ The gateway went into public beta with Langfuse v4.75.0 (released 2026-11-04). A
 | Model allowlist | **Works, by exact ID.** With only `claude-haiku-4-5-20251001` allowed, the model list shows only it and other models get `403`. The alias `claude-haiku-4-5` of the same model **also gets `403`**: the check compares strings. |
 | Key expiry, revocation | **Immediate.** An expired key got `401` on the first call after `expiresAt`; a revoked key on the first call after revoke (web evicts it from the resolve cache). |
 | Losing gateway access | **Deletes the person's keys.** Changing a member's role to VIEWER made their key fail on the next call, and the key row was gone. Changing the role back does not bring it back; they issue a new key. |
+| Losing gateway access, 4.88.0 (2026-11-29) | **Refuses the keys, keeps them.** After the role change to VIEWER the next call got `403 permission_error Gateway access forbidden`; the key row stayed, and once the role was back the same key worked again. |
+| Spend budgets, 4.88.0 (2026-11-29) | **Hard stop with `429`, soft at the edge.** Budgets per key, per user, per organization, and defaults for keys and users; a call that starts under the budget completes, so spend passes it by up to the calls in flight. Email alerts at 85, 95 and 100 %, Reset budget, and `503` for budgeted keys when the gateway's Redis is down. |
 | Audit logging | **Enterprise only on self-hosted.** Without a licence no audit record is written for key creation or revocation; with the licence both are recorded. On Langfuse Cloud the code always writes them (source, not tested here). |
 | SDK trace + gateway | **One trace.** With `traceparent` from a Langfuse SDK span, the gateway's generation got the app's trace ID and the app span as its parent. |
 
@@ -34,7 +38,7 @@ The gateway went into public beta with Langfuse v4.75.0 (released 2026-11-04). A
 flowchart LR
   dev["alice, bob<br/>Anthropic SDK, Claude Code<br/>user keys"] -->|"base URL + gateway key"| gw
   svc["checkout-service<br/>service account key<br/>langfuse-* headers, traceparent"] -->|"base URL + gateway key"| gw
-  gw["ai-gateway :18480<br/>langfuse/ai-gateway 4.75.0<br/>stateless"] -->|"resolve key<br/>(shared service key)"| web["Langfuse web :13000<br/>4.75.0"]
+  gw["ai-gateway :18480<br/>langfuse/ai-gateway 4.88.0<br/>stateless"] -->|"resolve key<br/>(shared service key)"| web["Langfuse web :13000<br/>4.88.0"]
   web -->|"provider key, ingestion grant"| gw
   gw -->|"x-api-key: provider key"| an["api.anthropic.com"]
   gw -.->|"generation (OTLP, upload token)"| web
@@ -44,8 +48,8 @@ flowchart LR
 
 | File | Does |
 |---|---|
-| [docker-compose.yml](docker-compose.yml) | Overlay on `_base/docker-compose.yml`: web and worker with the gateway variables, the `ai-gateway` container, host ports 13000 (web), 18480 (gateway), 18423 (ClickHouse HTTP); the other backends publish nothing |
-| [lib.sh](lib.sh) | `lab_compose`: the `_base` files plus the overlay as compose project `lf-gateway-lab`, Langfuse pinned to 4.75.0 for this project only |
+| [docker-compose.yml](docker-compose.yml) | Overlay on `_base/docker-compose.yml`: web and worker with the gateway variables, the `ai-gateway` container, host ports 13000 (web), 18480 (gateway), 18423 (ClickHouse HTTP); the other backends publish nothing. Since 2026-11-29 also `gateway-redis` (the gateway's spend counters, `noeviction`, AOF) and `mailpit` (the limit emails, UI on 18025), with SMTP set on web and worker |
+| [lib.sh](lib.sh) | `lab_compose`: the `_base` files plus the overlay as compose project `lf-gateway-lab`, Langfuse pinned to 4.88.0 for this project only (4.75.0 until 2026-11-29) |
 | [lablib.py](lablib.py) | NextAuth login and tRPC calls as the UI makes them, ClickHouse and Postgres queries, `.run/state.json` |
 | [01-up.sh](01-up.sh) | Generates the gateway service key and the ES256 signing key into `.run/` once, starts the project, waits for web `/api/public/health` and gateway `/health`, `/ready` |
 | [02-setup.py](02-setup.py) | Admin setup: two developers with the AI Gateway role, ingestion project and `FULL` mode, the Anthropic credential `anthropic-lab`, three gateway keys with metadata |
@@ -63,6 +67,8 @@ flowchart LR
 | [13-helm-up.sh](13-helm-up.sh) | kind cluster `lf-gateway-helm`, cert-manager v1.20.2, clickhouse-operator 0.0.8, Traefik 42.3.0, a self-signed CA, secrets into `.run/`, chart 2.2.3; restarts the worker once if it missed the default model prices |
 | [14-helm-check.py](14-helm-check.py) | 15 checks: what the chart deployed, TLS with and without the CA, SDK and Claude Code over HTTPS, pricing, a stream whose pod is deleted, a rolling restart, a pod deleted under traffic. `FAULT=1` runs on one replica |
 | [15-helm-down.sh](15-helm-down.sh) | Deletes the kind cluster; `--purge` also removes its secrets, CA and state in `.run/` |
+| [16-budgets.py](16-budgets.py) · [16-screens.mjs](16-screens.mjs) | Spend budgets with real calls, b1–b13 (below); 16-screens.mjs keeps admin, alice, bob and carol signed in (Playwright) and shoots each step, and clicks Edit budget, Reset budget and Show traces. Writes [results/budgets/](results/budgets/) |
+| [17-budgets-check.py](17-budgets-check.py) | 33 checks on the recorded results (a positive and a negative per scenario where it has both, the screenshots present). `FAULT=1` injects four faults |
 | [lab.yaml](lab.yaml) | Publishing keys: a card on the notes site (`web: true`, owner's choice 2026-11-05) |
 | [99-down.sh](99-down.sh) | Stops the project; `--purge` also removes its volumes and `.run/` |
 
@@ -86,6 +92,8 @@ labs/v4/ai-gateway/01-up.sh
 .venv-v4/bin/python labs/v4/ai-gateway/03-calls.py
 .venv-v4/bin/python labs/v4/ai-gateway/04-controls.py
 .venv-v4/bin/python labs/v4/ai-gateway/05-check.py
+PLAYWRIGHT=<path of playwright's index.mjs> .venv-v4/bin/python labs/v4/ai-gateway/16-budgets.py   # budgets, after 01–05; SCREENS=0 without screenshots
+.venv-v4/bin/python labs/v4/ai-gateway/17-budgets-check.py
 labs/v4/ai-gateway/06-ee-audit.sh                    # optional: needs LANGFUSE_EE_LICENSE_KEY
 labs/v4/ai-gateway/07-litellm-up.sh                  # LiteLLM comparison, after 01–05
 .venv-v4/bin/python labs/v4/ai-gateway/08-litellm-setup.py
@@ -158,11 +166,48 @@ Alice's 0.0398 USD is almost all the single Claude Code call: Claude Code sends 
 | Expiry | user key with `expiresAt` = creation + 40 s | 200 before; **401** on the first call after `expiresAt` (0.1 s later) |
 | Revocation | key used twice (cached lookup), then revoked | **401** on the first call after revoke |
 | Role change | bob AI_GATEWAY → VIEWER → AI_GATEWAY | 401 on the next call; his key row was **deleted**; after the role came back the old key stayed 401 and a newly issued key → 200 |
+| Role change, 4.88.0 (2026-11-29) | the same | **403** `permission_error Gateway access forbidden` on the next call (0.0 s); the key row **stays**; after the role came back the old key → 200, a new key → 200 |
 | Ingestion mode | one call in `USAGE` | usage and cost recorded, `input` and `output` empty, `langfuse.gateway.ingestion.mode = usage` |
 | Role scope | a member with the AI Gateway role calls `createConnection` | **403 FORBIDDEN** |
 | Audit log | create + revoke a key, without and with the EE licence | none without; `create`, `delete` in Postgres `audit_logs` with it |
 
 Expiry, revocation and the role change did not wait for the 60 s resolve cache: web evicts the key on revoke and on the role change, and caps a cached lookup at the key's `expiresAt`. Config and credential changes evict the organization's entries too. A role change only stops the key because Langfuse deletes it.
+
+On 4.88.0 the role change keeps the user's keys (langfuse/langfuse#20067: "Role downgrades keep user-bound keys") and refuses them on the next call with 403 instead of 401. The first two 04 runs on 4.88.0 polled for 401 and so reported the key as stopping only at their poll limits (60.5 and 90.6 s); a direct probe showed 403 from the first call on, and 04 now polls for the first non-200.
+
+### Spend budgets, measured (4.88.0, 2026-11-29)
+
+Budgets came with 4.83.0 (per key, per user, a Budgets page, defaults for keys and users) and grew up to 4.88.0: an organization budget (4.84.0, langfuse/langfuse#20460), email alerts at 85, 95 and 100 % of a budget (4.84.0, #20605), the reset period defaulting to *Never* (#20623), *Show traces* in the Budgets table (4.86.0, #20805) and *Reset budget* (4.87.0, #20735). Steps 16 and 17 run all of it with real calls. One call (15 input tokens, up to 5 output) counted 0.00004 USD, so the budgets are tiny.
+
+What it needs on a self-hosted instance: a Redis of the gateway's own for the spend counters (`LANGFUSE_AI_GATEWAY_REDIS_URL`; here `gateway-redis` with `noeviction` and AOF, as the gateway README asks, since total counters never expire), and `SMTP_CONNECTION_URL` plus `EMAIL_FROM_ADDRESS` on web and worker for the emails (here Mailpit). The Budgets page is under **AI Gateway → Budgets**; admins see a Users and an API keys tab and the organization budget, members only their own keys.
+
+| Step | What was done | Result |
+|---|---|---|
+| b1 key budget | alice puts a total budget of $0.0001 on alice-laptop, which had already spent $0.0282 | spend before the budget does not count; 200, 200, 200, then **429** `rate_limit_error This API key has spent $0.00 of its $0.00 total budget`; the counter stood at $0.00012, one call past the budget |
+| b2 concurrent | six calls at once on a $0.00003 budget (about one call) | all six 200, the next 429; the counter reached $0.00024, eight times the budget: the check runs before a call, spend is added after it |
+| b3 dropped stream | a stream closed after its first `content_block_delta`, then a complete one | the dropped stream counted $0.000026 (Anthropic reports input usage in `message_start`); the complete stream added its full cost |
+| b4 user budget | the admin gives bob a total of $0.00008; bob alternates his two keys | 200 on bob-laptop, 200 on bob-desk, then 429 on both: `This key's user has spent…` |
+| b5 who sets what | alice, AI Gateway role | a user budget on herself and a key default: `FORBIDDEN`; a budget on bob's key: `NOT_FOUND`; once the admin changed the budget on her key, changing or removing it: `FORBIDDEN` "A gateway admin set this key's spend budget, so only an admin can change it." |
+| b6 key default | the admin sets a key default of $0.00005 | checkout-service (no budget of its own) 200, 200, 429; its own budget of $0.01 replaces the default: 200 |
+| b7 user default | a daily user default of $0.00005; carol joins | 200, 200, 429 "The budget resets at 2026-11-30T00:00:00Z"; the counter's TTL was 27,499 s, to midnight UTC plus 10 minutes; removing the default: 200 at once |
+| b8 `NONE` mode | two calls on a key with a $0.02 budget | 200, 200; the key's counter did not change ($0.000147 before and after) |
+| b9 Redis down | `gateway-redis` stopped | a key with a budget: **503** `overloaded_error Gateway temporarily unavailable` in 207–530 ms; a key without one: 200; after the restart 200 and the counters still there (AOF) |
+| b10 alerts | two keys with the same budget ($0.0000222), alerts at 85/95/100 % on one and 100 % only on the other; one call each, 90 % of the budget | 85/95/100: a `WARNING` row at 85 % and two emails, *Gateway key "alice-warn" reached 85% of its budget*, to alice and the owner; 100 % only: no alert, no email |
+| b11 reset | alice tries to reset bob's user budget; the admin clicks **Reset budget** on Bob; alice resets her own key | alice: `FORBIDDEN`, bob still 429; the admin's reset moved `counting_started_at` (16:30:53 → 16:34:26 UTC), kept the limit, and bob got 200 on both keys; alice's own key went from 429 to 200 |
+| b12 organization budget | alice tries; the admin sets a total of $0.00002 | alice `FORBIDDEN`; checkout-service 200, then no-budget-service (no budget of its own) 429 "This organization has spent…"; removing it: 200 |
+| b13 emails | Mailpit | 17 emails: one per blocked key, user and the organization (to the key's owner or the user, and to the owner), the 85 % warning, three invitations; bob got a second limit email after the reset, when he reached the budget again |
+
+![Budgets, Users tab: Bob's budget reached (dot); the UI rounds to whole dollars, so the lab's budgets read $0 / $0](results/budgets/screens/053-b11-alice-may-not-reset-admin-users.jpg)
+
+![Edit key budget: reset period Never, email alerts at 85, 95 and 100 %](results/budgets/screens/051-b10-thresholds-alice-edit-dialog.jpg)
+
+![Reset user budget?, opened from the row menu](results/budgets/screens/056-b11-admin-resets-bob-admin-reset-dialog.jpg)
+
+![The 85 % warning in Mailpit](results/budgets/screens/070-b13-mailpit-mailpit-message-1.jpg)
+
+Every step was looked at by every account on a freshly loaded page; the step log [results/budgets/steps.md](results/budgets/steps.md) lists each screenshot with the table rows the page showed, and [16-budgets.json](results/budgets/16-budgets.json) has the values the checks read. The UI and the `429` message round to cents or dollars, so they show these sub-cent budgets as `$0 / $0`; the counters in Redis and the Postgres rows carry the exact values.
+
+Not run: weekly and monthly windows, a Redis Cluster, the `gateway.spend.usd` metric, budgets on OpenAI calls. Changes merged after the 4.88.0 release (langfuse/langfuse#21074, #21084) are not in it and were not tested.
 
 ### Compared with LiteLLM Proxy
 
@@ -238,7 +283,7 @@ A short stream finishes inside the 10 s `preStop` sleep, before the pod even get
 ### Gaps
 
 - **Allowlists match strings, not models.** The provider's model list gives dated IDs for older models (`claude-haiku-4-5-20251001`) and undated ones for newer models. Clients that send an alias get `403` once a credential has an explicit list, so allow the IDs your clients actually send, or tell clients to send the listed ID.
-- **Losing gateway access deletes keys.** A role change to VIEWER (or NONE) removes the person's user keys at once. Restoring the role does not restore them. Use service account keys for anything that must survive membership changes.
+- **Losing gateway access deletes keys** (4.75.0; 4.88.0 keeps them and refuses them with 403, see [Controls, measured](#controls-measured)). A role change to VIEWER (or NONE) removes the person's user keys at once. Restoring the role does not restore them. Use service account keys for anything that must survive membership changes.
 - **Audit records need the Enterprise licence on a self-hosted instance** (`isAuditLogEnabled`: Cloud always, self-hosted only with the `audit-logs` entitlement). Without it, key creation and revocation leave no trace.
 - **The OpenAI route was not run** (no OpenAI key). Responses, Chat Completions, Codex and Copilot are documented by Langfuse but not tested here.
 - **LiteLLM, not run:** its Enterprise features (SSO beyond 5 users, audit logs, per-key guardrails), Redis and more than one proxy instance, credentials stored in its database, budgets on users and teams, long streams and failures on LiteLLM's side.
@@ -256,6 +301,7 @@ A short stream finishes inside the 10 s `preStop` sleep, before the pod even get
 - LiteLLM (read 2026-11-05): [docs index](https://docs.litellm.ai/llms.txt) · [Virtual keys](https://docs.litellm.ai/docs/proxy/virtual_keys) · [Budgets, rate limits](https://docs.litellm.ai/docs/proxy/users) · [Customers / end users](https://docs.litellm.ai/docs/proxy/customers) · [Fallbacks](https://docs.litellm.ai/docs/proxy/reliability) · [Claude Code](https://docs.litellm.ai/docs/proxy/client_setup/claude_code) · [OpenTelemetry v2, `langfuse_otel`](https://docs.litellm.ai/docs/observability/opentelemetry_v2) · [Audit logs](https://docs.litellm.ai/docs/proxy/audit_logs) · [Docker image security](https://docs.litellm.ai/docs/proxy/docker_image_security) · [Oct 21, 2026 incident](https://docs.litellm.ai/blog/security-incident-oct-21-2026) · [security advisories](https://github.com/BerriAI/litellm/security/advisories) · [releases](https://github.com/BerriAI/litellm/releases) (v1.108.0, 2026-11-04)
 - Release and image: [langfuse v4.75.0](https://github.com/langfuse/langfuse/releases/tag/v4.75.0) (2026-11-04) · [`langfuse/ai-gateway` on Docker Hub](https://hub.docker.com/r/langfuse/ai-gateway) (tag 4.75.0)
 - Source read at v4.75.0: `ai-gateway/src/resolution/contracts.rs` (official provider origins), `ai-gateway/src/providers/mod.rs` (origin override only in tests), `web/src/features/ai-gateway/server/router.ts` (tRPC control plane), `web/src/features/ai-gateway/fns/isGatewayModelAllowed.ts` (exact match), `web/src/features/ai-gateway/server/apiKey/{gatewayApiKeyService,userBoundApiKeys}.ts` (revoke, delete on role change), `web/src/features/ai-gateway/server/availability.ts`, `web/src/features/audit-logs/isAuditLogEnabled.ts`
+- Read 2026-11-29 for the budgets: releases [v4.84.0](https://github.com/langfuse/langfuse/releases/tag/v4.84.0) to [v4.88.0](https://github.com/langfuse/langfuse/releases/tag/v4.88.0) (2026-11-26) and their pull requests #20460, #20605, #20623, #20735, #20805, #20067; source at v4.88.0: `web/src/features/ai-gateway/server/router.ts` (`createSpendLimits`, `setSpendLimits`, `resetSpendLimit`, `setDefaultSpendLimit`, `setOrganizationSpendLimit`), `server/spendLimits/gatewaySpendLimitService.ts` (who may change or reset what), `server/spendLimits/gatewaySpendLimitAlertService.ts`, `constants/gatewaySpendBudgetAlertThresholds.ts` (85, 95, 100; default 100), `packages/shared/prisma/schema.prisma` (`gateway_spend_limits`, `gateway_spend_limit_alerts`), `ai-gateway/README.md` (Budgets) and `ai-gateway/src/spend/` (counter keys, alerts)
 
 ---
 
@@ -266,6 +312,8 @@ A short stream finishes inside the 10 s `preStop` sleep, before the pod even get
 **LiteLLM Proxy와의 비교도 2026-11-05 처음부터 끝까지 검증했습니다.** 볼륨을 지우고 다시 돌린 두 번째 실행에서 01–05를 다시 돌렸고(05: 34 PASS, INFO 2개), 07–10단계로 **LiteLLM Proxy v1.108.0**(`ghcr.io/berriai/litellm:v1.108.0`)을 같은 Langfuse 프로젝트, Anthropic 키, 사람, 키 metadata로 돌렸습니다. [10-compare-check.py](10-compare-check.py)는 17개 검사를 통과했습니다(INFO 7개). 결함을 넣으면(서비스가 `x-litellm-end-user-id`를, 앱이 `traceparent`를 빠뜨림) 그중 2개가 실패합니다. 두 번째 실행에서 06은 다시 돌리지 않았습니다. 두 번째 실행의 모델 호출 비용: 게이트웨이 0.040 USD, LiteLLM 0.014 USD. [LiteLLM Proxy와 비교](#litellm-proxy와-비교)를 보세요.
 
 **후속 확인도 2026-11-05 검증했습니다**([#91](https://github.com/litkhai/langfuse-hols/issues/91)). LiteLLM을 게이트웨이 앞에 잇는 구성([12-chain-check.py](12-chain-check.py) 6 PASS, INFO 2개, 위쪽 키를 틀리게 넣으면 5개 실패), kind 위 Helm 차트 2.2.3과 Traefik TLS, replica 2개인 게이트웨이([14-helm-check.py](14-helm-check.py) 15 PASS, replica 1개면 2개 실패), LiteLLM 이미지의 cosign 서명(검증됨, 교체 전 키로는 검증 안 됨)입니다. 후속 확인의 모델 호출 비용은 Claude Haiku 4.5 정가 기준 약 0.27 USD로, 대부분 8,000토큰 스트림 두 번과 Claude Code 호출 네 번입니다. [LiteLLM을 게이트웨이 앞에 잇기](#litellm을-게이트웨이-앞에-잇기)와 [Helm, TLS, replica 2개](#helm-tls-replica-2개)를 보세요.
+
+**지출 예산은 2026-11-29 처음부터 끝까지 검증했습니다**([#112](https://github.com/litkhai/langfuse-hols/issues/112)). 대상은 **Langfuse v4.88.0 web·worker / `langfuse/ai-gateway` 4.88.0 / SDK 4.17.0 / CH 26.8.22.13**이고, 빈 볼륨에서 시작해 Claude Haiku 4.5를 실제로 호출했습니다(Anthropic Python SDK 1.12.1, Claude Code 2.1.330, Docker 29.9.3, Compose v5.7.0, Python 3.12.14, Playwright 1.63.0). 4.88.0에서 01–05를 다시 돌렸고([05-check.py](05-check.py) 34 PASS, INFO 2개, 결함 주입 실행은 다시 하지 않음), 이어서 [16-budgets.py](16-budgets.py)(시나리오 13개, admin·alice·bob·carol·Mailpit 스크린샷 81장)와 [17-budgets-check.py](17-budgets-check.py)를 돌렸습니다. 17은 33개 검사를 통과했고(INFO 2개), 결함을 넣으면 그중 4개가 실패합니다. 06–15단계는 4.88.0에서 다시 돌리지 않았으므로 위의 해당 문단은 4.75.0 측정값 그대로입니다. 이 실행의 모델 호출 비용은 Langfuse 계산으로 0.0299 USD였습니다(generation 96개, 그중 0.0279는 Claude Code 호출 한 번). 로그: [results/budgets/run-log.md](results/budgets/run-log.md). [지출 예산, 측정값](#지출-예산-측정값4880-2026-11-29)을 보세요.
 
 게이트웨이는 Langfuse v4.75.0(2026-11-04 출시)과 함께 공개 베타가 됐습니다. 앱과 코딩 에이전트가 OpenAI나 Anthropic 요청을 게이트웨이 키와 함께 게이트웨이로 보내면, 게이트웨이가 조직의 공급자 키로 바꿔 끼워 요청을 그대로 넘기고, 그 호출을 Langfuse generation으로 기록합니다.
 
@@ -280,6 +328,8 @@ A short stream finishes inside the 10 s `preStop` sleep, before the pod even get
 | 모델 허용 목록 | **정확한 ID로만 동작합니다.** `claude-haiku-4-5-20251001`만 허용하면 모델 목록에 그것만 보이고 다른 모델은 `403`입니다. 같은 모델의 별칭 `claude-haiku-4-5`도 **`403`입니다**. 문자열을 비교하기 때문입니다. |
 | 키 만료, 폐기 | **즉시.** 만료된 키는 `expiresAt` 뒤 첫 호출부터, 폐기한 키는 폐기 뒤 첫 호출부터 `401`이었습니다(web이 resolve 캐시에서 지웁니다). |
 | 게이트웨이 권한을 잃으면 | **그 사람의 키가 삭제됩니다.** 멤버의 역할을 VIEWER로 바꾸자 다음 호출부터 키가 실패했고, 키 행이 사라졌습니다. 역할을 되돌려도 키는 돌아오지 않으며 새로 발급해야 합니다. |
+| 게이트웨이 권한을 잃으면, 4.88.0(2026-11-29) | **키는 남기고 거부합니다.** 역할을 VIEWER로 바꾸자 다음 호출이 `403 permission_error Gateway access forbidden`이었고, 키 행은 그대로였습니다. 역할을 되돌리자 같은 키가 다시 동작했습니다. |
+| 지출 예산, 4.88.0(2026-11-29) | **`429`로 확실히 막고, 경계에서는 조금 넘칩니다.** 키별·사용자별·조직 예산과 키·사용자 기본 예산이 있습니다. 예산 안에서 시작한 호출은 끝까지 가므로, 진행 중이던 호출만큼 예산을 넘을 수 있습니다. 85·95·100 % 이메일 알림, 예산 초기화(Reset budget)가 있고, 게이트웨이 Redis가 죽으면 예산이 걸린 키는 `503`입니다. |
 | 감사 로그 | **셀프호스팅에서는 Enterprise 전용.** 라이선스가 없으면 키 생성과 폐기에 감사 기록이 남지 않고, 라이선스가 있으면 둘 다 남습니다. Langfuse Cloud에서는 코드상 항상 기록합니다(소스 확인, 실행하지 않음). |
 | SDK trace + 게이트웨이 | **trace 하나.** Langfuse SDK span의 `traceparent`를 넘기면 게이트웨이 generation이 앱의 trace ID를 쓰고 앱 span을 부모로 삼았습니다. |
 
@@ -289,7 +339,7 @@ A short stream finishes inside the 10 s `preStop` sleep, before the pod even get
 flowchart LR
   dev["alice, bob<br/>Anthropic SDK, Claude Code<br/>사용자 키"] -->|"base URL + 게이트웨이 키"| gw
   svc["checkout-service<br/>서비스 계정 키<br/>langfuse-* 헤더, traceparent"] -->|"base URL + 게이트웨이 키"| gw
-  gw["ai-gateway :18480<br/>langfuse/ai-gateway 4.75.0<br/>상태 없음"] -->|"키 확인<br/>(공유 service key)"| web["Langfuse web :13000<br/>4.75.0"]
+  gw["ai-gateway :18480<br/>langfuse/ai-gateway 4.88.0<br/>상태 없음"] -->|"키 확인<br/>(공유 service key)"| web["Langfuse web :13000<br/>4.88.0"]
   web -->|"공급자 키, 기록 권한"| gw
   gw -->|"x-api-key: 공급자 키"| an["api.anthropic.com"]
   gw -.->|"generation (OTLP, upload token)"| web
@@ -299,8 +349,8 @@ flowchart LR
 
 | 파일 | 하는 일 |
 |---|---|
-| [docker-compose.yml](docker-compose.yml) | `_base/docker-compose.yml` 위의 overlay: 게이트웨이 변수를 넣은 web과 worker, `ai-gateway` 컨테이너, 호스트 포트 13000(web), 18480(게이트웨이), 18423(ClickHouse HTTP). 나머지 백엔드는 포트를 열지 않습니다 |
-| [lib.sh](lib.sh) | `lab_compose`: `_base` 파일과 overlay를 compose 프로젝트 `lf-gateway-lab`으로 묶고, 이 프로젝트에만 Langfuse 4.75.0을 고정 |
+| [docker-compose.yml](docker-compose.yml) | `_base/docker-compose.yml` 위의 overlay: 게이트웨이 변수를 넣은 web과 worker, `ai-gateway` 컨테이너, 호스트 포트 13000(web), 18480(게이트웨이), 18423(ClickHouse HTTP). 나머지 백엔드는 포트를 열지 않습니다. 2026-11-29부터 `gateway-redis`(게이트웨이 지출 카운터, `noeviction`, AOF)와 `mailpit`(한도 이메일, UI는 18025)도 있고, web과 worker에 SMTP를 설정합니다 |
+| [lib.sh](lib.sh) | `lab_compose`: `_base` 파일과 overlay를 compose 프로젝트 `lf-gateway-lab`으로 묶고, 이 프로젝트에만 Langfuse 4.88.0을 고정(2026-11-29 전까지는 4.75.0) |
 | [lablib.py](lablib.py) | UI와 같은 방식의 NextAuth 로그인과 tRPC 호출, ClickHouse·Postgres 조회, `.run/state.json` |
 | [01-up.sh](01-up.sh) | 게이트웨이 service key와 ES256 서명 키를 `.run/`에 한 번 만들고, 프로젝트를 띄워 web `/api/public/health`와 게이트웨이 `/health`, `/ready`를 기다립니다 |
 | [02-setup.py](02-setup.py) | 관리자 설정: AI Gateway 역할의 개발자 두 명, 기록 프로젝트와 `FULL` 모드, Anthropic 자격 증명 `anthropic-lab`, metadata가 붙은 게이트웨이 키 세 개 |
@@ -318,6 +368,8 @@ flowchart LR
 | [13-helm-up.sh](13-helm-up.sh) | kind 클러스터 `lf-gateway-helm`, cert-manager v1.20.2, clickhouse-operator 0.0.8, Traefik 42.3.0, 자체 서명 CA, `.run/`의 비밀값, 차트 2.2.3. worker가 기본 모델 가격을 못 읽었으면 한 번 재시작 |
 | [14-helm-check.py](14-helm-check.py) | 15개 검사: 차트가 배포한 것, CA 있이·없이 TLS, HTTPS로 SDK와 Claude Code, 가격 계산, 처리 중인 파드를 지운 스트림, rolling restart, 트래픽 중 파드 삭제. `FAULT=1`은 replica 1개로 |
 | [15-helm-down.sh](15-helm-down.sh) | kind 클러스터를 지웁니다. `--purge`는 `.run/`의 비밀값, CA, 상태까지 |
+| [16-budgets.py](16-budgets.py) · [16-screens.mjs](16-screens.mjs) | 실제 호출로 지출 예산 b1–b13(아래). 16-screens.mjs가 admin·alice·bob·carol을 로그인한 채로 두고(Playwright) 단계마다 화면을 찍으며, Edit budget·Reset budget·Show traces는 화면에서 누릅니다. 결과는 [results/budgets/](results/budgets/) |
+| [17-budgets-check.py](17-budgets-check.py) | 기록된 결과에 대한 33개 검사(양성·음성이 둘 다 있는 시나리오는 하나씩, 스크린샷 존재). `FAULT=1`은 결함 네 개를 넣습니다 |
 | [lab.yaml](lab.yaml) | 게시 키: notes 사이트의 실습 카드(`web: true`, 2026-11-05 소유자 결정) |
 | [99-down.sh](99-down.sh) | 프로젝트를 멈춥니다. `--purge`는 볼륨과 `.run/`까지 지웁니다 |
 
@@ -341,6 +393,8 @@ labs/v4/ai-gateway/01-up.sh
 .venv-v4/bin/python labs/v4/ai-gateway/03-calls.py
 .venv-v4/bin/python labs/v4/ai-gateway/04-controls.py
 .venv-v4/bin/python labs/v4/ai-gateway/05-check.py
+PLAYWRIGHT=<playwright의 index.mjs 경로> .venv-v4/bin/python labs/v4/ai-gateway/16-budgets.py   # 지출 예산, 01–05 뒤. SCREENS=0이면 스크린샷 없이
+.venv-v4/bin/python labs/v4/ai-gateway/17-budgets-check.py
 labs/v4/ai-gateway/06-ee-audit.sh                    # 선택: LANGFUSE_EE_LICENSE_KEY 필요
 labs/v4/ai-gateway/07-litellm-up.sh                  # LiteLLM 비교, 01–05 다음에
 .venv-v4/bin/python labs/v4/ai-gateway/08-litellm-setup.py
@@ -413,11 +467,48 @@ Alice의 0.0398 USD는 거의 전부 Claude Code 호출 한 번입니다. Claude
 | 만료 | `expiresAt` = 생성 + 40초인 사용자 키 | 만료 전 200, `expiresAt` 뒤 첫 호출(0.1초 뒤)부터 **401** |
 | 폐기 | 두 번 써서(조회가 캐시됨) 폐기 | 폐기 뒤 첫 호출부터 **401** |
 | 역할 변경 | bob AI_GATEWAY → VIEWER → AI_GATEWAY | 다음 호출부터 401, 키 행이 **삭제됨**. 역할을 되돌린 뒤에도 옛 키는 401이고, 새로 발급한 키 → 200 |
+| 역할 변경, 4.88.0(2026-11-29) | 위와 같음 | 다음 호출(0.0초)부터 **403** `permission_error Gateway access forbidden`, 키 행은 **남음**. 역할을 되돌리자 옛 키 → 200, 새 키 → 200 |
 | 기록 모드 | `USAGE`에서 호출 한 번 | 사용량과 비용은 기록, `input`과 `output`은 비어 있음, `langfuse.gateway.ingestion.mode = usage` |
 | 역할 범위 | AI Gateway 역할 멤버가 `createConnection` 호출 | **403 FORBIDDEN** |
 | 감사 로그 | EE 라이선스 없이와 있이 키 생성 + 폐기 | 없이는 기록 없음, 있으면 Postgres `audit_logs`에 `create`, `delete` |
 
 만료, 폐기, 역할 변경은 60초 resolve 캐시를 기다리지 않았습니다. web이 폐기와 역할 변경 때 키를 캐시에서 지우고, 캐시된 조회를 키의 `expiresAt`까지로 자릅니다. 설정과 자격 증명을 바꿔도 그 조직의 캐시가 지워집니다. 역할 변경으로 키가 멈추는 것은 Langfuse가 키를 지우기 때문입니다.
+
+4.88.0에서는 역할을 바꿔도 사용자 키가 남고(langfuse/langfuse#20067: "Role downgrades keep user-bound keys"), 다음 호출부터 401이 아니라 403으로 거부됩니다. 4.88.0에서 처음 두 번 돌린 04는 401만 기다렸기 때문에 키가 poll 한도(60.5초, 90.6초)에서야 멈춘 것처럼 기록했습니다. 직접 찔러 보니 첫 호출부터 403이었고, 지금의 04는 200이 아닌 첫 응답을 기다립니다.
+
+### 지출 예산, 측정값(4.88.0, 2026-11-29)
+
+예산은 4.83.0에서 들어왔고(키별·사용자별 예산, Budgets 페이지, 키·사용자 기본 예산) 4.88.0까지 계속 늘었습니다. 조직 예산(4.84.0, langfuse/langfuse#20460), 예산의 85·95·100 %에서 보내는 이메일 알림(4.84.0, #20605), 기본 초기화 주기 *Never*(#20623), Budgets 표의 *Show traces*(4.86.0, #20805), *Reset budget*(4.87.0, #20735)입니다. 16·17단계가 이 모두를 실제 호출로 돌립니다. 호출 한 번(입력 15토큰, 출력 최대 5토큰)이 0.00004 USD로 잡혀서 예산도 아주 작게 잡았습니다.
+
+셀프호스팅에서 필요한 것은 두 가지입니다. 지출 카운터를 둘 게이트웨이 전용 Redis(`LANGFUSE_AI_GATEWAY_REDIS_URL`. 여기서는 `gateway-redis`이고, total 카운터는 만료되지 않으므로 게이트웨이 README대로 `noeviction`과 AOF를 켰습니다), 그리고 이메일을 보낼 web·worker의 `SMTP_CONNECTION_URL`과 `EMAIL_FROM_ADDRESS`(여기서는 Mailpit)입니다. Budgets 페이지는 **AI Gateway → Budgets**에 있습니다. 관리자는 Users·API keys 탭과 조직 예산을 보고, 멤버는 자기 키만 봅니다.
+
+| 단계 | 한 일 | 결과 |
+|---|---|---|
+| b1 키 예산 | alice가 이미 $0.0282를 쓴 alice-laptop에 총액 $0.0001 예산을 겁니다 | 예산 전에 쓴 금액은 세지 않습니다. 200, 200, 200 뒤 **429** `rate_limit_error This API key has spent $0.00 of its $0.00 total budget`. 막힐 때 카운터는 $0.00012로, 한 호출만큼 넘었습니다 |
+| b2 동시 호출 | 호출 한 번 정도인 $0.00003 예산에 6건을 한꺼번에 | 6건 모두 200, 다음 호출은 429. 카운터는 예산의 8배인 $0.00024까지 올랐습니다. 검사는 호출 전에, 지출 반영은 호출 뒤에 일어납니다 |
+| b3 끊긴 스트림 | 첫 `content_block_delta` 뒤에 닫은 스트림, 이어서 끝까지 받은 스트림 | 끊긴 스트림도 $0.000026이 잡혔습니다(Anthropic은 입력 사용량을 `message_start`에 보냅니다). 끝까지 받은 스트림은 비용 전체가 더해졌습니다 |
+| b4 사용자 예산 | 관리자가 bob에게 총액 $0.00008. bob이 키 두 개를 번갈아 씁니다 | bob-laptop 200, bob-desk 200, 그다음 두 키 모두 429: `This key's user has spent…` |
+| b5 누가 무엇을 | AI Gateway 역할의 alice | 자기 사용자 예산과 키 기본 예산: `FORBIDDEN`. bob의 키에 예산: `NOT_FOUND`. 관리자가 alice 키의 예산을 바꾼 뒤 그 예산의 변경·삭제: `FORBIDDEN` "A gateway admin set this key's spend budget, so only an admin can change it." |
+| b6 키 기본 예산 | 관리자가 키 기본 예산 $0.00005 | 자체 예산이 없는 checkout-service가 200, 200, 429. 자체 예산 $0.01을 주자 기본 예산 대신 그것이 적용되어 200 |
+| b7 사용자 기본 예산 | 하루 $0.00005인 사용자 기본 예산, carol 합류 | 200, 200, 429 "The budget resets at 2026-11-30T00:00:00Z". 카운터 TTL은 27,499초로 UTC 자정 + 10분까지였습니다. 기본 예산을 지우자 곧바로 200 |
+| b8 `NONE` 모드 | 예산 $0.02인 키로 두 번 호출 | 200, 200. 키의 카운터는 그대로였습니다(전후 모두 $0.000147) |
+| b9 Redis 중단 | `gateway-redis` 정지 | 예산이 걸린 키: 207–530 ms 만에 **503** `overloaded_error Gateway temporarily unavailable`. 예산 없는 키: 200. 다시 띄운 뒤 200이고 카운터도 남아 있었습니다(AOF) |
+| b10 알림 | 같은 예산($0.0000222)의 키 두 개. 하나는 85·95·100 %, 하나는 100 %만. 각각 예산의 90 %가 되도록 한 번씩 호출 | 85·95·100 % 쪽: 85 %의 `WARNING` 행과 이메일 두 통(*Gateway key "alice-warn" reached 85% of its budget*, alice와 owner에게). 100 %만인 쪽: 알림도 이메일도 없음 |
+| b11 초기화 | alice가 bob의 사용자 예산을 초기화하려 합니다. 관리자가 Bob 행에서 **Reset budget**을 누릅니다. alice가 자기 키를 초기화합니다 | alice: `FORBIDDEN`, bob은 여전히 429. 관리자의 초기화는 `counting_started_at`만 옮기고(16:30:53 → 16:34:26 UTC) 한도는 그대로 두었으며, bob은 두 키 모두 200. alice의 자기 키는 429에서 200으로 |
+| b12 조직 예산 | alice가 시도, 관리자가 총액 $0.00002 | alice `FORBIDDEN`. checkout-service 200, 이어서 자체 예산이 없는 no-budget-service가 429 "This organization has spent…". 지우자 200 |
+| b13 이메일 | Mailpit | 17통: 막힌 키·사용자·조직마다 한 통씩(키 주인이나 그 사용자, 그리고 owner에게), 85 % 경고, 초대 3통. bob은 초기화 뒤 다시 예산에 닿아 한도 이메일을 한 번 더 받았습니다 |
+
+![Budgets의 Users 탭: Bob의 예산 도달(점). 화면은 달러 단위로 반올림해서 이 실습의 예산은 $0 / $0으로 보입니다](results/budgets/screens/053-b11-alice-may-not-reset-admin-users.jpg)
+
+![Edit key budget: 초기화 주기 Never, 85·95·100 % 이메일 알림](results/budgets/screens/051-b10-thresholds-alice-edit-dialog.jpg)
+
+![행 메뉴에서 연 Reset user budget?](results/budgets/screens/056-b11-admin-resets-bob-admin-reset-dialog.jpg)
+
+![Mailpit에 온 85 % 경고](results/budgets/screens/070-b13-mailpit-mailpit-message-1.jpg)
+
+모든 단계를 모든 계정이 새로 불러온 화면으로 확인했습니다. 단계 로그 [results/budgets/steps.md](results/budgets/steps.md)에 스크린샷마다 화면에 나온 표의 행을 적었고, 검사가 읽는 값은 [16-budgets.json](results/budgets/16-budgets.json)에 있습니다. 화면과 `429` 메시지는 센트나 달러 단위로 반올림하므로 1센트도 안 되는 이 예산은 `$0 / $0`으로 보입니다. 정확한 값은 Redis 카운터와 Postgres 행에 있습니다.
+
+돌리지 않은 것: 주·월 단위 창, Redis Cluster, `gateway.spend.usd` 지표, OpenAI 호출의 예산. 4.88.0 릴리스 뒤에 머지된 변경(langfuse/langfuse#21074, #21084)은 이 릴리스에 없으며 시험하지 않았습니다.
 
 ### LiteLLM Proxy와 비교
 
@@ -493,7 +584,7 @@ LiteLLM의 모델 `haiku-via-gateway`가 Anthropic 경로를 게이트웨이로 
 ### 한계
 
 - **허용 목록은 모델이 아니라 문자열을 맞춥니다.** 공급자의 모델 목록은 오래된 모델에는 날짜가 붙은 ID(`claude-haiku-4-5-20251001`), 새 모델에는 날짜 없는 ID를 줍니다. 자격 증명에 명시적인 목록이 생기면 별칭을 보내는 클라이언트는 `403`을 받습니다. 클라이언트가 실제로 보내는 ID를 허용하거나, 목록에 있는 ID를 보내게 하세요.
-- **게이트웨이 권한을 잃으면 키가 지워집니다.** VIEWER(또는 NONE)로 바꾸면 그 사람의 사용자 키가 바로 삭제되고, 역할을 되돌려도 복구되지 않습니다. 멤버십 변화에도 살아 있어야 하는 것은 서비스 계정 키로 쓰세요.
+- **게이트웨이 권한을 잃으면 키가 지워집니다**(4.75.0. 4.88.0은 키를 남기고 403으로 거부합니다. [통제, 측정값](#통제-측정값) 참고). VIEWER(또는 NONE)로 바꾸면 그 사람의 사용자 키가 바로 삭제되고, 역할을 되돌려도 복구되지 않습니다. 멤버십 변화에도 살아 있어야 하는 것은 서비스 계정 키로 쓰세요.
 - **셀프호스팅에서 감사 기록에는 Enterprise 라이선스가 필요합니다**(`isAuditLogEnabled`: Cloud는 항상, 셀프호스팅은 `audit-logs` entitlement가 있을 때만). 없으면 키 생성과 폐기가 아무 흔적도 남기지 않습니다.
 - **OpenAI 경로는 실행하지 않았습니다**(OpenAI 키 없음). Responses, Chat Completions, Codex, Copilot은 Langfuse 문서에 있지만 여기서 시험하지 않았습니다.
 - **LiteLLM, 실행하지 않은 것:** Enterprise 기능(5명 넘는 SSO, 감사 로그, 키별 guardrail), Redis와 프록시 여러 대, DB에 저장한 자격 증명, 사용자·팀 예산, LiteLLM 쪽의 긴 스트림과 장애.

@@ -14,9 +14,10 @@ RUN_DIR="$LAB_DIR/.run"
 LAB_PROJECT=lf-gateway-lab
 LF_ENV_FILE="${LF_ENV_FILE:-$BASE_DIR/.env}"
 export LF_ENV_FILE
-# The gateway needs Langfuse >= 4.75.0 for web and gateway alike; the v4 track pin is older.
+# The gateway needs Langfuse >= 4.75.0 for web and gateway alike (spend budgets: 4.83.0; this lab: 4.88.0); the v4
+# track pin is older.
 # A shell value wins over both env files, so this pin applies to this project only.
-export LANGFUSE_VERSION="${GATEWAY_LANGFUSE_VERSION:-4.75.0}"
+export LANGFUSE_VERSION="${GATEWAY_LANGFUSE_VERSION:-4.88.0}"
 
 lab_compose() {
   local envfiles=(--env-file "$TRACK_DIR/versions.env")

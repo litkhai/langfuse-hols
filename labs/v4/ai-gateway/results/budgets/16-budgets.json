@@ -1,0 +1,2658 @@
+{
+  "b1": {
+    "after_block": {
+      "error": "rate_limit_error This API key has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget.",
+      "ms": 11,
+      "status": 429
+    },
+    "calls": [
+      {
+        "ms": 460,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "ms": 392,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "ms": 401,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "error": "rate_limit_error This API key has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget.",
+        "ms": 37,
+        "status": 429
+      }
+    ],
+    "counter": [
+      {
+        "key": "gateway-spend:{ch-workshop}:cmx221vah002urx07ciqi3ixb:1795969805990:0",
+        "ttl": -1,
+        "type": "string",
+        "value": "0.00012"
+      }
+    ],
+    "key_calls_before": 19,
+    "key_spend_before_usd": 0.028198,
+    "limit_row": [
+      {
+        "alert_thresholds": [
+          100
+        ],
+        "api_key_id": "cmx21ftfq000mrx07sbft78n9",
+        "counting_started_at": "2026-11-29T16:30:05.99",
+        "id": "cmx221vah002urx07ciqi3ixb",
+        "interval": "TOTAL",
+        "limit_usd": 0.0001,
+        "owner_user_id": "cmx21frte0009rx07u30j7qjv",
+        "scope": "API_KEY",
+        "user_id": null
+      }
+    ],
+    "limit_usd": 0.0001
+  },
+  "b10": {
+    "after_first": {
+      "alerts_pg": [
+        {
+          "spend_limit_id": "cmx226onu004grx07au9qmpmf",
+          "threshold_percent": 85,
+          "type": "WARNING"
+        }
+      ],
+      "nowarn": {
+        "counter": 2e-05,
+        "flags": []
+      },
+      "warn": {
+        "counter": 2e-05,
+        "flags": [
+          "gateway-spend:{ch-workshop}:cmx226onu004grx07au9qmpmf:1795970030682:0:alerted:0.0000222222:85"
+        ]
+      }
+    },
+    "calibration_call": {
+      "ms": 368,
+      "status": 200,
+      "usage": {
+        "in": 15,
+        "out": 1
+      }
+    },
+    "emails_after_first": [
+      {
+        "created": "2026-11-29T16:33:51.708Z",
+        "id": "01nQveuT2yQx4l66Xj3Tmg",
+        "mentions": [
+          "alice-warn"
+        ],
+        "snippet": "alice-warn reached 85% of its $0.00 total budget alice-warn reached 85% of its budget Hello Workshop Admin, The gateway key alice-warn (sk-lf-...c29f) in the ClickHouse Workshop organization has reach...",
+        "subject": "Gateway key \"alice-warn\" reached 85% of its budget in \"ClickHouse Workshop\"",
+        "text": "alice-warn reached 85% of its $0.00 total budget\n\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\n\n**************************************\n*alice-warn* reached 85% of its budget\n**************************************\n\nHello Workshop Admin,\n\nThe gateway key *alice-warn* ( sk-lf-...c29f ) in the *ClickHouse Workshop* organization has reached *85 %* of its *$0.00 total* budget on the AI Gateway. Requests with this key will be rejected once the budget is reached.\n\nView gateway keys ( http://localhost:13000/organization/ch-workshop/ai-",
+        "to": [
+          "admin@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:33:51.702Z",
+        "id": "6Ago6h1BLfVCN6VaAcv9Wi",
+        "mentions": [
+          "alice-warn"
+        ],
+        "snippet": "alice-warn reached 85% of its $0.00 total budget alice-warn reached 85% of its budget Hello Alice, Your gateway key alice-warn (sk-lf-...c29f) in the ClickHouse Workshop organization has reached 85% o...",
+        "subject": "Gateway key \"alice-warn\" reached 85% of its budget in \"ClickHouse Workshop\"",
+        "text": "alice-warn reached 85% of its $0.00 total budget\n\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\u00a0\u200c\u200b\u200d\u200e\u200f\ufeff\n\n**************************************\n*alice-warn* reached 85% of its budget\n**************************************\n\nHello Alice,\n\nYour gateway key *alice-warn* ( sk-lf-...c29f ) in the *ClickHouse Workshop* organization has reached *85 %* of its *$0.00 total* budget on the AI Gateway. Requests with this key will be rejected once the budget is reached.\n\nView gateway keys ( http://localhost:13000/organization/ch-workshop/ai-gateway/",
+        "to": [
+          "alice@example.com"
+        ]
+      }
+    ],
+    "first_calls": {
+      "nowarn": {
+        "ms": 439,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 1
+        }
+      },
+      "warn": {
+        "ms": 401,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 1
+        }
+      }
+    },
+    "limit_rows": [
+      {
+        "alert_thresholds": [
+          85,
+          95,
+          100
+        ],
+        "api_key_id": "cmx226om50048rx07d9k6crkn",
+        "counting_started_at": "2026-11-29T16:33:50.682",
+        "id": "cmx226onu004grx07au9qmpmf",
+        "interval": "TOTAL",
+        "limit_usd": 2.22222e-05,
+        "owner_user_id": "cmx21frte0009rx07u30j7qjv",
+        "scope": "API_KEY",
+        "user_id": null
+      },
+      {
+        "alert_thresholds": [
+          100
+        ],
+        "api_key_id": "cmx226omv004crx07subr3ztm",
+        "counting_started_at": "2026-11-29T16:33:50.7",
+        "id": "cmx226ooc004irx07u2b2sxxk",
+        "interval": "TOTAL",
+        "limit_usd": 2.22222e-05,
+        "owner_user_id": "cmx21frte0009rx07u30j7qjv",
+        "scope": "API_KEY",
+        "user_id": null
+      }
+    ],
+    "limit_usd": 2.22222e-05,
+    "per_call_usd": 2e-05
+  },
+  "b11": {
+    "alice_laptop_after": {
+      "ms": 352,
+      "status": 200,
+      "usage": {
+        "in": 15,
+        "out": 5
+      }
+    },
+    "alice_laptop_before": {
+      "error": "rate_limit_error This API key has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget.",
+      "ms": 36,
+      "status": 429
+    },
+    "alice_laptop_row": [
+      {
+        "alert_thresholds": [
+          100
+        ],
+        "api_key_id": "cmx21ftfq000mrx07sbft78n9",
+        "counting_started_at": "2026-11-29T16:34:41.036",
+        "id": "cmx221vah002urx07ciqi3ixb",
+        "interval": "TOTAL",
+        "limit_usd": 0.0001,
+        "owner_user_id": "cmx21frte0009rx07u30j7qjv",
+        "scope": "API_KEY",
+        "user_id": null
+      }
+    ],
+    "alice_resets_bob": {
+      "code": "FORBIDDEN",
+      "message": "Forbidden, user does not have access to this resource or action",
+      "ok": false,
+      "status": 403
+    },
+    "bob_after_alice_try": {
+      "error": "rate_limit_error This key's user has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget.",
+      "ms": 21,
+      "status": 429
+    },
+    "bob_after_reset": [
+      {
+        "key": "bob-laptop",
+        "ms": 360,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "key": "bob-desk",
+        "ms": 369,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      }
+    ],
+    "bob_before": {
+      "bob-desk": 429,
+      "bob-laptop": 429
+    },
+    "counters_bob": [
+      {
+        "key": "gateway-spend:{ch-workshop}:cmx222w4o003erx0778nwbn7k:1795969853736:0",
+        "ttl": -1,
+        "type": "string",
+        "value": "0.00008"
+      },
+      {
+        "key": "gateway-spend:{ch-workshop}:cmx222w4o003erx0778nwbn7k:1795970066994:0",
+        "ttl": -1,
+        "type": "string",
+        "value": "0.00008"
+      }
+    ],
+    "row_after_alice_try": [
+      {
+        "alert_thresholds": [
+          100
+        ],
+        "api_key_id": null,
+        "counting_started_at": "2026-11-29T16:30:53.736",
+        "id": "cmx222w4o003erx0778nwbn7k",
+        "interval": "TOTAL",
+        "limit_usd": 8e-05,
+        "owner_user_id": "cmx21fbds0000rx07rsaxn1gd",
+        "scope": "USER",
+        "user_id": "cmx21fsds000erx07huzs6hkg"
+      }
+    ],
+    "row_after_reset": [
+      {
+        "alert_thresholds": [
+          100
+        ],
+        "api_key_id": null,
+        "counting_started_at": "2026-11-29T16:34:26.994",
+        "id": "cmx222w4o003erx0778nwbn7k",
+        "interval": "TOTAL",
+        "limit_usd": 8e-05,
+        "owner_user_id": "cmx21fbds0000rx07rsaxn1gd",
+        "scope": "USER",
+        "user_id": "cmx21fsds000erx07huzs6hkg"
+      }
+    ],
+    "row_before": [
+      {
+        "alert_thresholds": [
+          100
+        ],
+        "api_key_id": null,
+        "counting_started_at": "2026-11-29T16:30:53.736",
+        "id": "cmx222w4o003erx0778nwbn7k",
+        "interval": "TOTAL",
+        "limit_usd": 8e-05,
+        "owner_user_id": "cmx21fbds0000rx07rsaxn1gd",
+        "scope": "USER",
+        "user_id": "cmx21fsds000erx07huzs6hkg"
+      }
+    ]
+  },
+  "b12": {
+    "after_removing": {
+      "ms": 375,
+      "status": 200,
+      "usage": {
+        "in": 15,
+        "out": 5
+      }
+    },
+    "alice_sets_org": {
+      "code": "FORBIDDEN",
+      "message": "Forbidden, user does not have access to this resource or action",
+      "ok": false,
+      "status": 403
+    },
+    "calls": [
+      {
+        "key": "checkout-service",
+        "ms": 360,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "error": "rate_limit_error This organization has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget.",
+        "key": "no-budget-service",
+        "ms": 141,
+        "status": 429
+      },
+      {
+        "error": "rate_limit_error This organization has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget.",
+        "key": "no-budget-service",
+        "ms": 33,
+        "status": 429
+      }
+    ],
+    "org_limit": {
+      "spendLimit": {
+        "alertThresholds": [
+          100
+        ],
+        "interval": "TOTAL",
+        "limitUsd": 2e-05
+      },
+      "spentUsd": 0
+    },
+    "org_row": [
+      {
+        "alert_thresholds": [
+          100
+        ],
+        "api_key_id": null,
+        "counting_started_at": "2026-11-29T16:34:58.058",
+        "id": "cmx2284nf004mrx07q4ardkmu",
+        "interval": "TOTAL",
+        "limit_usd": 2e-05,
+        "owner_user_id": "cmx21fbds0000rx07rsaxn1gd",
+        "scope": "ORGANIZATION",
+        "user_id": null
+      }
+    ]
+  },
+  "b13": {
+    "alerts_pg": [
+      {
+        "created_at": "2026-11-29T16:30:09.453",
+        "spend_limit_id": "cmx221vah002urx07ciqi3ixb",
+        "subject_id": "",
+        "threshold_percent": 100,
+        "type": "EXCEEDED"
+      },
+      {
+        "created_at": "2026-11-29T16:30:21.238",
+        "spend_limit_id": "cmx2226lw0031rx07dnivf0gf",
+        "subject_id": "",
+        "threshold_percent": 100,
+        "type": "EXCEEDED"
+      },
+      {
+        "created_at": "2026-11-29T16:30:55.641",
+        "spend_limit_id": "cmx222w4o003erx0778nwbn7k",
+        "subject_id": "",
+        "threshold_percent": 100,
+        "type": "EXCEEDED"
+      },
+      {
+        "created_at": "2026-11-29T16:33:51.247",
+        "spend_limit_id": "cmx226onu004grx07au9qmpmf",
+        "subject_id": "",
+        "threshold_percent": 85,
+        "type": "WARNING"
+      },
+      {
+        "created_at": "2026-11-29T16:34:32.336",
+        "spend_limit_id": "cmx222w4o003erx0778nwbn7k",
+        "subject_id": "",
+        "threshold_percent": 100,
+        "type": "EXCEEDED"
+      }
+    ],
+    "budgets_keys": {
+      "rows": [
+        {
+          "id": "cmx2226kq002xrx07tph5jpu2",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "alice-burst",
+          "spendLimit": {
+            "alertThresholds": [
+              100
+            ],
+            "interval": "TOTAL",
+            "limitUsd": 3e-05
+          },
+          "spentUsd": 0.000239999994,
+          "subjectId": "cmx2226kq002xrx07tph5jpu2",
+          "user": {
+            "email": "alice@example.com",
+            "id": "cmx21frte0009rx07u30j7qjv",
+            "image": null,
+            "name": "Alice"
+          }
+        },
+        {
+          "id": "cmx226l9b0042rx072jltbd35",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "alice-cal",
+          "spendLimit": {
+            "alertThresholds": [
+              100
+            ],
+            "interval": "TOTAL",
+            "limitUsd": 1
+          },
+          "spentUsd": 1.9999999e-05,
+          "subjectId": "cmx226l9b0042rx072jltbd35",
+          "user": {
+            "email": "alice@example.com",
+            "id": "cmx21frte0009rx07u30j7qjv",
+            "image": null,
+            "name": "Alice"
+          }
+        },
+        {
+          "id": "cmx21ftfq000mrx07sbft78n9",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "alice-laptop",
+          "spendLimit": {
+            "alertThresholds": [
+              100
+            ],
+            "interval": "TOTAL",
+            "limitUsd": 0.0001
+          },
+          "spentUsd": 3.9999999e-05,
+          "subjectId": "cmx21ftfq000mrx07sbft78n9",
+          "user": {
+            "email": "alice@example.com",
+            "id": "cmx21frte0009rx07u30j7qjv",
+            "image": null,
+            "name": "Alice"
+          }
+        },
+        {
+          "id": "cmx226omv004crx07subr3ztm",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "alice-nowarn",
+          "spendLimit": {
+            "alertThresholds": [
+              100
+            ],
+            "interval": "TOTAL",
+            "limitUsd": 2.22222e-05
+          },
+          "spentUsd": 1.9999999e-05,
+          "subjectId": "cmx226omv004crx07subr3ztm",
+          "user": {
+            "email": "alice@example.com",
+            "id": "cmx21frte0009rx07u30j7qjv",
+            "image": null,
+            "name": "Alice"
+          }
+        },
+        {
+          "id": "cmx21ga7e000yrx07e29mmvb5",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "alice-short",
+          "spendLimit": null,
+          "spentUsd": null,
+          "subjectId": "cmx21ga7e000yrx07e29mmvb5",
+          "user": {
+            "email": "alice@example.com",
+            "id": "cmx21frte0009rx07u30j7qjv",
+            "image": null,
+            "name": "Alice"
+          }
+        },
+        {
+          "id": "cmx21kedc001erx07pd65hmeo",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "alice-short",
+          "spendLimit": null,
+          "spentUsd": null,
+          "subjectId": "cmx21kedc001erx07pd65hmeo",
+          "user": {
+            "email": "alice@example.com",
+            "id": "cmx21frte0009rx07u30j7qjv",
+            "image": null,
+            "name": "Alice"
+          }
+        },
+        {
+          "id": "cmx21r5wt001urx07bwnuuku1",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "alice-short",
+          "spendLimit": null,
+          "spentUsd": null,
+          "subjectId": "cmx21r5wt001urx07bwnuuku1",
+          "user": {
+            "email": "alice@example.com",
+            "id": "cmx21frte0009rx07u30j7qjv",
+            "image": null,
+            "name": "Alice"
+          }
+        },
+        {
+          "id": "cmx21zprt002erx07ubj95tva",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "alice-short",
+          "spendLimit": null,
+          "spentUsd": null,
+          "subjectId": "cmx21zprt002erx07ubj95tva",
+          "user": {
+            "email": "alice@example.com",
+            "id": "cmx21frte0009rx07u30j7qjv",
+            "image": null,
+            "name": "Alice"
+          }
+        },
+        {
+          "id": "cmx222hq90034rx072pes1joh",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "alice-stream",
+          "spendLimit": {
+            "alertThresholds": [
+              100
+            ],
+            "interval": "TOTAL",
+            "limitUsd": 0.02
+          },
+          "spentUsd": 0.000226999998,
+          "subjectId": "cmx222hq90034rx072pes1joh",
+          "user": {
+            "email": "alice@example.com",
+            "id": "cmx21frte0009rx07u30j7qjv",
+            "image": null,
+            "name": "Alice"
+          }
+        },
+        {
+          "id": "cmx226om50048rx07d9k6crkn",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "alice-warn",
+          "spendLimit": {
+            "alertThresholds": [
+              85,
+              95,
+              100
+            ],
+            "interval": "TOTAL",
+            "limitUsd": 2.22222e-05
+          },
+          "spentUsd": 1.9999999e-05,
+          "subjectId": "cmx226om50048rx07d9k6crkn",
+          "user": {
+            "email": "alice@example.com",
+            "id": "cmx21frte0009rx07u30j7qjv",
+            "image": null,
+            "name": "Alice"
+          }
+        },
+        {
+          "id": "cmx222w40003arx07p08nkjph",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "bob-desk",
+          "spendLimit": null,
+          "spentUsd": null,
+          "subjectId": "cmx222w40003arx07p08nkjph",
+          "user": {
+            "email": "bob@example.com",
+            "id": "cmx21fsds000erx07huzs6hkg",
+            "image": null,
+            "name": "Bob"
+          }
+        },
+        {
+          "id": "cmx21ftn0000qrx07g74f0n4g",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "bob-laptop",
+          "spendLimit": null,
+          "spentUsd": null,
+          "subjectId": "cmx21ftn0000qrx07g74f0n4g",
+          "user": {
+            "email": "bob@example.com",
+            "id": "cmx21fsds000erx07huzs6hkg",
+            "image": null,
+            "name": "Bob"
+          }
+        },
+        {
+          "id": "cmx21iiqh001arx07497a7s3y",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "bob-laptop",
+          "spendLimit": null,
+          "spentUsd": null,
+          "subjectId": "cmx21iiqh001arx07497a7s3y",
+          "user": {
+            "email": "bob@example.com",
+            "id": "cmx21fsds000erx07huzs6hkg",
+            "image": null,
+            "name": "Bob"
+          }
+        },
+        {
+          "id": "cmx21nadk001qrx07p3gw2md2",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "bob-laptop",
+          "spendLimit": null,
+          "spentUsd": null,
+          "subjectId": "cmx21nadk001qrx07p3gw2md2",
+          "user": {
+            "email": "bob@example.com",
+            "id": "cmx21fsds000erx07huzs6hkg",
+            "image": null,
+            "name": "Bob"
+          }
+        },
+        {
+          "id": "cmx21uovr0026rx079vel223b",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "bob-laptop",
+          "spendLimit": null,
+          "spentUsd": null,
+          "subjectId": "cmx21uovr0026rx079vel223b",
+          "user": {
+            "email": "bob@example.com",
+            "id": "cmx21fsds000erx07huzs6hkg",
+            "image": null,
+            "name": "Bob"
+          }
+        },
+        {
+          "id": "cmx220nmk002qrx07uqdr99wk",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "bob-laptop",
+          "spendLimit": null,
+          "spentUsd": null,
+          "subjectId": "cmx220nmk002qrx07uqdr99wk",
+          "user": {
+            "email": "bob@example.com",
+            "id": "cmx21fsds000erx07huzs6hkg",
+            "image": null,
+            "name": "Bob"
+          }
+        },
+        {
+          "id": "cmx223sss003rrx07tccj7om3",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "carol-laptop",
+          "spendLimit": null,
+          "spentUsd": null,
+          "subjectId": "cmx223sss003rrx07tccj7om3",
+          "user": {
+            "email": "carol@example.com",
+            "id": "cmx223rrs003lrx07pl1jnx73",
+            "image": null,
+            "name": "Carol"
+          }
+        },
+        {
+          "id": "cmx21ftnd000urx07zlaxqse0",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "checkout-service",
+          "spendLimit": {
+            "alertThresholds": [
+              100
+            ],
+            "interval": "TOTAL",
+            "limitUsd": 0.01
+          },
+          "spentUsd": 7.9999998e-05,
+          "subjectId": "cmx21ftnd000urx07zlaxqse0",
+          "user": null
+        },
+        {
+          "id": "cmx2263ub003yrx07moyp2wms",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "no-budget-service",
+          "spendLimit": null,
+          "spentUsd": null,
+          "subjectId": "cmx2263ub003yrx07moyp2wms",
+          "user": null
+        }
+      ],
+      "totalCount": 19
+    },
+    "budgets_users": {
+      "rows": [
+        {
+          "id": "cmx21frte0009rx07u30j7qjv",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "Alice",
+          "spendLimit": null,
+          "spentUsd": null,
+          "subjectId": "cmx21frte0009rx07u30j7qjv",
+          "user": {
+            "email": "alice@example.com",
+            "id": "cmx21frte0009rx07u30j7qjv",
+            "image": null,
+            "name": "Alice"
+          }
+        },
+        {
+          "id": "cmx21fsds000erx07huzs6hkg",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "Bob",
+          "spendLimit": {
+            "alertThresholds": [
+              100
+            ],
+            "interval": "TOTAL",
+            "limitUsd": 8e-05
+          },
+          "spentUsd": 7.9999998e-05,
+          "subjectId": "cmx21fsds000erx07huzs6hkg",
+          "user": {
+            "email": "bob@example.com",
+            "id": "cmx21fsds000erx07huzs6hkg",
+            "image": null,
+            "name": "Bob"
+          }
+        },
+        {
+          "id": "cmx223rrs003lrx07pl1jnx73",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "Carol",
+          "spendLimit": null,
+          "spentUsd": null,
+          "subjectId": "cmx223rrs003lrx07pl1jnx73",
+          "user": {
+            "email": "carol@example.com",
+            "id": "cmx223rrs003lrx07pl1jnx73",
+            "image": null,
+            "name": "Carol"
+          }
+        },
+        {
+          "id": "cmx21fbds0000rx07rsaxn1gd",
+          "isDefault": false,
+          "isEditable": true,
+          "name": "Workshop Admin",
+          "spendLimit": null,
+          "spentUsd": null,
+          "subjectId": "cmx21fbds0000rx07rsaxn1gd",
+          "user": {
+            "email": "admin@example.com",
+            "id": "cmx21fbds0000rx07rsaxn1gd",
+            "image": null,
+            "name": "Workshop Admin"
+          }
+        }
+      ],
+      "totalCount": 4
+    },
+    "emails": [
+      {
+        "created": "2026-11-29T16:34:58.623Z",
+        "id": "1MwwXXk2z0leX1qOUY4pki",
+        "mentions": [],
+        "snippet": "ClickHouse Workshop reached its $0.00 total budget ClickHouse Workshop reached its budget Hello Workshop Admin, The organization ClickHouse Workshop has spent its $0.00 total budget on the AI Gateway....",
+        "subject": "Organization \"ClickHouse Workshop\" reached its budget",
+        "to": [
+          "admin@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:34:32.584Z",
+        "id": "5izQpab4Bp369cFkqhmXdu",
+        "mentions": [
+          "Bob"
+        ],
+        "snippet": "Bob reached its $0.00 total budget Bob reached its budget Hello Workshop Admin, The user Bob (bob@example.com) in the ClickHouse Workshop organization has spent its $0.00 total budget on the AI Gatewa...",
+        "subject": "Gateway user \"Bob\" reached its budget in \"ClickHouse Workshop\"",
+        "to": [
+          "admin@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:34:32.583Z",
+        "id": "7h4OlcPYbBW0Nc3bRuWTrv",
+        "mentions": [
+          "Bob"
+        ],
+        "snippet": "Bob reached its $0.00 total budget Bob reached its budget Hello Bob, Your gateway usage as Bob (bob@example.com) in the ClickHouse Workshop organization has spent its $0.00 total budget on the AI Gate...",
+        "subject": "Gateway user \"Bob\" reached its budget in \"ClickHouse Workshop\"",
+        "to": [
+          "bob@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:33:51.708Z",
+        "id": "01nQveuT2yQx4l66Xj3Tmg",
+        "mentions": [
+          "alice-warn"
+        ],
+        "snippet": "alice-warn reached 85% of its $0.00 total budget alice-warn reached 85% of its budget Hello Workshop Admin, The gateway key alice-warn (sk-lf-...c29f) in the ClickHouse Workshop organization has reach...",
+        "subject": "Gateway key \"alice-warn\" reached 85% of its budget in \"ClickHouse Workshop\"",
+        "to": [
+          "admin@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:33:51.702Z",
+        "id": "6Ago6h1BLfVCN6VaAcv9Wi",
+        "mentions": [
+          "alice-warn"
+        ],
+        "snippet": "alice-warn reached 85% of its $0.00 total budget alice-warn reached 85% of its budget Hello Alice, Your gateway key alice-warn (sk-lf-...c29f) in the ClickHouse Workshop organization has reached 85% o...",
+        "subject": "Gateway key \"alice-warn\" reached 85% of its budget in \"ClickHouse Workshop\"",
+        "to": [
+          "alice@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:31:38.668Z",
+        "id": "2dOc6M5H7UqznBn5ueDrn3",
+        "mentions": [
+          "Carol"
+        ],
+        "snippet": "Carol reached its $0.00 daily budget Carol reached its budget Hello Workshop Admin, The user Carol (carol@example.com) in the ClickHouse Workshop organization has spent its $0.00 daily budget on the A...",
+        "subject": "Gateway user \"Carol\" reached its budget in \"ClickHouse Workshop\"",
+        "to": [
+          "admin@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:31:38.66Z",
+        "id": "7NGx6jE6BlkToccp0XuQdl",
+        "mentions": [
+          "Carol"
+        ],
+        "snippet": "Carol reached its $0.00 daily budget Carol reached its budget Hello Carol, Your gateway usage as Carol (carol@example.com) in the ClickHouse Workshop organization has spent its $0.00 daily budget on t...",
+        "subject": "Gateway user \"Carol\" reached its budget in \"ClickHouse Workshop\"",
+        "to": [
+          "carol@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:31:35.137Z",
+        "id": "6ZBJBlxyOaNWDyUnQX8ylZ",
+        "mentions": [],
+        "snippet": "Join Workshop Admin on Langfuse Join ClickHouse Workshop on Langfuse Hello, Workshop Admin (admin@example.com) has invited you to join the ClickHouse Workshop organization on Langfuse. Accept Invitati...",
+        "subject": "Workshop Admin invited you to join the \"ClickHouse Workshop\" organization on Langfuse",
+        "to": [
+          "carol@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:31:19.639Z",
+        "id": "2k7ksZgeJqKFHCGP2DDiq0",
+        "mentions": [
+          "checkout-service"
+        ],
+        "snippet": "checkout-service reached its $0.00 total budget checkout-service reached its budget Hello Workshop Admin, The gateway key checkout-service (sk-lf-...9ea1) in the ClickHouse Workshop organization has s...",
+        "subject": "Gateway key \"checkout-service\" reached its budget in \"ClickHouse Workshop\"",
+        "to": [
+          "admin@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:30:56.04Z",
+        "id": "5pT6eEpyPPnHVJvIhUWvj9",
+        "mentions": [
+          "Bob"
+        ],
+        "snippet": "Bob reached its $0.00 total budget Bob reached its budget Hello Workshop Admin, The user Bob (bob@example.com) in the ClickHouse Workshop organization has spent its $0.00 total budget on the AI Gatewa...",
+        "subject": "Gateway user \"Bob\" reached its budget in \"ClickHouse Workshop\"",
+        "to": [
+          "admin@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:30:56.035Z",
+        "id": "5BNJkhKYpowM2xHkAYJYcH",
+        "mentions": [
+          "Bob"
+        ],
+        "snippet": "Bob reached its $0.00 total budget Bob reached its budget Hello Bob, Your gateway usage as Bob (bob@example.com) in the ClickHouse Workshop organization has spent its $0.00 total budget on the AI Gate...",
+        "subject": "Gateway user \"Bob\" reached its budget in \"ClickHouse Workshop\"",
+        "to": [
+          "bob@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:30:21.659Z",
+        "id": "3w42atfrho25wfCT0OjkBk",
+        "mentions": [
+          "alice-burst"
+        ],
+        "snippet": "alice-burst reached its $0.00 total budget alice-burst reached its budget Hello Workshop Admin, The gateway key alice-burst (sk-lf-...5069) in the ClickHouse Workshop organization has spent its $0.00 ...",
+        "subject": "Gateway key \"alice-burst\" reached its budget in \"ClickHouse Workshop\"",
+        "to": [
+          "admin@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:30:21.656Z",
+        "id": "6p4f4cxPZ5D7yQxrT6T7y0",
+        "mentions": [
+          "alice-burst"
+        ],
+        "snippet": "alice-burst reached its $0.00 total budget alice-burst reached its budget Hello Alice, Your gateway key alice-burst (sk-lf-...5069) in the ClickHouse Workshop organization has spent its $0.00 total bu...",
+        "subject": "Gateway key \"alice-burst\" reached its budget in \"ClickHouse Workshop\"",
+        "to": [
+          "alice@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:30:10.015Z",
+        "id": "3mkGUnVWEX0CImSEamFBHP",
+        "mentions": [
+          "alice-laptop"
+        ],
+        "snippet": "alice-laptop reached its $0.00 total budget alice-laptop reached its budget Hello Alice, Your gateway key alice-laptop (sk-lf-...6133) in the ClickHouse Workshop organization has spent its $0.00 total...",
+        "subject": "Gateway key \"alice-laptop\" reached its budget in \"ClickHouse Workshop\"",
+        "to": [
+          "alice@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:30:10.012Z",
+        "id": "47s09kOsZwJlJaLQyP2EsD",
+        "mentions": [
+          "alice-laptop"
+        ],
+        "snippet": "alice-laptop reached its $0.00 total budget alice-laptop reached its budget Hello Workshop Admin, The gateway key alice-laptop (sk-lf-...6133) in the ClickHouse Workshop organization has spent its $0....",
+        "subject": "Gateway key \"alice-laptop\" reached its budget in \"ClickHouse Workshop\"",
+        "to": [
+          "admin@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:12:55.862Z",
+        "id": "4sv8Uwd3OQ7fPkJBqTmmrO",
+        "mentions": [],
+        "snippet": "Join Workshop Admin on Langfuse Join ClickHouse Workshop on Langfuse Hello, Workshop Admin (admin@example.com) has invited you to join the ClickHouse Workshop organization on Langfuse. Accept Invitati...",
+        "subject": "Workshop Admin invited you to join the \"ClickHouse Workshop\" organization on Langfuse",
+        "to": [
+          "bob@example.com"
+        ]
+      },
+      {
+        "created": "2026-11-29T16:12:55.458Z",
+        "id": "2MIxc0txKM9Y7opQkl5tJB",
+        "mentions": [],
+        "snippet": "Join Workshop Admin on Langfuse Join ClickHouse Workshop on Langfuse Hello, Workshop Admin (admin@example.com) has invited you to join the ClickHouse Workshop organization on Langfuse. Accept Invitati...",
+        "subject": "Workshop Admin invited you to join the \"ClickHouse Workshop\" organization on Langfuse",
+        "to": [
+          "alice@example.com"
+        ]
+      }
+    ]
+  },
+  "b2": {
+    "burst": [
+      {
+        "ms": 475,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "ms": 510,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "ms": 454,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "ms": 479,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "ms": 460,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "ms": 457,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      }
+    ],
+    "counter": [
+      {
+        "key": "gateway-spend:{ch-workshop}:cmx2226lw0031rx07dnivf0gf:1795969820659:0",
+        "ttl": -1,
+        "type": "string",
+        "value": "0.00024"
+      }
+    ],
+    "limit_usd": 3e-05,
+    "next": {
+      "error": "rate_limit_error This API key has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget.",
+      "ms": 32,
+      "status": 429
+    }
+  },
+  "b3": {
+    "counter_after_drop": [
+      {
+        "key": "gateway-spend:{ch-workshop}:cmx222hr00038rx07rig9mcjj:1795969835100:0",
+        "ttl": -1,
+        "type": "string",
+        "value": "0.000026"
+      }
+    ],
+    "counter_after_full": [
+      {
+        "key": "gateway-spend:{ch-workshop}:cmx222hr00038rx07rig9mcjj:1795969835100:0",
+        "ttl": -1,
+        "type": "string",
+        "value": "0.000147"
+      }
+    ],
+    "drop_status": 200,
+    "events_seen": [
+      "message_start",
+      "content_block_start",
+      "ping",
+      "content_block_delta"
+    ],
+    "full_status": 200
+  },
+  "b4": {
+    "after": {
+      "bob-desk": {
+        "error": "rate_limit_error This key's user has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget.",
+        "ms": 7,
+        "status": 429
+      },
+      "bob-laptop": {
+        "error": "rate_limit_error This key's user has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget.",
+        "ms": 10,
+        "status": 429
+      }
+    },
+    "calls": [
+      {
+        "key": "bob-laptop",
+        "ms": 409,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "key": "bob-desk",
+        "ms": 378,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "error": "rate_limit_error This key's user has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget.",
+        "key": "bob-laptop",
+        "ms": 27,
+        "status": 429
+      }
+    ],
+    "counter": [
+      {
+        "key": "gateway-spend:{ch-workshop}:cmx222w4o003erx0778nwbn7k:1795969853736:0",
+        "ttl": -1,
+        "type": "string",
+        "value": "0.00008"
+      }
+    ],
+    "limit_id": "cmx222w4o003erx0778nwbn7k",
+    "limit_usd": 8e-05
+  },
+  "b5": {
+    "alice_budget_on_bobs_key": {
+      "code": "NOT_FOUND",
+      "message": "Gateway key not found",
+      "ok": false,
+      "status": 404
+    },
+    "alice_changes_owner_budget": {
+      "code": "FORBIDDEN",
+      "message": "A gateway admin set this key's spend budget, so only an admin can change it.",
+      "ok": false,
+      "status": 403
+    },
+    "alice_removes_owner_budget": {
+      "code": "FORBIDDEN",
+      "message": "A gateway admin set this key's spend budget, so only an admin can change it.",
+      "ok": false,
+      "status": 403
+    },
+    "alice_set_default": {
+      "code": "FORBIDDEN",
+      "message": "Forbidden, user does not have access to this resource or action",
+      "ok": false,
+      "status": 403
+    },
+    "alice_user_budget_self": {
+      "code": "FORBIDDEN",
+      "message": "Forbidden, user does not have access to this resource or action",
+      "ok": false,
+      "status": 403
+    },
+    "limit_row_after": [
+      {
+        "alert_thresholds": [
+          100
+        ],
+        "api_key_id": "cmx222hq90034rx072pes1joh",
+        "counting_started_at": "2026-11-29T16:30:35.1",
+        "id": "cmx222hr00038rx07rig9mcjj",
+        "interval": "TOTAL",
+        "limit_usd": 0.02,
+        "owner_user_id": "cmx21fbds0000rx07rsaxn1gd",
+        "scope": "API_KEY",
+        "user_id": null
+      }
+    ],
+    "owner_sets_alice_key": {
+      "ok": true,
+      "result": null
+    }
+  },
+  "b6": {
+    "calls": [
+      {
+        "ms": 395,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "ms": 391,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "error": "rate_limit_error This API key has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget.",
+        "ms": 19,
+        "status": 429
+      }
+    ],
+    "counters_default": {
+      "gateway-spend:{ch-workshop}:cmx221vah002urx07ciqi3ixb:1795969805990:0": {
+        "ttl": -1,
+        "type": "string",
+        "value": "0.00012"
+      },
+      "gateway-spend:{ch-workshop}:cmx221vah002urx07ciqi3ixb:1795969805990:0:alerted:0.0001": {
+        "ttl": -1,
+        "type": "string",
+        "value": "1"
+      },
+      "gateway-spend:{ch-workshop}:cmx2226lw0031rx07dnivf0gf:1795969820659:0": {
+        "ttl": -1,
+        "type": "string",
+        "value": "0.00024"
+      },
+      "gateway-spend:{ch-workshop}:cmx2226lw0031rx07dnivf0gf:1795969820659:0:alerted:0.00003": {
+        "ttl": -1,
+        "type": "string",
+        "value": "1"
+      },
+      "gateway-spend:{ch-workshop}:cmx222hr00038rx07rig9mcjj:1795969835100:0": {
+        "ttl": -1,
+        "type": "string",
+        "value": "0.000147"
+      },
+      "gateway-spend:{ch-workshop}:cmx222w4o003erx0778nwbn7k:1795969853736:0": {
+        "ttl": -1,
+        "type": "string",
+        "value": "0.00008"
+      },
+      "gateway-spend:{ch-workshop}:cmx222w4o003erx0778nwbn7k:1795969853736:0:alerted:0.00008": {
+        "ttl": -1,
+        "type": "string",
+        "value": "1"
+      },
+      "gateway-spend:{ch-workshop}:cmx223ejt003hrx0784u63mfr:cmx21ftnd000urx07zlaxqse0:1795969877607:0": {
+        "ttl": -1,
+        "type": "string",
+        "value": "0.00008"
+      },
+      "gateway-spend:{ch-workshop}:cmx223ejt003hrx0784u63mfr:cmx21ftnd000urx07zlaxqse0:1795969877607:0:alerted:0.00005": {
+        "ttl": -1,
+        "type": "string",
+        "value": "1"
+      }
+    },
+    "default_rows": [
+      {
+        "alert_thresholds": [
+          100
+        ],
+        "api_key_id": null,
+        "counting_started_at": "2026-11-29T16:31:17.607",
+        "id": "cmx223ejt003hrx0784u63mfr",
+        "interval": "TOTAL",
+        "limit_usd": 5e-05,
+        "owner_user_id": "cmx21fbds0000rx07rsaxn1gd",
+        "scope": "API_KEY_DEFAULT",
+        "user_id": null
+      }
+    ],
+    "defaults": {
+      "API_KEY": {
+        "alertThresholds": [
+          100
+        ],
+        "interval": "TOTAL",
+        "limitUsd": 5e-05
+      },
+      "USER": null
+    },
+    "own_budget_call": {
+      "ms": 367,
+      "status": 200,
+      "usage": {
+        "in": 15,
+        "out": 5
+      }
+    }
+  },
+  "b7": {
+    "after_removing_default": {
+      "ms": 439,
+      "status": 200,
+      "usage": {
+        "in": 15,
+        "out": 5
+      }
+    },
+    "calls": [
+      {
+        "ms": 421,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "ms": 364,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "error": "rate_limit_error This key's user has spent $0.00 of its $0.00 daily budget. The budget resets at 2026-11-30T00:00:00Z.",
+        "ms": 36,
+        "status": 429
+      }
+    ],
+    "counters": {
+      "gateway-spend:{ch-workshop}:cmx221vah002urx07ciqi3ixb:1795969805990:0": {
+        "ttl": -1,
+        "type": "string",
+        "value": "0.00012"
+      },
+      "gateway-spend:{ch-workshop}:cmx2226lw0031rx07dnivf0gf:1795969820659:0": {
+        "ttl": -1,
+        "type": "string",
+        "value": "0.00024"
+      },
+      "gateway-spend:{ch-workshop}:cmx222hr00038rx07rig9mcjj:1795969835100:0": {
+        "ttl": -1,
+        "type": "string",
+        "value": "0.000147"
+      },
+      "gateway-spend:{ch-workshop}:cmx222w4o003erx0778nwbn7k:1795969853736:0": {
+        "ttl": -1,
+        "type": "string",
+        "value": "0.00008"
+      },
+      "gateway-spend:{ch-workshop}:cmx223ejt003hrx0784u63mfr:cmx21ftnd000urx07zlaxqse0:1795969877607:0": {
+        "ttl": -1,
+        "type": "string",
+        "value": "0.00008"
+      },
+      "gateway-spend:{ch-workshop}:cmx223p7f003krx0741g6wz6j:1795969891419:0": {
+        "ttl": -1,
+        "type": "string",
+        "value": "0.00004"
+      },
+      "gateway-spend:{ch-workshop}:cmx223std003vrx07cxb6w8x1:cmx223rrs003lrx07pl1jnx73:1795969896097:1795910400": {
+        "ttl": 27499,
+        "type": "string",
+        "value": "0.00008"
+      }
+    },
+    "utc_now": "2026-11-29T16:31:53.716599+00:00"
+  },
+  "b8": {
+    "calls": [
+      {
+        "ms": 480,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "ms": 431,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      }
+    ],
+    "counter_after": [
+      {
+        "key": "gateway-spend:{ch-workshop}:cmx222hr00038rx07rig9mcjj:1795969835100:0",
+        "ttl": -1,
+        "type": "string",
+        "value": "0.000147"
+      }
+    ],
+    "counter_before": [
+      {
+        "key": "gateway-spend:{ch-workshop}:cmx222hr00038rx07rig9mcjj:1795969835100:0",
+        "ttl": -1,
+        "type": "string",
+        "value": "0.000147"
+      }
+    ],
+    "set_none": {
+      "ok": true,
+      "result": {
+        "createdAt": "2026-11-29T16:12:55.880Z",
+        "defaultIngestionProjectId": "llm-observability",
+        "ingestionMode": "NONE",
+        "organizationId": "ch-workshop",
+        "updatedAt": "2026-11-29T16:32:06.100Z"
+      }
+    }
+  },
+  "b9": {
+    "b1_counter_after_restart": [
+      {
+        "key": "gateway-spend:{ch-workshop}:cmx221vah002urx07ciqi3ixb:1795969805990:0",
+        "ttl": -1,
+        "type": "string",
+        "value": "0.00012"
+      }
+    ],
+    "counter_after_restart": [
+      {
+        "key": "gateway-spend:{ch-workshop}:cmx222hr00038rx07rig9mcjj:1795969835100:0",
+        "ttl": -1,
+        "type": "string",
+        "value": "0.000227"
+      }
+    ],
+    "down": {
+      "with_budget": [
+        {
+          "error": "overloaded_error Gateway temporarily unavailable",
+          "ms": 207,
+          "status": 503
+        },
+        {
+          "error": "overloaded_error Gateway temporarily unavailable",
+          "ms": 517,
+          "status": 503
+        },
+        {
+          "error": "overloaded_error Gateway temporarily unavailable",
+          "ms": 530,
+          "status": 503
+        }
+      ],
+      "without_budget": {
+        "ms": 394,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      }
+    },
+    "up": [
+      {
+        "ms": 376,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      },
+      {
+        "ms": 373,
+        "status": 200,
+        "usage": {
+          "in": 15,
+          "out": 5
+        }
+      }
+    ]
+  },
+  "screens": {
+    "b0": [
+      {
+        "file": "001-b00-start-admin-users.jpg",
+        "rows": [
+          "A Alice | Unlimited",
+          "B Bob | Unlimited",
+          "WA Workshop Admin | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets",
+        "view": "users",
+        "who": "admin"
+      },
+      {
+        "file": "002-b00-start-admin-keys.jpg",
+        "rows": [
+          "alice-laptop | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      },
+      {
+        "file": "003-b00-start-admin-apikeys.jpg",
+        "rows": [
+          "2026-11-29 16:29:09 | bob-laptop | sk-lf-...8b4c | B Bob | No expiration | No budget | 44 seconds ago | All models | team: data +1",
+          "2026-11-29 16:28:25 | alice-short | sk-lf-...45fc | A Alice | Expired on 2026-11-29 16:29:05 | No budget | 1 minute ago | All models | team: platform",
+          "2026-11-29 16:24:31 | bob-laptop | sk-lf-...29bb | B Bob | No expiration | No budget | 45 seconds ago | All models | team: data +1",
+          "2026-11-29 16:21:46 | alice-short | sk-lf-...849a | A Alice | Expired on 2026-11-29 16:22:26 | No budget | 8 minutes ago | All models | team: platform",
+          "2026-11-29 16:18:45 | bob-laptop | sk-lf-...8321 | B Bob | No expiration | No budget | 5 minutes ago | All models | team: data +1",
+          "2026-11-29 16:16:30 | alice-short | sk-lf-...2c7d | A Alice | Expired on 2026-11-29 16:17:10 | No budget | 13 minutes ago | All models | team: platform",
+          "2026-11-29 16:15:03 | bob-laptop | sk-lf-...2b59 | B Bob | No expiration | No budget | 11 minutes ago | All models | team: data +1",
+          "2026-11-29 16:13:18 | alice-short | sk-lf-...c8e2 | A Alice | Expired on 2026-11-29 16:13:58 | No budget | 17 minutes ago | All models | team: platform",
+          "2026-11-29 16:12:57 | checkout-service | sk-lf-...9ea1 | Service account | No expiration | No budget | 17 minutes ago | All models | +2",
+          "2026-11-29 16:12:57 | bob-laptop | sk-lf-...f6ab | B Bob | No expiration | No budget | 15 minutes ago | All models | team: data +1"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/api-keys",
+        "view": "apikeys",
+        "who": "admin"
+      },
+      {
+        "file": "004-b00-start-alice-keys.jpg",
+        "rows": [
+          "alice-laptop | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "alice"
+      },
+      {
+        "file": "005-b00-start-alice-apikeys.jpg",
+        "rows": [
+          "2026-11-29 16:28:25 | alice-short | sk-lf-...45fc | A Alice | Expired on 2026-11-29 16:29:05 | No budget | 2 minutes ago | All models | team: platform",
+          "2026-11-29 16:21:46 | alice-short | sk-lf-...849a | A Alice | Expired on 2026-11-29 16:22:26 | No budget | 8 minutes ago | All models | team: platform",
+          "2026-11-29 16:16:30 | alice-short | sk-lf-...2c7d | A Alice | Expired on 2026-11-29 16:17:10 | No budget | 13 minutes ago | All models | team: platform",
+          "2026-11-29 16:13:18 | alice-short | sk-lf-...c8e2 | A Alice | Expired on 2026-11-29 16:13:58 | No budget | 17 minutes ago | All models | team: platform",
+          "2026-11-29 16:12:57 | alice-laptop | sk-lf-...6133 | A Alice | No expiration | No budget | 49 seconds ago | All models | +2"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/api-keys",
+        "view": "apikeys",
+        "who": "alice"
+      },
+      {
+        "file": "006-b00-start-bob-keys.jpg",
+        "rows": [
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "bob"
+      },
+      {
+        "file": "007-b00-start-bob-apikeys.jpg",
+        "rows": [
+          "2026-11-29 16:29:09 | bob-laptop | sk-lf-...8b4c | B Bob | No expiration | No budget | 54 seconds ago | All models | team: data +1",
+          "2026-11-29 16:24:31 | bob-laptop | sk-lf-...29bb | B Bob | No expiration | No budget | 55 seconds ago | All models | team: data +1",
+          "2026-11-29 16:18:45 | bob-laptop | sk-lf-...8321 | B Bob | No expiration | No budget | 6 minutes ago | All models | team: data +1",
+          "2026-11-29 16:15:03 | bob-laptop | sk-lf-...2b59 | B Bob | No expiration | No budget | 11 minutes ago | All models | team: data +1",
+          "2026-11-29 16:12:57 | bob-laptop | sk-lf-...f6ab | B Bob | No expiration | No budget | 15 minutes ago | All models | team: data +1"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/api-keys",
+        "view": "apikeys",
+        "who": "bob"
+      }
+    ],
+    "b1": [
+      {
+        "file": "008-b01-key-budget-admin-users.jpg",
+        "rows": [
+          "A Alice | Unlimited",
+          "B Bob | Unlimited",
+          "WA Workshop Admin | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets",
+        "view": "users",
+        "who": "admin"
+      },
+      {
+        "file": "009-b01-key-budget-admin-keys.jpg",
+        "rows": [
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      },
+      {
+        "file": "010-b01-key-budget-alice-keys.jpg",
+        "rows": [
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "alice"
+      },
+      {
+        "file": "011-b01-key-budget-bob-keys.jpg",
+        "rows": [
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "bob"
+      }
+    ],
+    "b10": [
+      {
+        "file": "049-b10-after-one-call-admin-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-cal | A Alice | $0 / $1 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-nowarn | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "alice-warn | A Alice | $0 / $0 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      },
+      {
+        "file": "050-b10-after-one-call-alice-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-cal | A Alice | $0 / $1 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-nowarn | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "alice-warn | A Alice | $0 / $0 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "alice"
+      },
+      {
+        "checks": [
+          {
+            "checked": "true",
+            "label": "85%"
+          },
+          {
+            "checked": "true",
+            "label": "95%"
+          },
+          {
+            "checked": "true",
+            "label": "100%"
+          }
+        ],
+        "file": "051-b10-thresholds-alice-edit-dialog.jpg",
+        "rows": [],
+        "text": "Edit key budget Close Applies to requests with alice-warn. Budget Requests with this key are rejected once the budget is reached. $ Daily Weekly Monthly Never Email alerts Emails the key owner and organization owners when usage reaches a selected threshold. 85% 95% 100% Cancel Remove budget Save changes",
+        "view": "edit-dialog",
+        "who": "alice"
+      },
+      {
+        "checks": [
+          {
+            "checked": "false",
+            "label": "85%"
+          },
+          {
+            "checked": "false",
+            "label": "95%"
+          },
+          {
+            "checked": "true",
+            "label": "100%"
+          }
+        ],
+        "file": "052-b10-thresholds-alice-edit-dialog.jpg",
+        "rows": [],
+        "text": "Edit key budget Close Applies to requests with alice-nowarn. Budget Requests with this key are rejected once the budget is reached. $ Daily Weekly Monthly Never Email alerts Emails the key owner and organization owners when usage reaches a selected threshold. 85% 95% 100% Cancel Remove budget Save changes",
+        "view": "edit-dialog",
+        "who": "alice"
+      }
+    ],
+    "b11": [
+      {
+        "file": "053-b11-alice-may-not-reset-admin-users.jpg",
+        "rows": [
+          "A Alice | Unlimited",
+          "B Bob | $0 / $0 | Never",
+          "C Carol | Unlimited",
+          "WA Workshop Admin | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets",
+        "view": "users",
+        "who": "admin"
+      },
+      {
+        "file": "054-b11-alice-may-not-reset-bob-keys.jpg",
+        "rows": [
+          "bob-desk | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "bob"
+      },
+      {
+        "file": "055-b11-admin-resets-bob-admin-menu.jpg",
+        "rows": [],
+        "view": "menu",
+        "who": "admin"
+      },
+      {
+        "file": "056-b11-admin-resets-bob-admin-reset-dialog.jpg",
+        "rows": [],
+        "text": "Reset user budget? Close Resets Bob's spend to $0 for this period. Their budget limit stays unchanged. Cancel Reset budget",
+        "view": "dialog",
+        "who": "admin"
+      },
+      {
+        "file": "057-b11-admin-resets-bob-admin-users-after-reset.jpg",
+        "rows": [
+          "A Alice | Unlimited",
+          "B Bob | $0 / $0 | Never",
+          "C Carol | Unlimited",
+          "WA Workshop Admin | Unlimited"
+        ],
+        "view": "users",
+        "who": "admin"
+      },
+      {
+        "file": "058-b11-alice-resets-own-key-alice-menu.jpg",
+        "rows": [],
+        "view": "menu",
+        "who": "alice"
+      },
+      {
+        "file": "059-b11-alice-resets-own-key-alice-reset-dialog.jpg",
+        "rows": [],
+        "text": "Reset key budget? Close Resets alice-laptop's spend to $0 for this period. Its budget limit stays unchanged. Cancel Reset budget",
+        "view": "dialog",
+        "who": "alice"
+      },
+      {
+        "file": "060-b11-alice-resets-own-key-alice-keys-after-reset.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-cal | A Alice | $0 / $1 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-nowarn | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "alice-warn | A Alice | $0 / $0 | Never"
+        ],
+        "view": "keys",
+        "who": "alice"
+      },
+      {
+        "file": "061-b11-after-resets-admin-users.jpg",
+        "rows": [
+          "A Alice | Unlimited",
+          "B Bob | $0 / $0 | Never",
+          "C Carol | Unlimited",
+          "WA Workshop Admin | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets",
+        "view": "users",
+        "who": "admin"
+      },
+      {
+        "file": "062-b11-after-resets-admin-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-cal | A Alice | $0 / $1 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-nowarn | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "alice-warn | A Alice | $0 / $0 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      },
+      {
+        "file": "063-b11-after-resets-alice-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-cal | A Alice | $0 / $1 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-nowarn | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "alice-warn | A Alice | $0 / $0 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "alice"
+      },
+      {
+        "file": "064-b11-after-resets-bob-keys.jpg",
+        "rows": [
+          "bob-desk | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "bob"
+      },
+      {
+        "file": "065-b11-after-resets-carol-keys.jpg",
+        "rows": [
+          "carol-laptop | C Carol | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "carol"
+      }
+    ],
+    "b12": [
+      {
+        "file": "066-b12-org-budget-admin-users.jpg",
+        "rows": [
+          "A Alice | Unlimited",
+          "B Bob | $0 / $0 | Never",
+          "C Carol | Unlimited",
+          "WA Workshop Admin | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets",
+        "view": "users",
+        "who": "admin"
+      },
+      {
+        "file": "067-b12-org-budget-admin-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-cal | A Alice | $0 / $1 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-nowarn | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "alice-warn | A Alice | $0 / $0 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      },
+      {
+        "file": "068-b12-org-budget-alice-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-cal | A Alice | $0 / $1 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-nowarn | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "alice-warn | A Alice | $0 / $0 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "alice"
+      }
+    ],
+    "b13": [
+      {
+        "file": "069-b13-mailpit-mailpit-inbox.jpg",
+        "rows": [],
+        "view": "inbox",
+        "who": "mailpit"
+      },
+      {
+        "file": "070-b13-mailpit-mailpit-message-1.jpg",
+        "rows": [],
+        "view": "01nQveuT2yQx4l66Xj3Tmg",
+        "who": "mailpit"
+      },
+      {
+        "file": "071-b13-mailpit-mailpit-message-2.jpg",
+        "rows": [],
+        "view": "6Ago6h1BLfVCN6VaAcv9Wi",
+        "who": "mailpit"
+      },
+      {
+        "file": "072-b13-mailpit-mailpit-message-3.jpg",
+        "rows": [],
+        "view": "1MwwXXk2z0leX1qOUY4pki",
+        "who": "mailpit"
+      },
+      {
+        "file": "073-b13-show-traces-admin-traces.jpg",
+        "rows": [
+          "2026-11-29 16:34:31 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Reply with exactly one word: pong\"}]} | {\"content\":[{\"text\":\"pong\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"end_turn\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXYSqiAUfNXztqtKuoUT\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXYSqdTNgYv4Q6TPzNnU\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":515,\"langfuse.gateway.request.id\":\"01a22828-7d9c-76ab-a3c0-4f488c5066fb\",\"langfuse.gateway.request.body_bytes\":118,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.cost.source\":\"calculated\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-desk\",\"langfuse.gateway.api_key.metadata.lab\":\"budgets\",\"langfuse.gateway.api_key.id\":\"cmx222w40003arx07p08nkjph\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | default | 0.34s | $0.00004 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:34:31 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Reply with exactly one word: pong\"}]} | {\"content\":[{\"text\":\"pong\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"end_turn\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXYSpEcGGdB4cNHZJ1WM\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXYSp8uQwRLeGkT8qmiZ\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":515,\"langfuse.gateway.request.id\":\"01a22828-7c32-75ed-9267-7eba9a436c8e\",\"langfuse.gateway.request.body_bytes\":118,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.cost.source\":\"calculated\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx220nmk002qrx07uqdr99wk\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | default | 0.33s | $0.00004 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:34:18 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Reply with exactly one word: pong\"}]} | {\"content\":[],\"role\":\"assistant\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.response.status_code\":429,\"langfuse.gateway.request.id\":\"01a22828-48aa-7052-8015-d3784679ebd3\",\"langfuse.gateway.request.body_bytes\":118,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.error.type\":\"spend_limit_exceeded\",\"langfuse.gateway.error.origin\":\"client\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx220nmk002qrx07uqdr99wk\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | error | \u2014 | \u2014 No value | claude-haiku-4-5 | \u2014 No value | default",
+          "2026-11-29 16:34:18 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Reply with exactly one word: pong\"}]} | {\"content\":[],\"role\":\"assistant\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.response.status_code\":429,\"langfuse.gateway.request.id\":\"01a22828-4828-75d5-858b-c2b3aa29a8a0\",\"langfuse.gateway.request.body_bytes\":118,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.error.type\":\"spend_limit_exceeded\",\"langfuse.gateway.error.origin\":\"client\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-desk\",\"langfuse.gateway.api_key.metadata.lab\":\"budgets\",\"langfuse.gateway.api_key.id\":\"cmx222w40003arx07p08nkjph\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | error | \u2014 | \u2014 No value | claude-haiku-4-5 | \u2014 No value | default",
+          "2026-11-29 16:34:18 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Reply with exactly one word: pong\"}]} | {\"content\":[],\"role\":\"assistant\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.response.status_code\":429,\"langfuse.gateway.request.id\":\"01a22828-47e4-7234-aa7b-75b880377ce0\",\"langfuse.gateway.request.body_bytes\":118,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.error.type\":\"spend_limit_exceeded\",\"langfuse.gateway.error.origin\":\"client\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx220nmk002qrx07uqdr99wk\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | error | \u2014 | \u2014 No value | claude-haiku-4-5 | \u2014 No value | default",
+          "2026-11-29 16:30:57 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Reply with exactly one word: pong\"}]} | {\"content\":[],\"role\":\"assistant\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.response.status_code\":429,\"langfuse.gateway.request.id\":\"01a22825-387d-714a-8307-c656e7d8ceb2\",\"langfuse.gateway.request.body_bytes\":118,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.error.type\":\"spend_limit_exceeded\",\"langfuse.gateway.error.origin\":\"client\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-desk\",\"langfuse.gateway.api_key.metadata.lab\":\"budgets\",\"langfuse.gateway.api_key.id\":\"cmx222w40003arx07p08nkjph\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | error | \u2014 | \u2014 No value | claude-haiku-4-5 | \u2014 No value | default",
+          "2026-11-29 16:30:57 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Reply with exactly one word: pong\"}]} | {\"content\":[],\"role\":\"assistant\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.response.status_code\":429,\"langfuse.gateway.request.id\":\"01a22825-3874-7410-8ab6-d033cf0efab2\",\"langfuse.gateway.request.body_bytes\":118,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.error.type\":\"spend_limit_exceeded\",\"langfuse.gateway.error.origin\":\"client\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx220nmk002qrx07uqdr99wk\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | error | \u2014 | \u2014 No value | claude-haiku-4-5 | \u2014 No value | default",
+          "2026-11-29 16:30:56 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Reply with exactly one word: pong\"}]} | {\"content\":[],\"role\":\"assistant\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.response.status_code\":429,\"langfuse.gateway.request.id\":\"01a22825-3478-71e2-b990-3b84042f6ca0\",\"langfuse.gateway.request.body_bytes\":118,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.error.type\":\"spend_limit_exceeded\",\"langfuse.gateway.error.origin\":\"client\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx220nmk002qrx07uqdr99wk\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | error | \u2014 | \u2014 No value | claude-haiku-4-5 | \u2014 No value | default",
+          "2026-11-29 16:30:55 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Reply with exactly one word: pong\"}]} | {\"content\":[{\"text\":\"pong\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"end_turn\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXYAsLC7kbtfmfSG4ah7\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXYAsEjnidFrNF7YBi8B\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":515,\"langfuse.gateway.request.id\":\"01a22825-2f18-737e-9f13-689c750f10db\",\"langfuse.gateway.request.body_bytes\":118,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.cost.source\":\"calculated\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-desk\",\"langfuse.gateway.api_key.metadata.lab\":\"budgets\",\"langfuse.gateway.api_key.id\":\"cmx222w40003arx07p08nkjph\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | default | 0.31s | $0.00004 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:30:53 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Reply with exactly one word: pong\"}]} | {\"content\":[{\"text\":\"pong\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"end_turn\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXYAmFLchqX8EiSvFKKS\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXYAm8tWsFks3ag2Q9pp\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":515,\"langfuse.gateway.request.id\":\"01a22825-2991-7021-8f0b-ea0b483822bb\",\"langfuse.gateway.request.body_bytes\":118,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.cost.source\":\"calculated\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx220nmk002qrx07uqdr99wk\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | default | 0.37s | $0.00004 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:29:09 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"Hi\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXY34ias5AdpfZnFcwKP\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXY34e7ZFF1i7QZswvqK\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":514,\"langfuse.gateway.request.id\":\"01a22823-91ba-71a5-97d5-d870f053d024\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx220nmk002qrx07uqdr99wk\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.31s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:29:09 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"Hello\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXY3376JxqnGvhr3hrgK\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXY331thgCSHqkVb694s\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":517,\"langfuse.gateway.request.id\":\"01a22823-9029-706c-92c6-3bd3de480d31\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx21uovr0026rx079vel223b\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.32s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:29:06 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"Hi\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXY2rMCUUAmhKfA4Dsin\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXY2rFVTvU8Fv6mLJi5b\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":514,\"langfuse.gateway.request.id\":\"01a22823-8669-7577-a36e-43215909b416\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx21uovr0026rx079vel223b\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.32s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:29:06 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"Hello\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXY2pa2zg3YeL6LHbQ7i\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXY2pVL3SJyPjKrYjMhS\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":517,\"langfuse.gateway.request.id\":\"01a22823-84d4-7660-8802-772733dcf4a3\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-temp\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.id\":\"cmx220kqi002irx07xmy32zb1\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.31s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:29:05 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"#\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXY2ntadvo2cKGgjFR2P\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXY2nnsXtsHh78Pf2JCw\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":513,\"langfuse.gateway.request.id\":\"01a22823-830e-750b-8f0e-6b27ffab706a\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-temp\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.id\":\"cmx220kqi002irx07xmy32zb1\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.41s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:28:05 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"#\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXXxMw36Vui5xU8dMeNK\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXXxMrKuQJnHU1mYTyK8\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":513,\"langfuse.gateway.request.id\":\"01a22822-96be-7715-b0cb-28f67a7f6576\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx21uovr0026rx079vel223b\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.74s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:25:30 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"Hello\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXXkvntMVSfXcSSkqSZK\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXXkviS7PCAP8fLSui7t\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":517,\"langfuse.gateway.request.id\":\"01a22820-3a99-761a-a27e-dd62b57d6e01\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx21uovr0026rx079vel223b\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.32s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:24:31 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"Hello\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXXgYkik7axHBxC7dpKe\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXXgYfWqUmciKk3wRjS6\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":517,\"langfuse.gateway.request.id\":\"01a2281f-528c-710b-bdc7-9cea6c805781\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx21uovr0026rx079vel223b\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.31s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:24:30 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"Hey\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXXgXDhDyK1Uqk1EiFoi\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXXgX9UrUpNsk76f5SNQ\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":515,\"langfuse.gateway.request.id\":\"01a2281f-50f9-7631-8d41-78ac01004c3f\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx21nadk001qrx07p3gw2md2\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.35s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:22:27 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"Hello\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXXXS6sKgMY8mP5KNAsv\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXXXRzfPdZ3xYGYCaETD\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":517,\"langfuse.gateway.request.id\":\"01a2281d-6f83-7681-85cc-80a1b5d2a2cd\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx21nadk001qrx07p3gw2md2\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.31s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:22:27 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"Hello\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXXXQPBLf28dH8Cs8PfT\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXXXQGVbPKARhE4ZTLqD\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":517,\"langfuse.gateway.request.id\":\"01a2281d-6dfb-7630-8cf1-3810a400b3eb\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-temp\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.id\":\"cmx21s0vh001yrx07mdvjdpxp\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.32s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:22:26 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"Hello\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXXXNw7TUYe57yggm5Nm\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXXXNnCV9FVW11bJ6SgJ\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":517,\"langfuse.gateway.request.id\":\"01a2281d-6c82-7254-b901-c3626a53ca33\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-temp\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.id\":\"cmx21s0vh001yrx07mdvjdpxp\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.34s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:18:45 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"#\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXXF66Q2tWpDwaQt8eJW\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXXF5yi4cTGKyjK1vizZ\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":513,\"langfuse.gateway.request.id\":\"01a2281a-0d62-71b8-9f8d-19c3941b8151\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx21nadk001qrx07p3gw2md2\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.47s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:18:44 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"#\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXXF3imY9wgNVrjUXT4C\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXXF3d4kf5YZV71hu1Bw\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":513,\"langfuse.gateway.request.id\":\"01a2281a-0a62-701f-a9b1-cb89c11e0463\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx21iiqh001arx07497a7s3y\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.69s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:17:11 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"#\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXX8AZqSUJUb81MXvdPC\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXX8ATtfxjhMyyFxD4Tp\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":513,\"langfuse.gateway.request.id\":\"01a22818-9e87-76c3-aac3-d9d1aaf0dff6\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx21iiqh001arx07497a7s3y\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.32s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:17:11 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"#\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXX88kSpt3g8YgKGsink\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXX88ezget8ezvtGN6yZ\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":513,\"langfuse.gateway.request.id\":\"01a22818-9ce1-775e-9b08-0742858db4de\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-temp\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.id\":\"cmx21l9be001irx07suqglmq5\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.34s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:17:11 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"Hello\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXX87Mcb3K1F3T9deBfd\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXX87G9pv1v9RSRJt9bb\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":517,\"langfuse.gateway.request.id\":\"01a22818-9b81-7023-8320-3836cf691018\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-temp\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.id\":\"cmx21l9be001irx07suqglmq5\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.31s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:15:03 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"Hello\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXWxh2sUDEbccAufvbhb\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXWxgvB4fZWwBxBuTk5h\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":517,\"langfuse.gateway.request.id\":\"01a22816-a873-75c7-af00-87468c353b83\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx21iiqh001arx07497a7s3y\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.34s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:15:02 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"Hello\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXWxfKw6Br99brJFyafM\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXWxfDjbp8wHjxYN9VhT\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":517,\"langfuse.gateway.request.id\":\"01a22816-a68b-7458-8c89-4c1b665937f4\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx21ftn0000qrx07g74f0n4g\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.33s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:13:59 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"#\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXWt1VzZ14hEyf8upMHo\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXWt1Po6b4NGQc8cx2No\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":513,\"langfuse.gateway.request.id\":\"01a22815-b063-72bb-994f-daee4e72a698\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx21ftn0000qrx07g74f0n4g\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.33s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:13:59 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"#\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXWsyerzRu1WAwvHYvtu\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXWsyZehqokLhbNqQWiD\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":513,\"langfuse.gateway.request.id\":\"01a22815-aebc-743e-88c3-487f1088416b\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-temp\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.id\":\"cmx21h55b0012rx079siunxpd\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.31s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:13:59 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]} | {\"content\":[{\"text\":\"#\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"max_tokens\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXWsxHWLYo4Tg9sQLEmL\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXWsxBoZqgLoBFCdtGaC\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":513,\"langfuse.gateway.request.id\":\"01a22815-ad65-765c-8c72-4ed23bbb0030\",\"langfuse.gateway.request.body_bytes\":87,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"python-httpx/0.28.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-temp\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.id\":\"cmx21h55b0012rx079siunxpd\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | warning | 0.32s | $0.000013 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default",
+          "2026-11-29 16:13:08 | anthropic.messages | anthropic.messages | {\"messages\":[{\"role\":\"user\",\"content\":\"Reply with exactly one word: pong\"}]} | {\"content\":[{\"text\":\"pong\",\"type\":\"text\"}],\"role\":\"assistant\",\"stop_reason\":\"end_turn\"} | {\"langfuse.gateway.user_id_source\":\"api_key_owner\",\"langfuse.gateway.upstream.status_code\":200,\"langfuse.gateway.upstream.response.id\":\"msg_011ChXWpFyWw7vJeXvHazQm4\",\"langfuse.gateway.upstream.request.id\":\"req_011ChXWpFtJps43AZYB7Jw6D\",\"langfuse.gateway.response.status_code\":200,\"langfuse.gateway.response.body_bytes\":515,\"langfuse.gateway.request.id\":\"01a22814-e991-710e-b2a9-503abcba46ac\",\"langfuse.gateway.request.body_bytes\":119,\"langfuse.gateway.request.api_format\":\"anthropic.messages\",\"langfuse.gateway.organization.id\":\"ch-workshop\",\"langfuse.gateway.model.upstream\":\"claude-haiku-4-5\",\"langfuse.gateway.model.response\":\"claude-haiku-4-5-20251001\",\"langfuse.gateway.model.requested\":\"claude-haiku-4-5\",\"langfuse.gateway.ingestion.mode\":\"full\",\"langfuse.gateway.connection.provider\":\"anthropic\",\"langfuse.gateway.connection.name\":\"anthropic-lab\",\"langfuse.gateway.connection.id\":\"cmx21ft86000krx07e0fqhgka\",\"langfuse.gateway.client.user_agent\":\"Anthropic/Python 1.12.1\",\"langfuse.gateway.api_key.owner.user_id\":\"cmx21fsds000erx07huzs6hkg\",\"langfuse.gateway.api_key.owner.name\":\"Bob\",\"langfuse.gateway.api_key.name\":\"bob-laptop\",\"langfuse.gateway.api_key.metadata.team\":\"data\",\"langfuse.gateway.api_key.metadata.cost_center\":2002,\"langfuse.gateway.api_key.id\":\"cmx21ftn0000qrx07g74f0n4g\",\"scope.version\":\"1.0.0\",\"scope.name\":\"langfuse-ai-gateway\",\"resourceAttributes.service.name\":\"langfuse-ai-gateway\"} | default | 0.37s | $0.00004 | \u2014 No value | claude-haiku-4-5-20251001 | \u2014 No value | default"
+        ],
+        "url": "/project/llm-observability/traces?filter=metadata%3BstringObject%3Blangfuse.gateway.api_key.owner.user_id%3B%3D%3Bcmx21fsds000erx07huzs6hkg",
+        "view": "traces",
+        "who": "admin"
+      },
+      {
+        "file": "074-b13-end-admin-users.jpg",
+        "rows": [
+          "A Alice | Unlimited",
+          "B Bob | $0 / $0 | Never",
+          "C Carol | Unlimited",
+          "WA Workshop Admin | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets",
+        "view": "users",
+        "who": "admin"
+      },
+      {
+        "file": "075-b13-end-admin-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-cal | A Alice | $0 / $1 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-nowarn | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "alice-warn | A Alice | $0 / $0 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      },
+      {
+        "file": "076-b13-end-admin-apikeys.jpg",
+        "rows": [
+          "2026-11-29 16:33:50 | alice-nowarn | sk-lf-...21eb | A Alice | No expiration | $0 / $0 total | 2 minutes ago | All models | lab: budgets",
+          "2026-11-29 16:33:50 | alice-warn | sk-lf-...c29f | A Alice | No expiration | $0 / $0 total | 2 minutes ago | All models | lab: budgets",
+          "2026-11-29 16:33:46 | alice-cal | sk-lf-...c383 | A Alice | No expiration | $0 / $1 total | 2 minutes ago | All models | lab: budgets",
+          "2026-11-29 16:33:23 | no-budget-service | sk-lf-...a55d | Service account | No expiration | No budget | 29 seconds ago | All models | lab: budgets",
+          "2026-11-29 16:31:36 | carol-laptop | sk-lf-...686d | C Carol | No expiration | No budget | 4 minutes ago | All models | lab: budgets",
+          "2026-11-29 16:30:53 | bob-desk | sk-lf-...225f | B Bob | No expiration | No budget | 1 minute ago | All models | lab: budgets",
+          "2026-11-29 16:30:35 | alice-stream | sk-lf-...dd1b | A Alice | No expiration | $0 / $0.02 total | 2 minutes ago | All models | lab: budgets",
+          "2026-11-29 16:30:20 | alice-burst | sk-lf-...5069 | A Alice | No expiration | $0 / $0 total | 5 minutes ago | All models | lab: budgets",
+          "2026-11-29 16:29:09 | bob-laptop | sk-lf-...8b4c | B Bob | No expiration | No budget | 1 minute ago | All models | team: data +1",
+          "2026-11-29 16:28:25 | alice-short | sk-lf-...45fc | A Alice | Expired on 2026-11-29 16:29:05 | No budget | 7 minutes ago | All models | team: platform"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/api-keys",
+        "view": "apikeys",
+        "who": "admin"
+      },
+      {
+        "file": "077-b13-end-alice-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-cal | A Alice | $0 / $1 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-nowarn | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "alice-warn | A Alice | $0 / $0 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "alice"
+      },
+      {
+        "file": "078-b13-end-alice-apikeys.jpg",
+        "rows": [
+          "2026-11-29 16:33:50 | alice-nowarn | sk-lf-...21eb | A Alice | No expiration | $0 / $0 total | 2 minutes ago | All models | lab: budgets",
+          "2026-11-29 16:33:50 | alice-warn | sk-lf-...c29f | A Alice | No expiration | $0 / $0 total | 2 minutes ago | All models | lab: budgets",
+          "2026-11-29 16:33:46 | alice-cal | sk-lf-...c383 | A Alice | No expiration | $0 / $1 total | 2 minutes ago | All models | lab: budgets",
+          "2026-11-29 16:30:35 | alice-stream | sk-lf-...dd1b | A Alice | No expiration | $0 / $0.02 total | 2 minutes ago | All models | lab: budgets",
+          "2026-11-29 16:30:20 | alice-burst | sk-lf-...5069 | A Alice | No expiration | $0 / $0 total | 5 minutes ago | All models | lab: budgets",
+          "2026-11-29 16:28:25 | alice-short | sk-lf-...45fc | A Alice | Expired on 2026-11-29 16:29:05 | No budget | 7 minutes ago | All models | team: platform",
+          "2026-11-29 16:21:46 | alice-short | sk-lf-...849a | A Alice | Expired on 2026-11-29 16:22:26 | No budget | 14 minutes ago | All models | team: platform",
+          "2026-11-29 16:16:30 | alice-short | sk-lf-...2c7d | A Alice | Expired on 2026-11-29 16:17:10 | No budget | 19 minutes ago | All models | team: platform",
+          "2026-11-29 16:13:18 | alice-short | sk-lf-...c8e2 | A Alice | Expired on 2026-11-29 16:13:58 | No budget | 22 minutes ago | All models | team: platform",
+          "2026-11-29 16:12:57 | alice-laptop | sk-lf-...6133 | A Alice | No expiration | $0 / $0 total | 59 seconds ago | All models | +2"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/api-keys",
+        "view": "apikeys",
+        "who": "alice"
+      },
+      {
+        "file": "079-b13-end-bob-keys.jpg",
+        "rows": [
+          "bob-desk | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "bob"
+      },
+      {
+        "file": "080-b13-end-bob-apikeys.jpg",
+        "rows": [
+          "2026-11-29 16:30:53 | bob-desk | sk-lf-...225f | B Bob | No expiration | No budget | 1 minute ago | All models | lab: budgets",
+          "2026-11-29 16:29:09 | bob-laptop | sk-lf-...8b4c | B Bob | No expiration | No budget | 1 minute ago | All models | team: data +1",
+          "2026-11-29 16:24:31 | bob-laptop | sk-lf-...29bb | B Bob | No expiration | No budget | 7 minutes ago | All models | team: data +1",
+          "2026-11-29 16:18:45 | bob-laptop | sk-lf-...8321 | B Bob | No expiration | No budget | 11 minutes ago | All models | team: data +1",
+          "2026-11-29 16:15:03 | bob-laptop | sk-lf-...2b59 | B Bob | No expiration | No budget | 17 minutes ago | All models | team: data +1",
+          "2026-11-29 16:12:57 | bob-laptop | sk-lf-...f6ab | B Bob | No expiration | No budget | 21 minutes ago | All models | team: data +1"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/api-keys",
+        "view": "apikeys",
+        "who": "bob"
+      },
+      {
+        "file": "081-b13-end-carol-keys.jpg",
+        "rows": [
+          "carol-laptop | C Carol | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "carol"
+      }
+    ],
+    "b2": [
+      {
+        "file": "012-b02-concurrent-admin-users.jpg",
+        "rows": [
+          "A Alice | Unlimited",
+          "B Bob | Unlimited",
+          "WA Workshop Admin | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets",
+        "view": "users",
+        "who": "admin"
+      },
+      {
+        "file": "013-b02-concurrent-admin-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      },
+      {
+        "file": "014-b02-concurrent-alice-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "alice"
+      },
+      {
+        "file": "015-b02-concurrent-bob-keys.jpg",
+        "rows": [
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "bob"
+      }
+    ],
+    "b3": [
+      {
+        "file": "016-b03-stream-drop-admin-users.jpg",
+        "rows": [
+          "A Alice | Unlimited",
+          "B Bob | Unlimited",
+          "WA Workshop Admin | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets",
+        "view": "users",
+        "who": "admin"
+      },
+      {
+        "file": "017-b03-stream-drop-admin-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.01 | Never",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      },
+      {
+        "file": "018-b03-stream-drop-alice-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.01 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "alice"
+      },
+      {
+        "file": "019-b03-stream-drop-bob-keys.jpg",
+        "rows": [
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "bob"
+      }
+    ],
+    "b4": [
+      {
+        "file": "020-b04-user-budget-admin-users.jpg",
+        "rows": [
+          "A Alice | Unlimited",
+          "B Bob | $0 / $0 | Never",
+          "WA Workshop Admin | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets",
+        "view": "users",
+        "who": "admin"
+      },
+      {
+        "file": "021-b04-user-budget-admin-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.01 | Never",
+          "bob-desk | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      },
+      {
+        "file": "022-b04-user-budget-alice-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.01 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "alice"
+      },
+      {
+        "file": "023-b04-user-budget-bob-keys.jpg",
+        "rows": [
+          "bob-desk | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "bob"
+      }
+    ],
+    "b5": [
+      {
+        "file": "024-b05-who-sets-what-admin-users.jpg",
+        "rows": [
+          "A Alice | Unlimited",
+          "B Bob | $0 / $0 | Never",
+          "WA Workshop Admin | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets",
+        "view": "users",
+        "who": "admin"
+      },
+      {
+        "file": "025-b05-who-sets-what-admin-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "bob-desk | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      },
+      {
+        "file": "026-b05-who-sets-what-alice-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "alice"
+      },
+      {
+        "file": "027-b05-who-sets-what-bob-keys.jpg",
+        "rows": [
+          "bob-desk | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "bob"
+      }
+    ],
+    "b6": [
+      {
+        "file": "028-b06-key-default-admin-users.jpg",
+        "rows": [
+          "A Alice | Unlimited",
+          "B Bob | $0 / $0 | Never",
+          "WA Workshop Admin | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets",
+        "view": "users",
+        "who": "admin"
+      },
+      {
+        "file": "029-b06-key-default-admin-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | $0 / $0 Default | Never",
+          "alice-short | A Alice | $0 / $0 Default | Never",
+          "alice-short | A Alice | $0 / $0 Default | Never",
+          "alice-short | A Alice | $0 / $0 Default | Never",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "bob-desk | B Bob | $0 / $0 Default | Never",
+          "bob-laptop | B Bob | $0 / $0 Default | Never",
+          "bob-laptop | B Bob | $0 / $0 Default | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      },
+      {
+        "file": "030-b06-key-default-alice-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | $0 / $0 Default | Never",
+          "alice-short | A Alice | $0 / $0 Default | Never",
+          "alice-short | A Alice | $0 / $0 Default | Never",
+          "alice-short | A Alice | $0 / $0 Default | Never",
+          "alice-stream | A Alice | $0 / $0.02 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "alice"
+      },
+      {
+        "file": "031-b06-key-default-bob-keys.jpg",
+        "rows": [
+          "bob-desk | B Bob | $0 / $0 Default | Never",
+          "bob-laptop | B Bob | $0 / $0 Default | Never",
+          "bob-laptop | B Bob | $0 / $0 Default | Never",
+          "bob-laptop | B Bob | $0 / $0 Default | Never",
+          "bob-laptop | B Bob | $0 / $0 Default | Never",
+          "bob-laptop | B Bob | $0 / $0 Default | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "bob"
+      },
+      {
+        "file": "032-b06-own-budget-replaces-default-admin-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "bob-desk | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      }
+    ],
+    "b7": [
+      {
+        "file": "033-b07-user-default-admin-users.jpg",
+        "rows": [
+          "A Alice | $0 / $0 Default | Daily | in about 7 hours",
+          "B Bob | $0 / $0 | Never",
+          "C Carol | $0 / $0 Default | Daily | in about 7 hours",
+          "WA Workshop Admin | $0 / $0 Default | Daily | in about 7 hours"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets",
+        "view": "users",
+        "who": "admin"
+      },
+      {
+        "file": "034-b07-user-default-admin-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "bob-desk | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      },
+      {
+        "file": "035-b07-user-default-alice-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "alice"
+      },
+      {
+        "file": "036-b07-user-default-bob-keys.jpg",
+        "rows": [
+          "bob-desk | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "bob"
+      },
+      {
+        "file": "037-b07-user-default-carol-keys.jpg",
+        "rows": [
+          "carol-laptop | C Carol | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "carol"
+      },
+      {
+        "file": "038-b07-default-removed-admin-users.jpg",
+        "rows": [
+          "A Alice | Unlimited",
+          "B Bob | $0 / $0 | Never",
+          "C Carol | Unlimited",
+          "WA Workshop Admin | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets",
+        "view": "users",
+        "who": "admin"
+      },
+      {
+        "file": "039-b07-default-removed-admin-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "bob-desk | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      },
+      {
+        "file": "040-b07-default-removed-alice-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "alice"
+      },
+      {
+        "file": "041-b07-default-removed-bob-keys.jpg",
+        "rows": [
+          "bob-desk | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "bob"
+      },
+      {
+        "file": "042-b07-default-removed-carol-keys.jpg",
+        "rows": [
+          "carol-laptop | C Carol | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "carol"
+      }
+    ],
+    "b8": [
+      {
+        "file": "043-b08-none-mode-admin-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "bob-desk | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      },
+      {
+        "file": "044-b08-none-mode-alice-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "alice"
+      }
+    ],
+    "b9": [
+      {
+        "file": "045-b09-redis-down-admin-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "bob-desk | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      },
+      {
+        "file": "046-b09-redis-down-alice-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "alice"
+      },
+      {
+        "file": "047-b09-redis-up-admin-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never",
+          "bob-desk | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited",
+          "bob-laptop | B Bob | Unlimited"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "admin"
+      },
+      {
+        "file": "048-b09-redis-up-alice-keys.jpg",
+        "rows": [
+          "alice-burst | A Alice | $0 / $0 | Never",
+          "alice-laptop | A Alice | $0 / $0 | Never",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-short | A Alice | Unlimited",
+          "alice-stream | A Alice | $0 / $0.02 | Never"
+        ],
+        "url": "/organization/ch-workshop/ai-gateway/budgets?tab=apiKeys",
+        "view": "keys",
+        "who": "alice"
+      }
+    ]
+  }
+}

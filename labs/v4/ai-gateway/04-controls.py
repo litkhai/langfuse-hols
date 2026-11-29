@@ -7,8 +7,9 @@ A  allowlist    the credential allows only claude-haiku-4-5-20251001 (the dated 
                 model list); the alias claude-haiku-4-5 and another model are tried
 B  expiry       a user key that expires 40 s after creation, polled until it stops working
 C  revocation   a fresh key is used once (so its lookup is cached), revoked, and polled
-D  role change  bob's organization role goes AI_GATEWAY → VIEWER → AI_GATEWAY while his key is polled;
-                Langfuse deletes the user keys of someone who loses gateway access, so bob then issues a new one
+D  role change  bob's organization role goes AI_GATEWAY → VIEWER → AI_GATEWAY while his key is polled
+                until the first non-200; 4.75.0 deleted the user keys of someone who lost gateway
+                access (401), 4.88.0 keeps them and refuses them (403); bob then issues a new key
 E  USAGE mode   one call with the organization in USAGE mode, then back to FULL
 Results go to .run/state.json under "controls"; 05-check.py judges them.
 """
@@ -44,15 +45,16 @@ def call(key: str, model: str = L.MODEL) -> tuple[int, str, str | None]:
     return r.status_code, (err.get("type", "") + " " + err.get("message", "")).strip()[:160], r.headers.get("langfuse-trace-id")
 
 
-def poll(key: str, until: int, since: float, limit_s: float, every: float = 2.0) -> dict:
-    """Call every `every` seconds until the status is `until`; return when, relative to `since`."""
+def poll(key: str, until: int | None, since: float, limit_s: float, every: float = 2.0) -> dict:
+    """Call every `every` seconds until the status is `until` (None: anything but 200); return when,
+    relative to `since`, and with which status."""
     seen = []
     while True:
         status, msg, _ = call(key)
         t = round(time.monotonic() - since, 1)
         seen.append(status)
-        if status == until:
-            return {"reached": True, "after_s": t, "calls": len(seen), "last": msg}
+        if status == until or (until is None and status != 200):
+            return {"reached": True, "after_s": t, "calls": len(seen), "status": status, "last": msg}
         if t > limit_s:
             return {"reached": False, "after_s": t, "calls": len(seen), "statuses": sorted(set(seen))}
         time.sleep(every)
@@ -107,7 +109,7 @@ mid = row.get("orgMembershipId") or row.get("id")
 bob_key, bob_key_id = keys["bob-laptop"]["secret"], keys["bob-laptop"]["id"]
 d = {"before": call(bob_key)[0]}
 owner.mutate("members.updateOrgMembership", {"orgId": ORG, "orgMembershipId": mid, "role": "VIEWER"})
-d["to_viewer"] = poll(bob_key, 401, time.monotonic(), 60, every=1.0)
+d["to_viewer"] = poll(bob_key, None, time.monotonic(), 120, every=1.0)
 d["key_rows_after_viewer"] = int(L.psql(f"SELECT count(*) FROM api_keys WHERE id = '{bob_key_id}'"))
 owner.mutate("members.updateOrgMembership", {"orgId": ORG, "orgMembershipId": mid, "role": "AI_GATEWAY"})
 time.sleep(2)
@@ -118,7 +120,7 @@ keys["bob-laptop"] = {**keys["bob-laptop"], "id": k["id"], "secret": k["secretKe
 L.update_state(keys=keys)
 d["new_key"] = call(k["secretKey"])[0]
 out["role_change"] = d
-print(f"D role change before {d['before']} · VIEWER → 401 after {d['to_viewer']['after_s']} s · key rows left {d['key_rows_after_viewer']} "
+print(f"D role change before {d['before']} · VIEWER → {d['to_viewer'].get('status')} after {d['to_viewer']['after_s']} s · key rows left {d['key_rows_after_viewer']} "
       f"· back to AI_GATEWAY: old key {d['old_key_after_restore']} · new key {d['new_key']}")
 
 # E — USAGE ingestion mode -----------------------------------------------------------------------

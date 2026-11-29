@@ -3,7 +3,12 @@
 #
 # 01-up.sh starts it as its own compose project, lf-gateway-lab, with its own volumes, so the
 # shared langfuse-hols-v4-* stack (pinned at an older Langfuse) is never touched. Host ports, all on
-# 127.0.0.1: web 13000, gateway 18480, ClickHouse HTTP 18423. The other backends publish nothing.
+# 127.0.0.1: web 13000, gateway 18480, ClickHouse HTTP 18423, Mailpit UI 18025. The other backends
+# publish nothing.
+#
+# Spend budgets (4.83.0, #112): the gateway counts spend in a Redis of its own (gateway-redis,
+# noeviction, as the gateway README asks: counters of total limits never expire), and web sends
+# the limit emails to Mailpit, which keeps them for the check script and the screenshots.
 #
 # Langfuse documents the Helm chart as the supported self-hosted path during the beta; Docker
 # Compose does not ship the gateway. This file follows the "run the gateway image with the gateway
@@ -19,6 +24,9 @@ x-gateway-web-env: &gateway-web-env
   LANGFUSE_AI_GATEWAY_PUBLIC_URL: http://localhost:18480
   LANGFUSE_AI_GATEWAY_SERVICE_KEY: ${GW_SERVICE_KEY:?run 01-up.sh, which sets GW_SERVICE_KEY}
   LANGFUSE_AI_GATEWAY_JWT_PRIVATE_KEY: ${GW_JWT_PRIVATE_KEY:?run 01-up.sh, which sets GW_JWT_PRIVATE_KEY}
+  # Limit emails (4.83.0): sent only when both are set.
+  SMTP_CONNECTION_URL: smtp://mailpit:1025
+  EMAIL_FROM_ADDRESS: langfuse-lab@example.com
 
 services:
   langfuse-worker:
@@ -53,12 +61,41 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    depends_on: [langfuse-web]
+    depends_on: [langfuse-web, gateway-redis]
     environment:
       LANGFUSE_AI_GATEWAY_WEB_URL: http://langfuse-web:3000
       # Plain http is refused unless this is set; fine on the compose network, never across a public one.
       LANGFUSE_AI_GATEWAY_ALLOW_HTTP_WEB_URL: "true"
       LANGFUSE_AI_GATEWAY_SERVICE_KEY: ${GW_SERVICE_KEY:?run 01-up.sh, which sets GW_SERVICE_KEY}
       LANGFUSE_LOG_LEVEL: info
+      # Spend counters (4.83.0). Without a Redis, a call on a key with a budget gets 503.
+      LANGFUSE_AI_GATEWAY_REDIS_URL: redis://gateway-redis:6379
+      LANGFUSE_AI_GATEWAY_REDIS_AUTH: ${GW_REDIS_AUTH:-gateway-redis-lab}
     ports:
       - 127.0.0.1:18480:8080
+
+  gateway-redis:
+    # Dedicated to the gateway's spend counters (keys gateway-spend:*), not the BullMQ Redis.
+    image: docker.io/redis:${REDIS_VERSION:-7.2.16}
+    restart: unless-stopped
+    command: >
+      --requirepass ${GW_REDIS_AUTH:-gateway-redis-lab}
+      --maxmemory-policy noeviction
+      --appendonly yes
+    volumes:
+      - gateway_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${GW_REDIS_AUTH:-gateway-redis-lab}", "--no-auth-warning", "ping"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    # SMTP catcher for the limit emails; UI and API on 127.0.0.1:18025.
+    image: docker.io/axllent/mailpit:v1.33.1
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:18025:8025
+
+volumes:
+  gateway_redis_data:

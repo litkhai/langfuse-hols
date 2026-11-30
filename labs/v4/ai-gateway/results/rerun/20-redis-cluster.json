@@ -1,0 +1,116 @@
+{
+ "r1": {
+  "sequence": [
+   {
+    "status": 200
+   },
+   {
+    "status": 200
+   },
+   {
+    "status": 429,
+    "error": "rate_limit_error This API key has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget."
+   }
+  ],
+  "keys_per_node": {
+   "gw-redis-c1": [
+    "gateway-spend:{ch-workshop}:cmx2f0jm1000gpb0727u0gn1j:1795991579208:0",
+    "gateway-spend:{ch-workshop}:cmx2f0jm1000gpb0727u0gn1j:1795991579208:0:alerted:0.00006"
+   ],
+   "gw-redis-c2": [],
+   "gw-redis-c3": []
+  },
+  "holder": "gw-redis-c1",
+  "counter": "gateway-spend:{ch-workshop}:cmx2f0jm1000gpb0727u0gn1j:1795991579208:0",
+  "slot": 5438,
+  "org_tag_slot": 5438,
+  "node_slots": {
+   "gw-redis-c1": [
+    "0-5460"
+   ],
+   "gw-redis-c2": [
+    "5461-10922"
+   ],
+   "gw-redis-c3": [
+    "10923-16383"
+   ]
+  }
+ },
+ "r2": {
+  "stopped": "gw-redis-c1",
+  "budgeted": {
+   "reached": true,
+   "after_s": 0.6,
+   "statuses": [
+    503
+   ],
+   "last": {
+    "status": 503,
+    "error": "overloaded_error Gateway temporarily unavailable"
+   }
+  },
+  "unbudgeted": {
+   "status": 200
+  }
+ },
+ "r3": {
+  "holder_back": {
+   "reached": true,
+   "after_s": 0.0,
+   "statuses": [
+    429
+   ],
+   "last": {
+    "status": 429,
+    "error": "rate_limit_error This API key has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget."
+   }
+  },
+  "stopped": "gw-redis-c2",
+  "budgeted": [
+   {
+    "status": 429,
+    "error": "rate_limit_error This API key has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget."
+   },
+   {
+    "status": 429,
+    "error": "rate_limit_error This API key has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget."
+   },
+   {
+    "status": 429,
+    "error": "rate_limit_error This API key has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget."
+   }
+  ]
+ },
+ "r4": {
+  "budgeted": {
+   "status": 429,
+   "error": "rate_limit_error This API key has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget."
+  },
+  "counter_value": "0.00008",
+  "cluster_state": [
+   "cluster_state:ok"
+  ]
+ },
+ "negative": {
+  "state": "exited exit 1",
+  "log": "gateway startup or shutdown failed: LANGFUSE_AI_GATEWAY_REDIS_URL lists several nodes; set LANGFUSE_AI_GATEWAY_REDIS_CLUSTER_ENABLED=true"
+ },
+ "screens": {
+  "c1-cluster-budget": [
+   "091-c1-cluster-budget-admin-keys.jpg",
+   "092-c1-cluster-budget-alice-keys.jpg"
+  ],
+  "c2-holder-down": [
+   "093-c2-holder-down-admin-keys.jpg",
+   "094-c2-holder-down-alice-keys.jpg"
+  ],
+  "c3-other-down": [
+   "095-c3-other-down-admin-keys.jpg",
+   "096-c3-other-down-alice-keys.jpg"
+  ],
+  "c4-all-back": [
+   "097-c4-all-back-admin-keys.jpg",
+   "098-c4-all-back-alice-keys.jpg"
+  ]
+ }
+}

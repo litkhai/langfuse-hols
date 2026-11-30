@@ -1,0 +1,196 @@
+{
+ "budget_usd": 6e-05,
+ "w1": {
+  "key": "win-weekly",
+  "who": "alice",
+  "interval": "WEEKLY",
+  "limit": {
+   "id": "cmx2enh6d001iqp07a9130lvw",
+   "interval": "WEEKLY",
+   "limit_usd": 6e-05,
+   "counting_started_at": "2026-11-29T22:22:49.524"
+  },
+  "sequence": [
+   {
+    "status": 200
+   },
+   {
+    "status": 200
+   },
+   {
+    "status": 429,
+    "error": "rate_limit_error This API key has spent $0.00 of its $0.00 weekly budget. The budget resets at 2026-11-30T00:00:00Z."
+   }
+  ],
+  "counters": [
+   {
+    "key": "gateway-spend:{ch-workshop}:cmx2enh6d001iqp07a9130lvw:1795990969524:1795392000",
+    "value": "0.00008",
+    "ttl": 6426,
+    "window_start": "2026-11-23T00:00:00+00:00"
+   }
+  ],
+  "measured_at": "2026-11-29T22:22:53.709090+00:00",
+  "expected_window_start": "2026-11-23T00:00:00+00:00",
+  "expected_window_end": "2026-11-30T00:00:00+00:00",
+  "expected_ttl_s": 6426
+ },
+ "w2": {
+  "key": "win-monthly",
+  "who": "bob (budget set by the owner)",
+  "interval": "MONTHLY",
+  "limit": {
+   "id": "cmx2ent6c001pqp07j05l4dni",
+   "interval": "MONTHLY",
+   "limit_usd": 6e-05,
+   "counting_started_at": "2026-11-29T22:23:05.074"
+  },
+  "sequence": [
+   {
+    "status": 200
+   },
+   {
+    "status": 200
+   },
+   {
+    "status": 429,
+    "error": "rate_limit_error This API key has spent $0.00 of its $0.00 monthly budget. The budget resets at 2026-12-01T00:00:00Z."
+   }
+  ],
+  "counters": [
+   {
+    "key": "gateway-spend:{ch-workshop}:cmx2ent6c001pqp07j05l4dni:1795990985074:1793491200",
+    "value": "0.000075",
+    "ttl": 92811,
+    "window_start": "2026-11-01T00:00:00+00:00"
+   }
+  ],
+  "measured_at": "2026-11-29T22:23:09.196352+00:00",
+  "expected_window_start": "2026-11-01T00:00:00+00:00",
+  "expected_window_end": "2026-12-01T00:00:00+00:00",
+  "expected_ttl_s": 92810
+ },
+ "w3": {
+  "before": {
+   "id": "cmx2enh6d001iqp07a9130lvw",
+   "interval": "WEEKLY",
+   "limit_usd": 6e-05,
+   "counting_started_at": "2026-11-29T22:22:49.524"
+  },
+  "after": {
+   "id": "cmx2eo0v1001sqp07lactiioj",
+   "interval": "MONTHLY",
+   "limit_usd": 6e-05,
+   "counting_started_at": "2026-11-29T22:23:15.036"
+  },
+  "sequence": [
+   {
+    "status": 200
+   },
+   {
+    "status": 200
+   },
+   {
+    "status": 429,
+    "error": "rate_limit_error This API key has spent $0.00 of its $0.00 monthly budget. The budget resets at 2026-12-01T00:00:00Z."
+   }
+  ],
+  "counters": [
+   {
+    "key": "gateway-spend:{ch-workshop}:cmx2eo0v1001sqp07lactiioj:1795990995036:1793491200",
+    "value": "0.00008",
+    "ttl": 92736,
+    "window_start": "2026-11-01T00:00:00+00:00"
+   }
+  ]
+ },
+ "w4_prep": {
+  "key": "win-week-roll",
+  "who": "alice",
+  "interval": "WEEKLY",
+  "limit": {
+   "id": "cmx2epmbb001zqp075abt4eur",
+   "interval": "WEEKLY",
+   "limit_usd": 6e-05,
+   "counting_started_at": "2026-11-29T22:24:29.494"
+  },
+  "sequence": [
+   {
+    "status": 200
+   },
+   {
+    "status": 200
+   },
+   {
+    "status": 429,
+    "error": "rate_limit_error This API key has spent $0.00 of its $0.00 weekly budget. The budget resets at 2026-11-30T00:00:00Z."
+   }
+  ],
+  "counters": [
+   {
+    "key": "gateway-spend:{ch-workshop}:cmx2epmbb001zqp075abt4eur:1795991069494:1795392000",
+    "value": "0.00008",
+    "ttl": 6326,
+    "window_start": "2026-11-23T00:00:00+00:00"
+   }
+  ],
+  "measured_at": "2026-11-29T22:24:33.441616+00:00",
+  "expected_window_start": "2026-11-23T00:00:00+00:00",
+  "expected_window_end": "2026-11-30T00:00:00+00:00",
+  "expected_ttl_s": 6326
+ },
+ "w4": {
+  "measured_at": "2026-11-30T00:00:56.221912+00:00",
+  "weekly": {
+   "sequence": [
+    {
+     "status": 200
+    },
+    {
+     "status": 200
+    },
+    {
+     "status": 429,
+     "error": "rate_limit_error This API key has spent $0.00 of its $0.00 weekly budget. The budget resets at 2026-12-07T00:00:00Z."
+    }
+   ],
+   "counters": [
+    {
+     "key": "gateway-spend:{ch-workshop}:cmx2epmbb001zqp075abt4eur:1795991069494:1795392000",
+     "value": "0.00008",
+     "ttl": 544,
+     "window_start": "2026-11-23T00:00:00+00:00"
+    },
+    {
+     "key": "gateway-spend:{ch-workshop}:cmx2epmbb001zqp075abt4eur:1795991069494:1795996800",
+     "value": "0.00008",
+     "ttl": 605344,
+     "window_start": "2026-11-30T00:00:00+00:00"
+    }
+   ]
+  },
+  "monthly": {
+   "sequence": [
+    {
+     "status": 429,
+     "error": "rate_limit_error This API key has spent $0.00 of its $0.00 monthly budget. The budget resets at 2026-12-01T00:00:00Z."
+    }
+   ],
+   "counters": [
+    {
+     "key": "gateway-spend:{ch-workshop}:cmx2ent6c001pqp07j05l4dni:1795990985074:1793491200",
+     "value": "0.000075",
+     "ttl": 86943,
+     "window_start": "2026-11-01T00:00:00+00:00"
+    }
+   ]
+  }
+ },
+ "screens": {
+  "w1-weekly": 4,
+  "w2-monthly": 2,
+  "w3-switch": 2,
+  "w4-before-rollover": 2,
+  "w4-after-rollover": 3
+ }
+}

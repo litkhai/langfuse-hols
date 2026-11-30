@@ -1,5 +1,5 @@
-"""Step 14 — the gateway on Helm: TLS, two replicas, a stream across a rolling restart, a replica
-deleted under traffic (#91). Real Anthropic calls; the long stream is the expensive one (~0.03 USD).
+"""Step 14 — the gateway on Helm: TLS, two replicas, a spend budget (chart 2.3.0, #128), a stream across a
+rolling restart, a replica deleted under traffic (#91). Real Anthropic calls; the long stream is the expensive one (~0.03 USD).
 
   .venv-v4/bin/python labs/v4/ai-gateway/14-helm-check.py            # after 13-helm-up.sh, ~4 minutes
   FAULT=1 .venv-v4/bin/python labs/v4/ai-gateway/14-helm-check.py    # one gateway replica: must fail
@@ -115,6 +115,28 @@ for _ in range(20):  # cost is filled when the worker writes the generation with
         break
     time.sleep(3)
 check(bool(cost) and float(cost) > 0, "the generation is priced (default model prices loaded)", f"cost {cost} USD · model id {o.get('modelId')}")
+
+# 3b. A spend budget on Helm (chart 2.3.0 wires the gateway's counters to the bundled Valkey, #128) ------------
+if not FAULT:
+    gw_env = {x["name"]: x.get("value") for x in spec["containers"][0].get("env", [])}
+    redis_url = gw_env.get("LANGFUSE_AI_GATEWAY_REDIS_URL") or ""
+    check(None, "chart: the gateway's spend counters", f"REDIS_URL host {redis_url.split('@')[-1] or '(unset)'} · "
+          f"cluster {gw_env.get('LANGFUSE_AI_GATEWAY_REDIS_CLUSTER_ENABLED')}")
+    alice_s = L.Session(st["people"]["alice"]["email"], st["people"]["alice"]["password"])
+    bk = alice_s.mutate("aiGateway.createApiKey", {"orgId": st["org_id"], "name": "helm-budget", "metadata": {"lab": "helm"}, "issuedAs": "user"})
+    alice_s.mutate("aiGateway.setSpendLimits", {"orgId": st["org_id"], "scope": "API_KEY", "subjects": {"type": "ids", "subjectIds": [bk["id"]]},
+                                                "spendLimit": {"interval": "TOTAL", "limitUsd": 0.00006}})
+    seq = []
+    for _ in range(5):
+        r = httpx.post(f"{L.GATEWAY}/anthropic/v1/messages", verify=L.VERIFY, timeout=60,
+                       headers={"x-api-key": bk["secretKey"], "anthropic-version": "2023-06-01"},
+                       json={"model": L.MODEL, "max_tokens": 5, "messages": [{"role": "user", "content": "Reply with exactly one word: pong"}]})
+        seq.append(r.status_code)
+        if r.status_code != 200:
+            break
+        time.sleep(1.5)
+    results["budget"] = {"statuses": seq, "redis_host": redis_url.split("@")[-1]}
+    check(seq[0] == 200 and seq[-1] == 429, "budget on Helm: a key with a total budget of about one call gets 429 once spend passes it", f"{seq}")
 
 # 4. Claude Code over HTTPS --------------------------------------------------------------------------------
 if shutil.which("claude") and not FAULT:

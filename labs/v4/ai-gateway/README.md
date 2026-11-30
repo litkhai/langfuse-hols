@@ -14,6 +14,8 @@
 
 **Spend budgets, verified end to end on 2026-11-29** ([#112](https://github.com/litkhai/langfuse-hols/issues/112)) with **Langfuse v4.88.0 web and worker / `langfuse/ai-gateway` 4.88.0 / SDK 4.17.0 / CH 26.8.22.13**, from empty volumes, real Claude Haiku 4.5 calls, Anthropic Python SDK 1.12.1, Claude Code 2.1.330, Docker 29.9.3, Compose v5.7.0, Python 3.12.14, Playwright 1.63.0: 01–05 again on 4.88.0 ([05-check.py](05-check.py) 34 PASS, 2 INFO; its fault run was not repeated), then [16-budgets.py](16-budgets.py) (13 scenarios, 81 screenshots of admin, alice, bob, carol and Mailpit) and [17-budgets-check.py](17-budgets-check.py): 33 PASS, 2 INFO; with injected faults 4 of them failed. Steps 06–15 were not re-run on 4.88.0; their lines above stay as measured on 4.75.0. Model calls of the run: 0.0299 USD (96 generations; 0.0279 of it one Claude Code call), as Langfuse priced them. Log: [results/budgets/run-log.md](results/budgets/run-log.md). See [Spend budgets, measured](#spend-budgets-measured-4880-2026-11-29).
 
+**Steps 01–15 again on 4.88.0, verified end to end on 2026-11-29** ([#128](https://github.com/litkhai/langfuse-hols/issues/128)) with the same versions as the budgets run, from empty volumes, real Claude Haiku 4.5 calls, LiteLLM Proxy v1.108.0 (the 2026-11-05 pin, kept so the comparison stays like for like; its latest release, v1.111.1, was not run): [05-check.py](05-check.py) 34 PASS, 2 INFO, and its fault run 4 FAIL (the three of 2026-11-05, plus the cost GROUP BY, which wants four users: the fault run came first on an empty project and had three). [06-ee-audit.sh](06-ee-audit.sh): no audit record without a licence; with the Enterprise licence `create` and `delete` in Postgres and now also in ClickHouse `audit_logs`. [10-compare-check.py](10-compare-check.py) 19 PASS, 7 INFO (two new checks on the gateway's side: rate limit and a second credential), fault run 2 FAIL. [12-chain-check.py](12-chain-check.py) 6 PASS, 2 INFO, a wrong upstream key 5 FAIL. [14-helm-check.py](14-helm-check.py) on chart 2.3.0 with the image tag 4.88.0 (a new cluster): 16 PASS, 1 INFO (a new check: a spend budget on Helm), on one replica 2 FAIL. New: weekly and monthly budget windows ([19-windows.py](19-windows.py)) and the gateway's counters in a Redis Cluster ([20-redis-cluster.sh](20-redis-cluster.sh)), judged by [21-rerun-check.py](21-rerun-check.py): 21 PASS, 1 INFO, including the weekly rollover measured at 2026-11-30 00:00:56 UTC; with injected faults 5 FAIL. The OpenAI route was not run: the local OpenAI key returned `401` on 2026-11-29. Model calls of the run: 0.155 USD as Langfuse priced them: compose gateway 0.0296 (84 generations), LiteLLM 0.0566 (68, l1–l7 ran three times because two tries stopped in the controls), Helm 0.0685 (35); 0.15 of it five Claude Code calls and one 8,000-token stream. Step log with 171 screenshots of admin, alice and bob after every step: [results/rerun/steps.md](results/rerun/steps.md); output: [results/rerun/run-log.md](results/rerun/run-log.md). See [Again on 4.88.0](#again-on-4880-2026-11-29).
+
 The gateway went into public beta with Langfuse v4.75.0 (released 2026-11-04). Apps and coding agents send their OpenAI or Anthropic requests to the gateway with a gateway key; the gateway swaps in the organization's provider key, forwards the request unchanged, and records the call as a Langfuse generation.
 
 ### The short answer
@@ -61,14 +63,18 @@ flowchart LR
 | [07-litellm-up.sh](07-litellm-up.sh) | Generates LiteLLM's master and salt keys into `.run/` once and starts it |
 | [08-litellm-setup.py](08-litellm-setup.py) | The same people and keys on LiteLLM: internal users alice and bob, team `payments`, keys `alice-laptop`, `bob-laptop`, service account key `checkout-service`, same metadata |
 | [09-litellm-calls.py](09-litellm-calls.py) | The seven calls against LiteLLM (l1–l7), then model restriction, expiry, key delete, user delete, spend cap, rate limit, fallback, and latency against a direct call. `FAULT=1` injects the fault |
-| [10-compare-check.py](10-compare-check.py) | 17 checks on LiteLLM's side (its generations in Langfuse, its database and container) plus INFO rows for the comparison |
+| [10-compare-check.py](10-compare-check.py) | 17 checks (19 since 2026-11-29: the gateway's rate limit and a second credential) on LiteLLM's side (its generations in Langfuse, its database and container) plus INFO rows for the comparison |
 | [11-chain.py](11-chain.py) · [12-chain-check.py](12-chain-check.py) | LiteLLM's model `haiku-via-gateway` calls the gateway with a gateway service account key; plain call, client headers, spend cap, fallback; 12 pairs each LiteLLM generation with the gateway's and checks both |
 | [helm/](helm/) | `kind-config.yaml` (one node, 443 → 127.0.0.1:18443), `values.yaml` (chart values: gateway on, 2 replicas, Traefik Ingress with TLS, small resources), `traefik-values.yaml` (620 s timeouts) |
-| [13-helm-up.sh](13-helm-up.sh) | kind cluster `lf-gateway-helm`, cert-manager v1.20.2, clickhouse-operator 0.0.8, Traefik 42.3.0, a self-signed CA, secrets into `.run/`, chart 2.2.3; restarts the worker once if it missed the default model prices |
-| [14-helm-check.py](14-helm-check.py) | 15 checks: what the chart deployed, TLS with and without the CA, SDK and Claude Code over HTTPS, pricing, a stream whose pod is deleted, a rolling restart, a pod deleted under traffic. `FAULT=1` runs on one replica |
+| [13-helm-up.sh](13-helm-up.sh) | kind cluster `lf-gateway-helm`, cert-manager v1.20.2, clickhouse-operator 0.0.8, Traefik 42.3.0, a self-signed CA, secrets into `.run/`, chart 2.2.3 (since 2026-11-29: chart 2.3.0 with the image tag 4.88.0); restarts the worker once if it missed the default model prices |
+| [14-helm-check.py](14-helm-check.py) | 15 checks (since 2026-11-29 also a spend budget on Helm): what the chart deployed, TLS with and without the CA, SDK and Claude Code over HTTPS, pricing, a stream whose pod is deleted, a rolling restart, a pod deleted under traffic. `FAULT=1` runs on one replica |
 | [15-helm-down.sh](15-helm-down.sh) | Deletes the kind cluster; `--purge` also removes its secrets, CA and state in `.run/` |
 | [16-budgets.py](16-budgets.py) · [16-screens.mjs](16-screens.mjs) | Spend budgets with real calls, b1–b13 (below); 16-screens.mjs keeps admin, alice, bob and carol signed in (Playwright) and shoots each step, and clicks Edit budget, Reset budget and Show traces. Writes [results/budgets/](results/budgets/) |
 | [17-budgets-check.py](17-budgets-check.py) | 33 checks on the recorded results (a positive and a negative per scenario where it has both, the screenshots present). `FAULT=1` injects four faults |
+| [18-screens.py](18-screens.py) | After a step of 01–15: admin, alice and bob look at the gateway pages and the project's traces on a freshly loaded page (16-screens.mjs), and the step's printed result lines go into [results/rerun/steps.md](results/rerun/steps.md) |
+| [19-windows.py](19-windows.py) | Weekly and monthly key budgets (w1–w3), and a weekly key blocked before a Monday 00:00 UTC; `19-windows.py rollover` after it (w4) |
+| [docker-compose.redis-cluster.yml](docker-compose.redis-cluster.yml) · [20-redis-cluster.sh](20-redis-cluster.sh) · [20-redis-cluster.py](20-redis-cluster.py) | Three Redis Cluster nodes (`RC=1` adds the overlay); the gateway first on the node list without cluster mode (it must refuse to start), then on the cluster: a budget, where the counter lands, a node down; back to `gateway-redis` at the end |
+| [21-rerun-check.py](21-rerun-check.py) | Checks on 19 and 20, a positive and a negative per scenario where it has both. `FAULT=1` injects four faults |
 | [lab.yaml](lab.yaml) | Publishing keys: a card on the notes site (`web: true`, owner's choice 2026-11-05) |
 | [99-down.sh](99-down.sh) | Stops the project; `--purge` also removes its volumes and `.run/` |
 
@@ -207,7 +213,69 @@ What it needs on a self-hosted instance: a Redis of the gateway's own for the sp
 
 Every step was looked at by every account on a freshly loaded page; the step log [results/budgets/steps.md](results/budgets/steps.md) lists each screenshot with the table rows the page showed, and [16-budgets.json](results/budgets/16-budgets.json) has the values the checks read. The UI and the `429` message round to cents or dollars, so they show these sub-cent budgets as `$0 / $0`; the counters in Redis and the Postgres rows carry the exact values.
 
-Not run: weekly and monthly windows, a Redis Cluster, the `gateway.spend.usd` metric, budgets on OpenAI calls. Changes merged after the 4.88.0 release (langfuse/langfuse#21074, #21084) are not in it and were not tested.
+Not run: weekly and monthly windows, a Redis Cluster, the `gateway.spend.usd` metric, budgets on OpenAI calls (later on 2026-11-29 the windows and a Redis Cluster ran: [Again on 4.88.0](#again-on-4880-2026-11-29)). Changes merged after the 4.88.0 release (langfuse/langfuse#21074, #21084) are not in it and were not tested.
+
+### Again on 4.88.0 (2026-11-29)
+
+Steps 01–15 on Langfuse 4.88.0, plus what the budgets run left out ([#128](https://github.com/litkhai/langfuse-hols/issues/128)). The rows of 2026-11-05 above and below stay as measured on 4.75.0; where 4.88.0 differs it says so here, with the date.
+
+**What changed between 4.75.0 and 4.88.0, measured**
+
+| Question | 4.75.0 (2026-11-05) | 4.88.0 (2026-11-29) |
+|---|---|---|
+| Role change to VIEWER | the person's user keys are deleted | the key stays and gets `403` from the next call; the same key works again when the role comes back (step 04) |
+| Audit records with the Enterprise licence | `create`, `delete` in Postgres `audit_logs` | the same in Postgres and in ClickHouse `audit_logs` (step 06) |
+| A second credential whose key the provider rejects | not tried | refused when added: `400 Provider connection test failed` (step 09) |
+| Rate limit on a self-hosted instance | none | none: 12 back-to-back calls on one key in 4.2 s, all `200` (step 09) |
+| Latency, median of 5 after a warm-up, same host | gateway 526 ms, LiteLLM 547 ms, direct 610 ms | gateway 335 ms, LiteLLM 339 ms, direct 372 ms; the 4 ms between the gateways is within noise |
+
+Members with the AI Gateway role saw *Project Not Found* on the project's traces page in every step (the screenshots of alice and bob): the role reaches the gateway pages, not the project.
+
+**Weekly and monthly windows** ([19-windows.py](19-windows.py), budget $0.00006, about one and a half calls, measured 22:22–22:24 UTC on Sunday 2026-11-29)
+
+| Step | What was done | Result |
+|---|---|---|
+| w1 weekly | alice puts a `WEEKLY` budget on a new key of hers | 200, 200, **429** "…of its $0.00 weekly budget. The budget resets at 2026-11-30T00:00:00Z."; the counter's window starts Monday 2026-11-23 00:00 UTC; its TTL 6,426 s, to 2026-11-30 00:10 UTC (window end plus 10 minutes); the table shows *Resets: Weekly*, *Next reset: in about 2 hours* |
+| w2 monthly | the admin puts a `MONTHLY` budget on a new key of bob's | 200, 200, **429** "…monthly budget. The budget resets at 2026-12-01T00:00:00Z."; window from 2026-11-01, TTL 92,811 s (to 2026-12-01 00:10 UTC); *Next reset: in 1 day* |
+| w3 switch | alice changes the w1 budget from weekly to monthly, same amount | a new limit row with a new `counting_started_at`, so spend starts again from 0: 200, 200, 429, counted in the monthly window |
+| w4 rollover | a second weekly key, blocked at 22:24 UTC; called again after Monday 00:00 UTC, with the monthly key of w2 | at 2026-11-30 00:00:56 UTC the weekly key answered again: 200, 200, then **429** "…resets at 2026-12-07T00:00:00Z."; its spend went to a new counter for the week of 2026-11-30 (TTL 605,344 s) while last week's counter still had 544 s to live; the monthly key stayed **429** "…resets at 2026-12-01T00:00:00Z." |
+
+The gateway computes windows on UTC calendar boundaries: days at midnight, weeks from Monday, months from the 1st (`ai-gateway/src/spend/window.rs` at v4.88.0, read 2026-11-29). The monthly rollover (2026-12-01 00:00 UTC) was not waited for; its window end is read from the counter's key and TTL and from the `429` message.
+
+**Spend counters in a Redis Cluster** ([20-redis-cluster.sh](20-redis-cluster.sh); three masters of `redis:7.2.16`, no replicas, `cluster-require-full-coverage no`, `noeviction`, AOF)
+
+The 4.88.0 gateway takes every node's URL, comma-separated, in `LANGFUSE_AI_GATEWAY_REDIS_URL` with `LANGFUSE_AI_GATEWAY_REDIS_CLUSTER_ENABLED=true` (gateway README at v4.88.0). Its counter keys carry the organization as a hash tag, `gateway-spend:{<org>}:…`.
+
+| Step | What was done | Result |
+|---|---|---|
+| negative | the node list without `…_CLUSTER_ENABLED` | the gateway exits at once (exit 1): "LANGFUSE_AI_GATEWAY_REDIS_URL lists several nodes; set LANGFUSE_AI_GATEWAY_REDIS_CLUSTER_ENABLED=true" |
+| r1 budget | a total budget of $0.00006 on a new key | 200, 200, **429**, as on a single Redis; both counter keys of the organization on one node, in slot 5438, the slot of `{<org>}` |
+| r2 that node down | the node holding slot 5438 stopped | the budgeted key **503** `overloaded_error Gateway temporarily unavailable` within 0.6 s; a key without a budget 200 |
+| r3 another node down | the first node back, another stopped | the budgeted key 429, 429, 429: judged from its counter, which is on a node that is up |
+| r4 all back | every node up | 429; the counter kept its $0.00008 (AOF) |
+
+So one organization's spend is never spread over the cluster: its counters follow one slot, and a cluster helps with many organizations or with failover through replicas (not run here), not with one organization's load.
+
+**Rate limit and fallback against LiteLLM** (step 09 again, LiteLLM v1.108.0)
+
+| Question | Langfuse AI Gateway 4.88.0 | LiteLLM Proxy v1.108.0 |
+|---|---|---|
+| Rate limit | **none on a self-hosted instance:** 12 calls in 4.2 s, all `200`. 4.88.0 has per-organization request and byte limits per minute, but its `RateLimitService` applies them only when `NEXT_PUBLIC_LANGFUSE_CLOUD_REGION` is set (Langfuse Cloud) and fails open otherwise (`web/src/features/ai-gateway/server/resolve/gatewayRateLimit.ts`, `RateLimitService.ts` at v4.88.0, read 2026-11-29) | `rpm_limit: 2`: `[200, 200, 429]`, as on 2026-11-05 |
+| A failing model | **still no fallback setting:** an unknown model gets `404` from the provider, relayed; the gateway resolves one connection per call (`name:model`, else the first connection that allows the model; `gatewayModelRoutingService.ts`), and a second credential with a rejected key cannot be added (`400`) | `fallbacks`: `haiku-broken` answered from `claude-haiku-4-5`, `x-litellm-attempted-fallbacks: 1` |
+| Spend cap | key, user, organization and default budgets, `429` (see [Spend budgets, measured](#spend-budgets-measured-4880-2026-11-29)) | `max_budget` 0.00006 USD: call 6 refused with `422 budget_exceeded`, as on 2026-11-05 |
+
+**Helm: chart 2.3.0 with Langfuse 4.88.0** ([14-helm-check.py](14-helm-check.py); kind 0.33.0, cert-manager v1.20.2, clickhouse-operator 0.0.8, Traefik 42.3.0, a new cluster; `langfuse.image.tag: 4.88.0`, since the chart's appVersion is 4.83.0)
+
+| Check | Result (2026-11-29) |
+|---|---|
+| What the chart deploys | 2 gateway replicas of `docker.langfuse.com/langfuse/ai-gateway:4.88.0`, PDB `maxUnavailable: 1`, `terminationGracePeriodSeconds: 350`, as with 2.2.3 |
+| Spend counters | chart 2.3.0 points the gateway at the bundled Valkey (`LANGFUSE_AI_GATEWAY_REDIS_URL` `redis://langfuse-redis:6379`; the chart's validation refuses a Valkey without `noeviction`); a key with a total budget of $0.00006: 200, 200, 429 |
+| TLS, SDK and Claude Code over HTTPS | as on 2026-11-05: refused without the CA, 200 with it; `claude -p` needs `NODE_EXTRA_CA_CERTS` |
+| The pod serving a stream is deleted | the 8,000-token stream ran 49.5 s more and finished; the pod logged `gateway draining`; the generation was recorded |
+| Rolling restart | new pods ready after 16.0 s, old pods gone after 28.6 s |
+| A pod deleted under traffic | 20 of 20 `200` |
+| One replica (fault run) | 12 of 20 `503` until the new pod was ready |
+| Pricing on a first install | the worker again missed the default model prices at start and 13-helm-up.sh restarted it; then each call was priced (0.00004 USD). Seen on all three fresh installs |
 
 ### Compared with LiteLLM Proxy
 
@@ -238,7 +306,7 @@ Same questions, same Anthropic key, same people and key metadata, same Langfuse 
 Both gateways were faster than the direct call because they reuse their upstream connection; the direct sample opened a new one each time. With 5 calls on one host, the 21 ms between the gateways is within noise.
 
 **What follows from it** (*recommendation*):
-- Needs spend caps, rate limits, fallbacks or providers beyond OpenAI and Anthropic: LiteLLM has them today; the Langfuse gateway does not.
+- Needs spend caps, rate limits, fallbacks or providers beyond OpenAI and Anthropic: LiteLLM has them today; the Langfuse gateway does not. (2026-11-29, 4.88.0: spend caps it now has; rate limits only on Langfuse Cloud, and still no fallback, measured.)
 - Wants the trace to be the record (user field, nesting under the app span, the provider's response unchanged, evaluations on it): the Langfuse gateway gives that without extra work.
 - Both, LiteLLM in front with `langfuse_otel`: caps, limits and fallbacks from LiteLLM, generations in Langfuse; but identity sits in metadata (filter on `user_api_key_*`, the Users view stays empty) and the generation is not nested under the app span.
 - Pin LiteLLM by version or digest and verify its cosign signature: on 2026-10-21 its release pipeline was compromised, and credential-stealing malware shipped as `litellm==1.107.0` on PyPI for about 2 hours and in the Docker tags `v1.107.0`, `latest`, `main-latest` and `main-stable` for about 2.5 hours (LiteLLM's incident report). Its repository published 18 GitHub security advisories in 2026 up to 2026-11-05, 5 of them critical; the Langfuse repository published 2. Counts of published advisories are not a security rating; they say how often to plan upgrades.
@@ -285,7 +353,7 @@ A short stream finishes inside the 10 s `preStop` sleep, before the pod even get
 - **Allowlists match strings, not models.** The provider's model list gives dated IDs for older models (`claude-haiku-4-5-20251001`) and undated ones for newer models. Clients that send an alias get `403` once a credential has an explicit list, so allow the IDs your clients actually send, or tell clients to send the listed ID.
 - **Losing gateway access deletes keys** (4.75.0; 4.88.0 keeps them and refuses them with 403, see [Controls, measured](#controls-measured)). A role change to VIEWER (or NONE) removes the person's user keys at once. Restoring the role does not restore them. Use service account keys for anything that must survive membership changes.
 - **Audit records need the Enterprise licence on a self-hosted instance** (`isAuditLogEnabled`: Cloud always, self-hosted only with the `audit-logs` entitlement). Without it, key creation and revocation leave no trace.
-- **The OpenAI route was not run** (no OpenAI key). Responses, Chat Completions, Codex and Copilot are documented by Langfuse but not tested here.
+- **The OpenAI route was not run** (no OpenAI key; on 2026-11-29 the local key returned `401`, so it was left out again). Responses, Chat Completions, Codex and Copilot are documented by Langfuse but not tested here.
 - **LiteLLM, not run:** its Enterprise features (SSO beyond 5 users, audit logs, per-key guardrails), Redis and more than one proxy instance, credentials stored in its database, budgets on users and teams, long streams and failures on LiteLLM's side.
 - **Not run:** the Helm chart on a cloud cluster, the HPA, certificates from cert-manager, the memory budget and `503` under load, Claude Desktop, turn grouping for Claude Code (`CLAUDE_CODE_PROPAGATE_TRACEPARENT`), `NONE` mode, Langfuse Cloud and its rate limits.
 - **Known beta cost bugs** (Langfuse's list, not reproduced here): estimated cost on failed or cancelled OpenAI calls, OpenAI cache writes at $0, Anthropic 1-hour cache writes at the 5-minute rate. Input over 5 MiB is not stored; output over 1 MiB is cut in the record.
@@ -314,6 +382,8 @@ A short stream finishes inside the 10 s `preStop` sleep, before the pod even get
 **후속 확인도 2026-11-05 검증했습니다**([#91](https://github.com/litkhai/langfuse-hols/issues/91)). LiteLLM을 게이트웨이 앞에 잇는 구성([12-chain-check.py](12-chain-check.py) 6 PASS, INFO 2개, 위쪽 키를 틀리게 넣으면 5개 실패), kind 위 Helm 차트 2.2.3과 Traefik TLS, replica 2개인 게이트웨이([14-helm-check.py](14-helm-check.py) 15 PASS, replica 1개면 2개 실패), LiteLLM 이미지의 cosign 서명(검증됨, 교체 전 키로는 검증 안 됨)입니다. 후속 확인의 모델 호출 비용은 Claude Haiku 4.5 정가 기준 약 0.27 USD로, 대부분 8,000토큰 스트림 두 번과 Claude Code 호출 네 번입니다. [LiteLLM을 게이트웨이 앞에 잇기](#litellm을-게이트웨이-앞에-잇기)와 [Helm, TLS, replica 2개](#helm-tls-replica-2개)를 보세요.
 
 **지출 예산은 2026-11-29 처음부터 끝까지 검증했습니다**([#112](https://github.com/litkhai/langfuse-hols/issues/112)). 대상은 **Langfuse v4.88.0 web·worker / `langfuse/ai-gateway` 4.88.0 / SDK 4.17.0 / CH 26.8.22.13**이고, 빈 볼륨에서 시작해 Claude Haiku 4.5를 실제로 호출했습니다(Anthropic Python SDK 1.12.1, Claude Code 2.1.330, Docker 29.9.3, Compose v5.7.0, Python 3.12.14, Playwright 1.63.0). 4.88.0에서 01–05를 다시 돌렸고([05-check.py](05-check.py) 34 PASS, INFO 2개, 결함 주입 실행은 다시 하지 않음), 이어서 [16-budgets.py](16-budgets.py)(시나리오 13개, admin·alice·bob·carol·Mailpit 스크린샷 81장)와 [17-budgets-check.py](17-budgets-check.py)를 돌렸습니다. 17은 33개 검사를 통과했고(INFO 2개), 결함을 넣으면 그중 4개가 실패합니다. 06–15단계는 4.88.0에서 다시 돌리지 않았으므로 위의 해당 문단은 4.75.0 측정값 그대로입니다. 이 실행의 모델 호출 비용은 Langfuse 계산으로 0.0299 USD였습니다(generation 96개, 그중 0.0279는 Claude Code 호출 한 번). 로그: [results/budgets/run-log.md](results/budgets/run-log.md). [지출 예산, 측정값](#지출-예산-측정값4880-2026-11-29)을 보세요.
+
+**4.88.0에서 01–15단계를 다시 돌려 2026-11-29 처음부터 끝까지 검증했습니다**([#128](https://github.com/litkhai/langfuse-hols/issues/128)). 버전은 지출 예산 실행과 같고, 빈 볼륨에서 시작해 Claude Haiku 4.5를 실제로 호출했습니다. LiteLLM Proxy는 같은 조건으로 비교하려고 2026-11-05의 v1.108.0을 그대로 썼습니다(최신 릴리스 v1.111.1은 돌리지 않음). [05-check.py](05-check.py)는 34 PASS, INFO 2개입니다. 결함 주입 실행은 4개가 실패했습니다. 2026-11-05의 3개에, 사용자 네 명을 요구하는 비용 GROUP BY 검사가 더해졌습니다. 결함 실행을 빈 프로젝트에서 먼저 돌려 사용자가 셋뿐이었기 때문입니다. [06-ee-audit.sh](06-ee-audit.sh): 라이선스 없이는 감사 기록이 없고, Enterprise 라이선스가 있으면 `create`와 `delete`가 Postgres에 남고 이제 ClickHouse `audit_logs`에도 남습니다. [10-compare-check.py](10-compare-check.py)는 19 PASS, INFO 7개입니다(게이트웨이 쪽 rate limit과 두 번째 credential 검사가 새로 들어감). 결함 실행은 2개가 실패했습니다. [12-chain-check.py](12-chain-check.py)는 6 PASS, INFO 2개이고, 위쪽 키를 틀리게 넣으면 5개가 실패합니다. [14-helm-check.py](14-helm-check.py)는 차트 2.3.0과 이미지 태그 4.88.0(새 클러스터)에서 16 PASS, INFO 1개입니다(Helm 위 지출 예산 검사가 새로 들어감). replica 1개면 2개가 실패합니다. 새로 주·월 단위 예산 창([19-windows.py](19-windows.py))과 Redis Cluster에 둔 게이트웨이 카운터([20-redis-cluster.sh](20-redis-cluster.sh))를 [21-rerun-check.py](21-rerun-check.py)로 판정했습니다. 21 PASS, INFO 1개로, 2026-11-30 00:00:56 UTC에 잰 주 단위 경계 넘기도 들어 있습니다. 결함을 넣으면 5개가 실패합니다. OpenAI 경로는 돌리지 않았습니다. 로컬 OpenAI 키가 2026-11-29에 `401`을 돌려줬습니다. 이 실행의 모델 호출 비용: Langfuse 계산으로 0.155 USD입니다. compose 게이트웨이 0.0296(generation 84개), LiteLLM 0.0566(68개, 두 번 controls에서 멈춰 l1–l7을 세 번 돌림), Helm 0.0685(35개)이고, 그중 0.15는 Claude Code 호출 다섯 번과 8,000토큰 스트림 한 번입니다. 단계마다 admin·alice·bob이 본 화면 171장과 단계 로그는 [results/rerun/steps.md](results/rerun/steps.md), 출력은 [results/rerun/run-log.md](results/rerun/run-log.md)에 있습니다. [4.88.0에서 다시](#4880에서-다시2026-11-29)를 보세요.
 
 게이트웨이는 Langfuse v4.75.0(2026-11-04 출시)과 함께 공개 베타가 됐습니다. 앱과 코딩 에이전트가 OpenAI나 Anthropic 요청을 게이트웨이 키와 함께 게이트웨이로 보내면, 게이트웨이가 조직의 공급자 키로 바꿔 끼워 요청을 그대로 넘기고, 그 호출을 Langfuse generation으로 기록합니다.
 
@@ -362,14 +432,18 @@ flowchart LR
 | [07-litellm-up.sh](07-litellm-up.sh) | LiteLLM master key와 salt key를 `.run/`에 한 번 만들고 띄웁니다 |
 | [08-litellm-setup.py](08-litellm-setup.py) | LiteLLM에 같은 사람과 키: 내부 사용자 alice·bob, 팀 `payments`, 키 `alice-laptop`, `bob-laptop`, 서비스 계정 키 `checkout-service`, 같은 metadata |
 | [09-litellm-calls.py](09-litellm-calls.py) | LiteLLM으로 같은 호출 7개(l1–l7), 이어서 모델 제한, 만료, 키 삭제, 사용자 삭제, 예산 상한, rate limit, fallback, 직접 호출과의 지연 비교. `FAULT=1`은 결함 주입 |
-| [10-compare-check.py](10-compare-check.py) | LiteLLM 쪽 17개 검사(Langfuse에 들어간 generation, LiteLLM DB와 컨테이너)와 비교용 INFO 행 |
+| [10-compare-check.py](10-compare-check.py) | LiteLLM 쪽 17개 검사(2026-11-29부터 19개: 게이트웨이의 rate limit과 두 번째 credential 추가)(Langfuse에 들어간 generation, LiteLLM DB와 컨테이너)와 비교용 INFO 행 |
 | [11-chain.py](11-chain.py) · [12-chain-check.py](12-chain-check.py) | LiteLLM의 모델 `haiku-via-gateway`가 게이트웨이 서비스 계정 키로 게이트웨이를 부름. 일반 호출, 클라이언트 헤더, 예산 상한, fallback. 12는 LiteLLM generation과 게이트웨이 generation을 짝지어 양쪽을 검사 |
 | [helm/](helm/) | `kind-config.yaml`(노드 하나, 443 → 127.0.0.1:18443), `values.yaml`(차트 값: 게이트웨이 켬, replica 2개, TLS Traefik Ingress, 작은 자원), `traefik-values.yaml`(620초 타임아웃) |
-| [13-helm-up.sh](13-helm-up.sh) | kind 클러스터 `lf-gateway-helm`, cert-manager v1.20.2, clickhouse-operator 0.0.8, Traefik 42.3.0, 자체 서명 CA, `.run/`의 비밀값, 차트 2.2.3. worker가 기본 모델 가격을 못 읽었으면 한 번 재시작 |
-| [14-helm-check.py](14-helm-check.py) | 15개 검사: 차트가 배포한 것, CA 있이·없이 TLS, HTTPS로 SDK와 Claude Code, 가격 계산, 처리 중인 파드를 지운 스트림, rolling restart, 트래픽 중 파드 삭제. `FAULT=1`은 replica 1개로 |
+| [13-helm-up.sh](13-helm-up.sh) | kind 클러스터 `lf-gateway-helm`, cert-manager v1.20.2, clickhouse-operator 0.0.8, Traefik 42.3.0, 자체 서명 CA, `.run/`의 비밀값, 차트 2.2.3(2026-11-29부터 차트 2.3.0, 이미지 태그 4.88.0). worker가 기본 모델 가격을 못 읽었으면 한 번 재시작 |
+| [14-helm-check.py](14-helm-check.py) | 15개 검사(2026-11-29부터 Helm 위의 지출 예산 포함): 차트가 배포한 것, CA 있이·없이 TLS, HTTPS로 SDK와 Claude Code, 가격 계산, 처리 중인 파드를 지운 스트림, rolling restart, 트래픽 중 파드 삭제. `FAULT=1`은 replica 1개로 |
 | [15-helm-down.sh](15-helm-down.sh) | kind 클러스터를 지웁니다. `--purge`는 `.run/`의 비밀값, CA, 상태까지 |
 | [16-budgets.py](16-budgets.py) · [16-screens.mjs](16-screens.mjs) | 실제 호출로 지출 예산 b1–b13(아래). 16-screens.mjs가 admin·alice·bob·carol을 로그인한 채로 두고(Playwright) 단계마다 화면을 찍으며, Edit budget·Reset budget·Show traces는 화면에서 누릅니다. 결과는 [results/budgets/](results/budgets/) |
 | [17-budgets-check.py](17-budgets-check.py) | 기록된 결과에 대한 33개 검사(양성·음성이 둘 다 있는 시나리오는 하나씩, 스크린샷 존재). `FAULT=1`은 결함 네 개를 넣습니다 |
+| [18-screens.py](18-screens.py) | 01–15의 각 단계 뒤에 admin·alice·bob이 새로 불러온 게이트웨이 화면과 프로젝트 trace 화면을 찍고(16-screens.mjs), 그 단계가 출력한 결과 줄과 함께 [results/rerun/steps.md](results/rerun/steps.md)에 남김 |
+| [19-windows.py](19-windows.py) | 주·월 단위 키 예산(w1–w3)과, 월요일 00:00 UTC 전에 막아 둔 주 단위 키. 그 시각이 지나면 `19-windows.py rollover`(w4) |
+| [docker-compose.redis-cluster.yml](docker-compose.redis-cluster.yml) · [20-redis-cluster.sh](20-redis-cluster.sh) · [20-redis-cluster.py](20-redis-cluster.py) | Redis Cluster 노드 3개(`RC=1`이 overlay를 더함). cluster 모드 없이 노드 목록만 준 게이트웨이가 시작을 거부하는지 본 뒤, 클러스터 위에서 예산, 카운터 위치, 노드 정지를 시험하고 끝에 `gateway-redis`로 되돌림 |
+| [21-rerun-check.py](21-rerun-check.py) | 19와 20의 결과 검사. 양성·음성이 둘 다 있는 시나리오는 하나씩. `FAULT=1`은 결함 4개를 넣음 |
 | [lab.yaml](lab.yaml) | 게시 키: notes 사이트의 실습 카드(`web: true`, 2026-11-05 소유자 결정) |
 | [99-down.sh](99-down.sh) | 프로젝트를 멈춥니다. `--purge`는 볼륨과 `.run/`까지 지웁니다 |
 
@@ -508,7 +582,69 @@ Alice의 0.0398 USD는 거의 전부 Claude Code 호출 한 번입니다. Claude
 
 모든 단계를 모든 계정이 새로 불러온 화면으로 확인했습니다. 단계 로그 [results/budgets/steps.md](results/budgets/steps.md)에 스크린샷마다 화면에 나온 표의 행을 적었고, 검사가 읽는 값은 [16-budgets.json](results/budgets/16-budgets.json)에 있습니다. 화면과 `429` 메시지는 센트나 달러 단위로 반올림하므로 1센트도 안 되는 이 예산은 `$0 / $0`으로 보입니다. 정확한 값은 Redis 카운터와 Postgres 행에 있습니다.
 
-돌리지 않은 것: 주·월 단위 창, Redis Cluster, `gateway.spend.usd` 지표, OpenAI 호출의 예산. 4.88.0 릴리스 뒤에 머지된 변경(langfuse/langfuse#21074, #21084)은 이 릴리스에 없으며 시험하지 않았습니다.
+돌리지 않은 것: 주·월 단위 창, Redis Cluster, `gateway.spend.usd` 지표, OpenAI 호출의 예산(같은 날 늦게 주·월 단위 창과 Redis Cluster를 돌렸습니다: [4.88.0에서 다시](#4880에서-다시2026-11-29)). 4.88.0 릴리스 뒤에 머지된 변경(langfuse/langfuse#21074, #21084)은 이 릴리스에 없으며 시험하지 않았습니다.
+
+### 4.88.0에서 다시(2026-11-29)
+
+Langfuse 4.88.0에서 01–15단계를 다시 돌리고, 지출 예산 실행에서 빠진 것을 더했습니다([#128](https://github.com/litkhai/langfuse-hols/issues/128)). 위아래의 2026-11-05 표는 4.75.0 측정값 그대로 두고, 4.88.0에서 달라진 점만 여기에 날짜와 함께 적습니다.
+
+**4.75.0과 4.88.0 사이에 바뀐 것, 측정값**
+
+| 질문 | 4.75.0(2026-11-05) | 4.88.0(2026-11-29) |
+|---|---|---|
+| 역할을 VIEWER로 변경 | 그 사람의 사용자 키가 지워짐 | 키는 남고 다음 호출부터 `403`. 역할을 되돌리면 같은 키가 다시 동작(04단계) |
+| Enterprise 라이선스의 감사 기록 | Postgres `audit_logs`에 `create`, `delete` | Postgres와 ClickHouse `audit_logs` 모두에 같은 기록(06단계) |
+| 공급자가 거부하는 키로 두 번째 credential 추가 | 시험 안 함 | 추가할 때 거부: `400 Provider connection test failed`(09단계) |
+| 셀프호스팅의 rate limit | 없음 | 없음: 한 키로 4.2초에 12번 연달아 불러 모두 `200`(09단계) |
+| 지연, 예열 뒤 5회 중앙값(같은 호스트) | 게이트웨이 526 ms, LiteLLM 547 ms, 직접 610 ms | 게이트웨이 335 ms, LiteLLM 339 ms, 직접 372 ms. 두 게이트웨이의 4 ms 차이는 잡음 범위 |
+
+AI Gateway 역할의 멤버는 모든 단계에서 프로젝트의 trace 화면에 *Project Not Found*가 떴습니다(alice와 bob 스크린샷). 이 역할로는 게이트웨이 화면까지만 들어가고 프로젝트에는 들어가지 못합니다.
+
+**주·월 단위 창**([19-windows.py](19-windows.py), 예산 $0.00006, 호출 한 번 반 정도, 일요일인 2026-11-29 22:22–22:24 UTC 측정)
+
+| 단계 | 한 일 | 결과 |
+|---|---|---|
+| w1 주 단위 | alice가 자기 새 키에 `WEEKLY` 예산 설정 | 200, 200, **429** "…of its $0.00 weekly budget. The budget resets at 2026-11-30T00:00:00Z.". 카운터 창은 월요일 2026-11-23 00:00 UTC부터, TTL은 6,426초로 2026-11-30 00:10 UTC까지(창 끝 + 10분). 표에는 *Resets: Weekly*, *Next reset: in about 2 hours* |
+| w2 월 단위 | 관리자가 bob의 새 키에 `MONTHLY` 예산 설정 | 200, 200, **429** "…monthly budget. The budget resets at 2026-12-01T00:00:00Z.". 창은 2026-11-01부터, TTL 92,811초(2026-12-01 00:10 UTC까지). *Next reset: in 1 day* |
+| w3 주기 변경 | alice가 w1 예산을 같은 금액의 월 단위로 변경 | limit 행이 새로 생기고 `counting_started_at`도 새로 잡혀 지출을 0부터 다시 셈: 200, 200, 429, 월 단위 창에 집계 |
+| w4 경계 넘기 | 22:24 UTC에 막아 둔 두 번째 주 단위 키와 w2의 월 단위 키를 월요일 00:00 UTC 뒤에 다시 호출 | 2026-11-30 00:00:56 UTC에 주 단위 키가 다시 응답: 200, 200, 그다음 **429** "…resets at 2026-12-07T00:00:00Z.". 지출은 2026-11-30 주의 새 카운터(TTL 605,344초)에 쌓였고, 지난주 카운터는 544초가 남아 있었음. 월 단위 키는 그대로 **429** "…resets at 2026-12-01T00:00:00Z." |
+
+게이트웨이는 UTC 달력 경계로 창을 나눕니다. 하루는 자정, 한 주는 월요일, 한 달은 1일부터입니다(v4.88.0의 `ai-gateway/src/spend/window.rs`, 2026-11-29 확인). 월 단위 경계(2026-12-01 00:00 UTC)는 기다리지 않았습니다. 그 창의 끝은 카운터 키와 TTL, `429` 메시지로 확인했습니다.
+
+**Redis Cluster에 둔 지출 카운터**([20-redis-cluster.sh](20-redis-cluster.sh). `redis:7.2.16` master 3개, replica 없음, `cluster-require-full-coverage no`, `noeviction`, AOF)
+
+4.88.0 게이트웨이는 `LANGFUSE_AI_GATEWAY_REDIS_URL`에 모든 노드 URL을 쉼표로 이어 받고, `LANGFUSE_AI_GATEWAY_REDIS_CLUSTER_ENABLED=true`를 함께 줍니다(v4.88.0 게이트웨이 README). 카운터 키에는 조직이 hash tag로 들어 있습니다: `gateway-spend:{<org>}:…`.
+
+| 단계 | 한 일 | 결과 |
+|---|---|---|
+| 음성 대조 | `…_CLUSTER_ENABLED` 없이 노드 목록만 줌 | 게이트웨이가 바로 종료(exit 1): "LANGFUSE_AI_GATEWAY_REDIS_URL lists several nodes; set LANGFUSE_AI_GATEWAY_REDIS_CLUSTER_ENABLED=true" |
+| r1 예산 | 새 키에 총액 $0.00006 | 단일 Redis와 같이 200, 200, **429**. 조직의 카운터 키 두 개가 모두 한 노드의 slot 5438, 즉 `{<org>}`의 slot에 있음 |
+| r2 그 노드 정지 | slot 5438을 가진 노드를 멈춤 | 예산 있는 키는 0.6초 안에 **503** `overloaded_error Gateway temporarily unavailable`, 예산 없는 키는 200 |
+| r3 다른 노드 정지 | 첫 노드를 되살리고 다른 노드를 멈춤 | 예산 있는 키 429, 429, 429. 카운터가 살아 있는 노드에 있으므로 정상 판정 |
+| r4 모두 복구 | 모든 노드 기동 | 429. 카운터 $0.00008이 그대로 남음(AOF) |
+
+한 조직의 지출은 클러스터에 흩어지지 않습니다. 카운터가 slot 하나를 따라가기 때문에, 클러스터가 도움이 되는 경우는 조직이 많을 때나 replica로 장애를 넘길 때(여기서는 돌리지 않음)입니다. 한 조직의 부하를 나누는 데는 도움이 되지 않습니다.
+
+**LiteLLM과 rate limit·fallback 다시 비교**(09단계 재실행, LiteLLM v1.108.0)
+
+| 질문 | Langfuse AI Gateway 4.88.0 | LiteLLM Proxy v1.108.0 |
+|---|---|---|
+| Rate limit | **셀프호스팅에는 없음:** 4.2초에 12번, 모두 `200`. 4.88.0에는 조직별 분당 요청 수·바이트 한도가 있지만, `RateLimitService`가 `NEXT_PUBLIC_LANGFUSE_CLOUD_REGION`이 설정된 경우(Langfuse Cloud)에만 적용하고 그 밖에는 통과시킵니다(v4.88.0의 `web/src/features/ai-gateway/server/resolve/gatewayRateLimit.ts`, `RateLimitService.ts`, 2026-11-29 확인) | `rpm_limit: 2`: 2026-11-05와 같이 `[200, 200, 429]` |
+| 실패하는 모델 | **여전히 fallback 설정 없음:** 없는 모델은 공급자의 `404`가 그대로 전달됨. 게이트웨이는 호출마다 connection 하나만 고르고(`name:model`, 아니면 그 모델을 허용하는 첫 connection, `gatewayModelRoutingService.ts`), 거부되는 키로는 두 번째 credential을 추가할 수 없음(`400`) | `fallbacks`: `haiku-broken`을 `claude-haiku-4-5`로 응답, `x-litellm-attempted-fallbacks: 1` |
+| 예산 상한 | 키·사용자·조직·기본 예산, `429`([지출 예산, 측정값](#지출-예산-측정값4880-2026-11-29)) | `max_budget` 0.00006 USD: 2026-11-05와 같이 6번째 호출이 `422 budget_exceeded` |
+
+**Helm: 차트 2.3.0과 Langfuse 4.88.0**([14-helm-check.py](14-helm-check.py). kind 0.33.0, cert-manager v1.20.2, clickhouse-operator 0.0.8, Traefik 42.3.0, 새 클러스터. 차트의 appVersion이 4.83.0이라 `langfuse.image.tag: 4.88.0`)
+
+| 확인 | 결과(2026-11-29) |
+|---|---|
+| 차트가 배포한 것 | `docker.langfuse.com/langfuse/ai-gateway:4.88.0` replica 2개, PDB `maxUnavailable: 1`, `terminationGracePeriodSeconds: 350`. 2.2.3과 같음 |
+| 지출 카운터 | 차트 2.3.0은 게이트웨이를 번들 Valkey에 연결(`LANGFUSE_AI_GATEWAY_REDIS_URL` `redis://langfuse-redis:6379`. `noeviction`이 아닌 Valkey는 차트 검증이 거부). 총액 $0.00006 예산을 건 키: 200, 200, 429 |
+| TLS, HTTPS로 SDK와 Claude Code | 2026-11-05와 같음: CA 없이는 거부, CA와 함께면 200. `claude -p`는 `NODE_EXTRA_CA_CERTS`가 있어야 함 |
+| 스트림을 처리하던 파드 삭제 | 8,000토큰 스트림이 49.5초 더 이어져 끝남. 파드가 `gateway draining`을 기록, generation 저장 |
+| rolling restart | 새 파드 준비 16.0초, 이전 파드 정리 28.6초 |
+| 트래픽 중 파드 삭제 | 20건 모두 `200` |
+| replica 1개(결함 실행) | 새 파드가 준비될 때까지 20건 중 12건 `503` |
+| 첫 설치의 가격 | 이번에도 worker가 시작할 때 기본 모델 가격을 못 읽어 13-helm-up.sh가 재시작했고, 그 뒤 호출마다 가격이 붙음(0.00004 USD). 새 설치 세 번 모두 같았음 |
 
 ### LiteLLM Proxy와 비교
 
@@ -539,7 +675,7 @@ Alice의 0.0398 USD는 거의 전부 Claude Code 호출 한 번입니다. Claude
 두 게이트웨이가 직접 호출보다 빨랐던 것은 upstream 연결을 재사용하기 때문입니다. 직접 호출 쪽은 매번 새 연결을 열었습니다. 한 호스트에서 5회라 두 게이트웨이 사이의 21 ms 차이는 오차 범위입니다.
 
 **정리** (*권장, 측정 아님*):
-- 예산 상한, rate limit, fallback, OpenAI·Anthropic 밖의 공급자가 필요하면: 지금은 LiteLLM에 있고 Langfuse 게이트웨이에는 없습니다.
+- 예산 상한, rate limit, fallback, OpenAI·Anthropic 밖의 공급자가 필요하면: 지금은 LiteLLM에 있고 Langfuse 게이트웨이에는 없습니다. (2026-11-29, 4.88.0: 예산 상한은 이제 있습니다. rate limit은 Langfuse Cloud에만 있고 fallback은 여전히 없음을 측정했습니다.)
 - trace를 기록 그 자체로 쓰고 싶으면(사용자 칸, 앱 span 아래 중첩, 공급자 응답 그대로, 그 위의 평가): Langfuse 게이트웨이가 별도 작업 없이 줍니다.
 - 둘 다, 즉 LiteLLM을 앞에 두고 `langfuse_otel`로 보내면: 상한·제한·fallback은 LiteLLM이, generation은 Langfuse가 갖습니다. 다만 사람 정보가 metadata에만 있고(`user_api_key_*`로 필터, Users 화면은 비어 있음) generation이 앱 span 아래에 들어가지 않습니다.
 - LiteLLM은 버전이나 digest로 고정하고 cosign 서명을 확인하세요. 2026-10-21 릴리스 파이프라인이 뚫려, 자격 증명을 훔치는 악성 코드가 PyPI의 `litellm==1.107.0`으로 약 2시간, Docker 태그 `v1.107.0`, `latest`, `main-latest`, `main-stable`로 약 2.5시간 배포됐습니다(LiteLLM 사고 보고). 이 저장소는 2026년(2026-11-05까지) GitHub 보안 공지를 18건 냈고 그중 5건이 critical입니다. Langfuse 저장소는 2건입니다. 공지 건수는 보안 등급이 아니라 업그레이드를 얼마나 자주 계획해야 하는지를 말해 줍니다.
@@ -586,7 +722,7 @@ LiteLLM의 모델 `haiku-via-gateway`가 Anthropic 경로를 게이트웨이로 
 - **허용 목록은 모델이 아니라 문자열을 맞춥니다.** 공급자의 모델 목록은 오래된 모델에는 날짜가 붙은 ID(`claude-haiku-4-5-20251001`), 새 모델에는 날짜 없는 ID를 줍니다. 자격 증명에 명시적인 목록이 생기면 별칭을 보내는 클라이언트는 `403`을 받습니다. 클라이언트가 실제로 보내는 ID를 허용하거나, 목록에 있는 ID를 보내게 하세요.
 - **게이트웨이 권한을 잃으면 키가 지워집니다**(4.75.0. 4.88.0은 키를 남기고 403으로 거부합니다. [통제, 측정값](#통제-측정값) 참고). VIEWER(또는 NONE)로 바꾸면 그 사람의 사용자 키가 바로 삭제되고, 역할을 되돌려도 복구되지 않습니다. 멤버십 변화에도 살아 있어야 하는 것은 서비스 계정 키로 쓰세요.
 - **셀프호스팅에서 감사 기록에는 Enterprise 라이선스가 필요합니다**(`isAuditLogEnabled`: Cloud는 항상, 셀프호스팅은 `audit-logs` entitlement가 있을 때만). 없으면 키 생성과 폐기가 아무 흔적도 남기지 않습니다.
-- **OpenAI 경로는 실행하지 않았습니다**(OpenAI 키 없음). Responses, Chat Completions, Codex, Copilot은 Langfuse 문서에 있지만 여기서 시험하지 않았습니다.
+- **OpenAI 경로는 실행하지 않았습니다**(OpenAI 키 없음. 2026-11-29에도 로컬 키가 `401`을 돌려줘 다시 빠졌습니다). Responses, Chat Completions, Codex, Copilot은 Langfuse 문서에 있지만 여기서 시험하지 않았습니다.
 - **LiteLLM, 실행하지 않은 것:** Enterprise 기능(5명 넘는 SSO, 감사 로그, 키별 guardrail), Redis와 프록시 여러 대, DB에 저장한 자격 증명, 사용자·팀 예산, LiteLLM 쪽의 긴 스트림과 장애.
 - **실행하지 않은 것:** 클라우드 클러스터의 Helm 차트, HPA, cert-manager가 발급한 인증서, 메모리 예산과 부하 시 `503`, Claude Desktop, Claude Code 턴 묶기(`CLAUDE_CODE_PROPAGATE_TRACEPARENT`), `NONE` 모드, Langfuse Cloud와 그 rate limit.
 - **알려진 베타 비용 버그**(Langfuse 목록, 여기서 재현하지 않음): 실패하거나 취소된 OpenAI 호출의 추정 비용, OpenAI 캐시 쓰기 $0, Anthropic 1시간 캐시 쓰기를 5분 요율로 계산. 5 MiB가 넘는 입력은 저장되지 않고, 1 MiB가 넘는 출력은 기록에서 잘립니다.

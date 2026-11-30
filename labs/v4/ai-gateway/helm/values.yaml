@@ -1,4 +1,6 @@
-# Langfuse chart 2.2.3 (appVersion 4.75.0) on one kind node with the AI Gateway (#91).
+# Langfuse chart 2.3.0 (appVersion 4.83.0) on one kind node with the AI Gateway (#91), with the image tag
+# pinned to 4.88.0, the compose pin of this lab (#128; the 2026-11-05 run: chart 2.2.3, Langfuse 4.75.0). Chart 2.3.0
+# points the gateway's spend counters at the bundled Valkey (langfuse.gateway.redis, langfuse-k8s#485).
 # Secrets (NEXTAUTH, salt, encryption key, database passwords, headless init) come from the values
 # file 13-helm-up.sh writes into .run/ (mode 600). Hostnames use nip.io, which resolves
 # *.127.0.0.1.nip.io to 127.0.0.1; TLS is a self-signed CA made by 13-helm-up.sh and terminated by
@@ -6,6 +8,8 @@
 # was retired in March 2026 (repository archived; last push 2026-03-23), so this lab uses Traefik, which does not buffer
 # responses and gets the long timeouts on its entrypoint instead of per-Ingress annotations.
 langfuse:
+  image:
+    tag: "4.88.0"   # web, worker and (by default) the gateway
   nextauth:
     url: https://langfuse.127.0.0.1.nip.io:18443
   web:

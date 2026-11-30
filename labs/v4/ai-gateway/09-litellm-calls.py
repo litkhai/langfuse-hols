@@ -15,7 +15,8 @@ Calls (same names as 03-calls.py, prefix l):
   l7 claude-code        claude -p with ANTHROPIC_BASE_URL = LiteLLM
 Controls:
   A model restriction · B expiry · C revocation (key delete) · D user delete · E spend cap ·
-  F rate limit · G fallback (and the gateway with a failing model) · H latency against a direct call
+  F rate limit (and a burst on the gateway) · G fallback (and the gateway with a failing model and with a
+  broken second credential) · H latency against a direct call
 FAULT=1 drops the end-user header in l4 and traceparent in l6, and skips the controls (their last results stay).
 """
 
@@ -93,6 +94,9 @@ def poll(key: str, until: int, since: float, limit_s: float, every: float = 1.0)
 
 
 def gen_key(body: dict) -> dict:
+    # LiteLLM wants unique aliases across all keys; the run ID keeps a second run from colliding with the first.
+    if "key_alias" in body:
+        body = {**body, "key_alias": f"{body['key_alias']}-{RUN}"}
     r = L.litellm_admin("POST", "/key/generate", json=body)
     assert r.status_code == 200, r.text[:300]
     return r.json()
@@ -210,6 +214,12 @@ else:
     k = gen_key({"key_alias": "alice-rpm2", "user_id": "alice", "rpm_limit": 2})
     ctl["rate_limit"] = {"rpm_limit": 2, "statuses": [post(L.LITELLM, k["key"])[0] for _ in range(3)]}
     print(f"F rate limit  rpm 2 → {ctl['rate_limit']['statuses']}")
+    # The gateway's side (2026-11-29, #128): 4.88.0 has per-organization request and byte limits, but its
+    # RateLimitService returns without a limit when NEXT_PUBLIC_LANGFUSE_CLOUD_REGION is unset (self-hosted).
+    t0 = time.monotonic()
+    burst = [post(L.GATEWAY, st["keys"]["alice-laptop"]["secret"])[0] for _ in range(12)]
+    ctl["gateway_rate_limit"] = {"calls": len(burst), "statuses": burst, "seconds": round(time.monotonic() - t0, 1)}
+    print(f"F gateway     12 calls in {ctl['gateway_rate_limit']['seconds']} s on one key → {burst}")
 
     # G — fallback (LiteLLM) and the gateway with a failing model ------------------------------------------
     s, m, h = post(L.LITELLM, lk["alice-laptop"]["secret"], "haiku-broken")
@@ -218,6 +228,30 @@ else:
     s2, m2, h2 = post(L.GATEWAY, st["keys"]["alice-laptop"]["secret"], "claude-haiku-4-5-does-not-exist")
     ctl["gateway_failing_model"] = {"status": s2, "error": m2, "trace_id": h2.get("langfuse-trace-id")}
     print(f"G fallback    LiteLLM haiku-broken → {s} (attempted fallbacks {h.get('x-litellm-attempted-fallbacks')}) · gateway unknown model → {s2} {m2[:80]}")
+    # A second Anthropic credential with a key Anthropic rejects (#128). 4.88.0 resolves one connection per
+    # call (explicit `name:model`, else the first allowed one) and has no fallback setting, so the error is
+    # expected to reach the client and the working credential not to be tried.
+    owner = L.Session(e["LANGFUSE_INIT_USER_EMAIL"], e["LANGFUSE_INIT_USER_PASSWORD"])
+    try:
+        broken = owner.mutate("aiGateway.createConnection", {"orgId": st["org_id"], "name": "anthropic-broken",
+                                                             "provider": "ANTHROPIC", "credential": "not-a-valid-anthropic-key"})
+    except L.TrpcError as err:  # 4.88.0 tests the credential against the provider before storing it
+        broken = None
+        ctl["gateway_broken_connection"] = {"create_refused": {"status": err.status, "code": err.code, "message": err.message[:200]}}
+        print(f"G gateway     a second credential with a rejected key: createConnection {err.status} {err.code} {err.message[:80]}")
+    if broken:
+        time.sleep(65)  # the gateway caches a key's resolution for 60 s
+        s3, m3, h3 = post(L.GATEWAY, st["keys"]["alice-laptop"]["secret"], f"anthropic-broken:{L.MODEL}")
+        s4, _, h4 = post(L.GATEWAY, st["keys"]["alice-laptop"]["secret"])
+        owner.mutate("aiGateway.deleteConnection", {"orgId": st["org_id"], "id": broken["id"]})
+        ctl["gateway_broken_connection"] = {
+            "connection_id": broken["id"], "connection_status": broken.get("status"),
+            "explicit": {"status": s3, "error": m3, "connection_id": h3.get("langfuse-provider-connection-id"),
+                         "error_code": h3.get("langfuse-gateway-error-code"), "trace_id": h3.get("langfuse-trace-id")},
+            "implicit": {"status": s4, "connection_id": h4.get("langfuse-provider-connection-id")},
+            "working_connection_id": st["connection_id"]}
+        print(f"G gateway     anthropic-broken:{L.MODEL} → {s3} {m3[:70]} (connection {h3.get('langfuse-provider-connection-id')}) · "
+              f"implicit {L.MODEL} → {s4} (connection {h4.get('langfuse-provider-connection-id')}) · broken credential deleted")
 
     # H — latency: same tiny request, direct and through each gateway (one warm-up each, then 5) -----------------
     lat = {}

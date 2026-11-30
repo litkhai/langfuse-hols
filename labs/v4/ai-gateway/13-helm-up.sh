@@ -6,8 +6,9 @@
 # Cluster lf-gateway-helm (one node, helm/kind-config.yaml). cert-manager v1.20.2 and
 # clickhouse-operator 0.0.8 (the chart's ClickHouse runs on the operator; same pins as
 # labs/v4/langfuse-k8s), Traefik 42.3.0 as the TLS front on 127.0.0.1:18443, a self-signed CA with
-# certificates for langfuse.127.0.0.1.nip.io and gateway.127.0.0.1.nip.io, then the langfuse chart 2.2.3
-# (Langfuse 4.75.0) with the gateway enabled and 2 gateway replicas. Secrets are generated once into
+# certificates for langfuse.127.0.0.1.nip.io and gateway.127.0.0.1.nip.io, then the langfuse chart 2.3.0
+# (appVersion 4.83.0; helm/values.yaml sets the image tag to 4.88.0, the compose pin, #128) with the gateway
+# enabled and 2 gateway replicas (the 2026-11-05 run: chart 2.2.3, Langfuse 4.75.0). Secrets are generated once into
 # .run/ (mode 600). The headless-init user and project keys come from the secrets file, so
 # 02-setup.py works against this instance too (14-helm-check.py runs it).
 set -euo pipefail
@@ -80,8 +81,8 @@ EOT
   echo "  wrote $SV"
 fi
 
-echo "════ 5. langfuse chart 2.2.3 with the gateway ════"
-"${H[@]}" upgrade --install langfuse langfuse/langfuse --version 2.2.3 -n langfuse \
+echo "════ 5. langfuse chart 2.3.0 (Langfuse 4.88.0) with the gateway ════"
+"${H[@]}" upgrade --install langfuse langfuse/langfuse --version 2.3.0 -n langfuse \
   -f "$HD/values.yaml" -f "$SV" --timeout 20m >/dev/null
 "${K[@]}" -n langfuse wait --for=condition=Ready clickhousecluster/langfuse --timeout=15m >/dev/null
 "${K[@]}" -n langfuse rollout status deploy/langfuse-web --timeout=15m >/dev/null

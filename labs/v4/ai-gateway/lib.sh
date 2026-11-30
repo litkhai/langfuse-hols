@@ -27,6 +27,8 @@ lab_compose() {
   local files=(-f "$BASE_DIR/docker-compose.yml" -f "$LAB_DIR/docker-compose.yml" -f "$LAB_DIR/docker-compose.litellm.yml")
   # EE=1 adds the shared enterprise overlay (LANGFUSE_EE_LICENSE_KEY on web and worker).
   [[ "${EE:-0}" == "1" ]] && files+=(-f "$BASE_DIR/docker-compose.ee.yml")
+  # RC=1 moves the gateway's spend counters to a three-node Redis Cluster (20-redis-cluster.sh, #128).
+  [[ "${RC:-0}" == "1" ]] && files+=(-f "$LAB_DIR/docker-compose.redis-cluster.yml")
   docker compose -p "$LAB_PROJECT" "${envfiles[@]}" "${files[@]}" "$@"
 }
 

@@ -121,6 +121,24 @@ fb = ctl["fallback"]; gw = ctl["gateway_failing_model"]
 check(fb["status"] == 200 and str(fb["attempted_fallbacks"]) == "1", "fallback: haiku-broken fails, LiteLLM answers from claude-haiku-4-5",
       f"HTTP {fb['status']} · attempted fallbacks {fb['attempted_fallbacks']}")
 check(gw["status"] >= 400, "gateway with a failing model: the error goes to the client (no fallback setting)", f"HTTP {gw['status']} {gw['error'][:70]}")
+# Gateway rate limit and a broken second credential (#128); missing in states recorded before it.
+grl = ctl.get("gateway_rate_limit")
+if grl:
+    check(all(x == 200 for x in grl["statuses"]), "gateway, self-hosted: no rate limit, 12 back-to-back calls on one key all 200",
+          f"{grl['statuses'].count(200)}/{grl['calls']} in {grl['seconds']} s (LiteLLM rpm 2 refused the third)")
+gbc = ctl.get("gateway_broken_connection")
+if gbc and "create_refused" in gbc:
+    cr = gbc["create_refused"]
+    check(cr["status"] == 400, "gateway: a second credential with a key the provider rejects is refused when it is added",
+          f"createConnection {cr['status']} {cr['code']} {cr['message'][:60]} · so no stored credential to fail over from")
+elif gbc:
+    ex, im = gbc["explicit"], gbc["implicit"]
+    check(ex["status"] in (401, 403) and ex["connection_id"] == gbc["connection_id"],
+          "gateway, broken second credential: its error reaches the client, the working credential is not tried",
+          f"HTTP {ex['status']} {ex['error'][:60]} · served by {ex['connection_id']} (broken {gbc['connection_id']})")
+    check(im["status"] == 200 and im["connection_id"] == gbc["working_connection_id"],
+          "gateway, the same model without a prefix: answered by the working credential",
+          f"HTTP {im['status']} · connection {im['connection_id']}")
 lat = ctl["latency"]
 check(None, "latency, 5 calls each after one warm-up (client-side ms, same host)", " · ".join(f"{k} {v['median']}" for k, v in lat.items()))
 

@@ -1,6 +1,6 @@
 {
   "repo": "langfuse-hols",
-  "generated": "2026-11-29T16:39:44Z",
+  "generated": "2026-11-29T22:53:24Z",
   "labs": [
     {
       "path": "labs/v3/langfuse-ee",
@@ -34,9 +34,9 @@
     {
       "path": "labs/v4/ai-gateway",
       "title_ko": "Langfuse AI Gateway(베타) 셀프호스팅 실습과 LiteLLM Proxy 비교",
-      "summary_ko": "셀프호스팅 Langfuse 옆에 AI Gateway를 띄워 실제 Anthropic 호출로 키·비용·통제를 확인하고(4.75.0), 4.88.0의 키·사용자·조직 지출 예산과 알림·초기화를 화면과 함께 측정합니다. 같은 시나리오의 LiteLLM Proxy 비교와 Helm, TLS, replica 2개까지.",
+      "summary_ko": "셀프호스팅 Langfuse 옆에 AI Gateway를 띄워 실제 Anthropic 호출로 키·비용·통제를 확인하고(4.75.0), 4.88.0의 키·사용자·조직 지출 예산과 알림·초기화를 화면과 함께 측정합니다. 같은 시나리오의 LiteLLM Proxy 비교와 Helm, TLS, replica 2개까지 4.88.0에서 다시 돌렸고, 주·월 단위 예산 창과 Redis Cluster도 측정합니다.",
       "title_en": "Langfuse AI Gateway (beta) self-hosted, compared with LiteLLM Proxy",
-      "summary_en": "The AI Gateway next to self-hosted Langfuse with real Anthropic calls: keys, cost per user, controls (4.75.0); spend budgets per key, user and organization with alerts and reset, screenshots included (4.88.0); the same scenarios on LiteLLM Proxy; Helm with TLS and two replicas.",
+      "summary_en": "The AI Gateway next to self-hosted Langfuse with real Anthropic calls: keys, cost per user, controls (4.75.0); spend budgets per key, user and organization with alerts and reset, screenshots included (4.88.0); the same scenarios on LiteLLM Proxy and Helm with TLS and two replicas, run again on 4.88.0; weekly and monthly budget windows and a Redis Cluster.",
       "category": "langfuse",
       "tags": [
         "langfuse",

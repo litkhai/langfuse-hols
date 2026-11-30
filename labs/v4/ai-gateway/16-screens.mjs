@@ -21,20 +21,27 @@ const WEB = process.env.LAB_WEB ?? "http://localhost:13000";
 const MAILPIT = process.env.LAB_MAILPIT ?? "http://localhost:18025";
 const ORG = process.env.LAB_ORG;
 const here = new URL(".", import.meta.url).pathname;
-const OUT = `${here}results/budgets/screens`;
+// LAB_SCREENS_DIR: another results folder (18-screens.py uses results/rerun/screens).
+const OUT = process.env.LAB_SCREENS_DIR ?? `${here}results/budgets/screens`;
 mkdirSync(OUT, { recursive: true });
 
 const VIEWS = {
   users: "ai-gateway/budgets",
   keys: "ai-gateway/budgets?tab=apiKeys",
   apikeys: "ai-gateway/api-keys",
+  overview: "ai-gateway",
+  models: "ai-gateway/models",
 };
+// A view that starts with "/" is a path on the web host (18-screens.py: project traces, settings).
+const viewUrl = (view) => (view.startsWith("/") ? `${WEB}${view}` : `${WEB}/organization/${ORG}/${VIEWS[view]}`);
+const viewName = (view) => (view.startsWith("/") ? view.split("?")[0].split("/").filter(Boolean).slice(-2).join("-") : view);
 const browser = await chromium.launch();
 const pages = {};
 let seq = Number(process.env.LAB_SHOT_START ?? 0);
 
 async function login(name, email, password) {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light", timezoneId: "UTC" });
+  // ignoreHTTPSErrors: the Helm step serves the UI with the lab's self-signed CA.
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light", timezoneId: "UTC", ignoreHTTPSErrors: true });
   const page = await ctx.newPage();
   await page.goto(`${WEB}/auth/sign-in`);
   await page.getByPlaceholder("jsdoe@example.com").fill(email);
@@ -63,7 +70,7 @@ async function snap(page, step, who, view, fullPage = true) {
 
 async function open(who, view) {
   const page = pages[who];
-  await page.goto(`${WEB}/organization/${ORG}/${VIEWS[view]}`);
+  await page.goto(viewUrl(view));
   await settle(page);
   return page;
 }
@@ -84,7 +91,7 @@ const handlers = {
     for (const [who, views] of Object.entries(c.views)) {
       for (const view of views) {
         const page = await open(who, view);
-        shots.push({ who, view, url: page.url().replace(WEB, ""), file: await snap(page, c.step, who, view), rows: await rows(page) });
+        shots.push({ who, view, url: page.url().replace(WEB, ""), file: await snap(page, c.step, who, viewName(view)), rows: await rows(page) });
       }
     }
     return { shots };

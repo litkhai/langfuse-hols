@@ -1,0 +1,1 @@
+{"state": "exited exit 1", "log": "gateway startup or shutdown failed: LANGFUSE_AI_GATEWAY_REDIS_URL lists several nodes; set LANGFUSE_AI_GATEWAY_REDIS_CLUSTER_ENABLED=true"}

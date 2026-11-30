@@ -1,0 +1,46 @@
+# Overlay for 20-redis-cluster.sh (#128): the gateway's spend counters in a three-node Redis Cluster
+# instead of the single gateway-redis. lab_compose adds this file when RC=1.
+#
+# The 4.88.0 gateway takes every node's URL, comma-separated, in LANGFUSE_AI_GATEWAY_REDIS_URL and
+# LANGFUSE_AI_GATEWAY_REDIS_CLUSTER_ENABLED=true (ai-gateway/README.md and src/config.rs at v4.88.0). Its
+# counter keys carry the organization as a hash tag (gateway-spend:{<org>}:…), so one organization's
+# counters sit in one slot. Three masters, no replicas: enough to see where the counters go and what a
+# node going down does; not a production layout. cluster-require-full-coverage no keeps the other slots
+# serving while one node is down. Nodes announce their service names, so MOVED replies resolve on the
+# compose network.
+x-cluster-node: &cluster-node
+  image: docker.io/redis:${REDIS_VERSION:-7.2.16}
+  restart: "no"
+  healthcheck:
+    test: ["CMD", "redis-cli", "-a", "${GW_REDIS_AUTH:-gateway-redis-lab}", "--no-auth-warning", "ping"]
+    interval: 2s
+    timeout: 5s
+    retries: 15
+
+services:
+  gw-redis-c1:
+    <<: *cluster-node
+    command: >
+      --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000
+      --cluster-require-full-coverage no --cluster-preferred-endpoint-type hostname
+      --requirepass ${GW_REDIS_AUTH:-gateway-redis-lab} --masterauth ${GW_REDIS_AUTH:-gateway-redis-lab}
+      --maxmemory-policy noeviction --appendonly yes --cluster-announce-hostname gw-redis-c1
+  gw-redis-c2:
+    <<: *cluster-node
+    command: >
+      --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000
+      --cluster-require-full-coverage no --cluster-preferred-endpoint-type hostname
+      --requirepass ${GW_REDIS_AUTH:-gateway-redis-lab} --masterauth ${GW_REDIS_AUTH:-gateway-redis-lab}
+      --maxmemory-policy noeviction --appendonly yes --cluster-announce-hostname gw-redis-c2
+  gw-redis-c3:
+    <<: *cluster-node
+    command: >
+      --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000
+      --cluster-require-full-coverage no --cluster-preferred-endpoint-type hostname
+      --requirepass ${GW_REDIS_AUTH:-gateway-redis-lab} --masterauth ${GW_REDIS_AUTH:-gateway-redis-lab}
+      --maxmemory-policy noeviction --appendonly yes --cluster-announce-hostname gw-redis-c3
+
+  ai-gateway:
+    environment:
+      LANGFUSE_AI_GATEWAY_REDIS_URL: redis://gw-redis-c1:6379,redis://gw-redis-c2:6379,redis://gw-redis-c3:6379
+      LANGFUSE_AI_GATEWAY_REDIS_CLUSTER_ENABLED: "true"

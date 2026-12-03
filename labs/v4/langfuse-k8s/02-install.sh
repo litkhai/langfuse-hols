@@ -35,9 +35,12 @@ scaled() {  # scaled <n> → overrides for n web and n worker pods, HPA off
 if ! helm --kube-context kind-langfuse-k8s status langfuse -n langfuse >/dev/null 2>&1; then
   echo "════ first install, step 1/3: ClickHouse and Keeper only ════"
   "${H[@]}" $(scaled 0) >/dev/null
-  $K wait --for=condition=Ready keepercluster/langfuse --timeout=15m >/dev/null
-  $K wait --for=condition=Ready clickhousecluster/langfuse --timeout=15m >/dev/null
-  echo "  KeeperCluster and ClickHouseCluster Ready"
+  # All 3 replicas, not condition=Ready: clickhouse-operator 0.0.8 sets Ready once one replica runs, and the
+  # migrations then fail on the others ("Dirty database version 5", AKS run 2026-12-03, ../langfuse-aks).
+  $K wait --for=jsonpath='{.status.readyReplicas}'=3 keepercluster/langfuse --timeout=15m >/dev/null
+  $K wait --for=jsonpath='{.status.readyReplicas}'=3 clickhousecluster/langfuse --timeout=15m >/dev/null
+  $K wait --for=condition=SchemaInSync clickhousecluster/langfuse --timeout=10m >/dev/null
+  echo "  KeeperCluster and ClickHouseCluster: 3 of 3 ready, schema in sync"
   echo "════ first install, step 2/3: one web pod runs the migrations ════"
   "${H[@]}" $(scaled 1) >/dev/null
   $K rollout status deploy/langfuse-web --timeout=15m >/dev/null

@@ -1,0 +1,17 @@
+# images.txt — what a Langfuse install on AKS pulls, for chart langfuse 2.3.2 (Langfuse 4.88.0) with
+# values-base.yaml + values-aks.yaml, Azure managed PostgreSQL/Redis/Blob (the chart's sub-charts off).
+# Made 2026-12-03 from `helm template` (clickhouse.crdCheck=false) and the two prerequisite charts.
+# kind   source reference                                         used by
+image    docker.langfuse.com/langfuse/langfuse:4.88.0             langfuse-web
+image    docker.langfuse.com/langfuse/langfuse-worker:4.88.0      langfuse-worker
+image    docker.io/clickhouse/clickhouse-server:26.8.36.3         ClickHouseCluster → operator → StatefulSet, version-probe Job
+image    docker.io/clickhouse/clickhouse-keeper:26.8.36.3         KeeperCluster → operator → StatefulSet
+image    ghcr.io/clickhouse/clickhouse-operator:v0.0.8            clickhouse-operator chart
+image    quay.io/jetstack/cert-manager-controller:v1.20.2         cert-manager chart
+image    quay.io/jetstack/cert-manager-webhook:v1.20.2            cert-manager chart
+image    quay.io/jetstack/cert-manager-cainjector:v1.20.2         cert-manager chart
+image    quay.io/jetstack/cert-manager-startupapicheck:v1.20.2    cert-manager chart, post-install hook Job
+image    quay.io/jetstack/cert-manager-acmesolver:v1.20.2         cert-manager controller argument (ACME HTTP-01 only)
+chart    https://langfuse.github.io/langfuse-k8s langfuse 2.3.2
+chart    oci://ghcr.io/clickhouse/clickhouse-operator-helm 0.0.8
+chart    oci://quay.io/jetstack/charts/cert-manager v1.20.2

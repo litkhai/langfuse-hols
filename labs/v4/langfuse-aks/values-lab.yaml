@@ -1,0 +1,33 @@
+# values-lab.yaml — what this lab run changes on top of values-base.yaml + values-aks.yaml + values-acr.yaml.
+# Not for production: smaller disks (cost), no Enterprise licence (OSS), a headless first user and project
+# so the checks and the screenshots have something to log in to, and NEXTAUTH_URL on the SSH tunnel.
+langfuse:
+  licenseKey:                          # OSS run; values-base.yaml reads a licence key. `licenseKey: null`
+    secretKeyRef: { name: "", key: "" }  # fails the render in chart 2.3.2 (nil pointer); empty names drop the env var
+  nextauth:
+    url: http://localhost:13001        # the UI is opened through an SSH tunnel to the jump VM
+  ingress:
+    className: webapprouting.kubernetes.azure.com
+    hosts:
+      - host: langfuse.lab.internal
+        paths: [{ path: /, pathType: Prefix }]
+    tls:
+      enabled: true
+      secretName: langfuse-tls
+  additionalEnv:
+    - { name: LANGFUSE_INIT_ORG_ID, value: lab-org }
+    - { name: LANGFUSE_INIT_ORG_NAME, value: lab }
+    - { name: LANGFUSE_INIT_PROJECT_ID, value: lab-project }
+    - { name: LANGFUSE_INIT_PROJECT_NAME, value: aks-lab }
+    - name: LANGFUSE_INIT_PROJECT_PUBLIC_KEY
+      valueFrom: { secretKeyRef: { name: langfuse, key: init-public-key } }
+    - name: LANGFUSE_INIT_PROJECT_SECRET_KEY
+      valueFrom: { secretKeyRef: { name: langfuse, key: init-secret-key } }
+    - { name: LANGFUSE_INIT_USER_EMAIL, value: admin@lab.test }
+    - { name: LANGFUSE_INIT_USER_NAME, value: lab admin }
+    - name: LANGFUSE_INIT_USER_PASSWORD
+      valueFrom: { secretKeyRef: { name: langfuse, key: init-user-password } }
+clickhouse:
+  cluster:
+    storage:
+      size: 256Gi                      # production: 1,850 GiB per replica for 30 days at 4,000 traces/min

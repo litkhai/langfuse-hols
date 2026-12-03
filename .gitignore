@@ -32,6 +32,10 @@ _base/encryption/certs/
 
 # Private-registry run state (CA, server key, htpasswd, pull config) — labs/v4/langfuse-k8s/05-private-registry.sh
 labs/v4/langfuse-k8s/.private-registry/
+# Image files (docker save / skopeo archives, several GB) — labs/v4/langfuse-k8s/07-offline-files.sh
+labs/v4/langfuse-k8s/.offline-files/
+# …but that run's logs are the evidence its results/offline-files/steps.md links
+!labs/v4/langfuse-k8s/results/offline-files/*.log
 
 # Test 09 keys made in the UI (labs/v4/langfuse-ops-checks/09-read-audit.sh), never committed
 labs/v4/langfuse-ops-checks/.09-keys.env

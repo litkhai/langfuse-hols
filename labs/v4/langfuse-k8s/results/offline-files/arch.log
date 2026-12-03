@@ -1,0 +1,14 @@
+langfuse-k8s-control-plane   arm64   containerd://2.3.4   v1.37.0
+langfuse-k8s-worker          arm64   containerd://2.3.4   v1.37.0
+langfuse-k8s-worker2         arm64   containerd://2.3.4   v1.37.0
+langfuse-k8s-worker3         arm64   containerd://2.3.4   v1.37.0
+langfuse-k8s-worker4         arm64   containerd://2.3.4   v1.37.0
+deploy/langfuse-web: x86_64
+deploy/langfuse-worker: x86_64
+pod/langfuse-clickhouse-0-0-0: x86_64
+  langfuse-clickhouse-0-0-0  privreg.lab.test/docker.io/clickhouse/clickhouse-server@sha256:0805f9f529673d2a68d1fb50dfef90f30f1710bb1b62d4c3f1d1a99d37459ecc
+  langfuse-keeper-0-0  privreg.lab.test/docker.io/clickhouse/clickhouse-keeper@sha256:13ffbc02f13166efb9168d0ae441b1d13c39b7a286027e9b83d59c31abf82cec
+  langfuse-web-bd8cd9cfb-79zdw  privreg.lab.test/docker.langfuse.com/langfuse/langfuse@sha256:c31fab4a6e27b6263ca6ae77b9644e95c2546ecaa53bcbc2dc5a79aa89f72c97
+  langfuse-web-bd8cd9cfb-z9489  privreg.lab.test/docker.langfuse.com/langfuse/langfuse@sha256:c31fab4a6e27b6263ca6ae77b9644e95c2546ecaa53bcbc2dc5a79aa89f72c97
+  langfuse-worker-5477968cc8-qdd56  privreg.lab.test/docker.langfuse.com/langfuse/langfuse-worker@sha256:904542f18910625d2adcee1dfab1115853da030284cc085eae1ca419f6df4eb7
+  langfuse-worker-5477968cc8-qk7nx  privreg.lab.test/docker.langfuse.com/langfuse/langfuse-worker@sha256:904542f18910625d2adcee1dfab1115853da030284cc085eae1ca419f6df4eb7

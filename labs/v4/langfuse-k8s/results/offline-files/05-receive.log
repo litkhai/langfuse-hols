@@ -1,0 +1,83 @@
+════ 1. CA, server certificate, htpasswd, pull config ════
+  CA and certificate for privreg.lab.test, localhost; user lab (password in .private-registry/password)
+════ 2. kind cluster with containerd hosts config (/etc/containerd/certs.d) ════
+  nodes: langfuse-k8s-control-plane langfuse-k8s-worker langfuse-k8s-worker2 langfuse-k8s-worker3 langfuse-k8s-worker4
+════ 3. registry:2 with TLS and htpasswd as privreg.lab.test (host side localhost:5443) ════
+  PASS  registry without credentials (/v2/) | expected: 401 | observed: 401
+  PASS  registry with credentials (/v2/) | expected: 200 | observed: 200
+════ 4. images from files, mirror charts (14 images, 3 charts; private-registry-images-2.3.2.txt) ════
+════ R1. sha256 of every file against SHA256SUMS (what the sender sent along) ════
+  PASS  sha256 docker-ctr | expected: 14 OK | observed: 14 OK, 0 not
+  PASS  sha256 docker-classic | expected: 14 OK | observed: 14 OK, 0 not
+  PASS  sha256 skopeo-oci | expected: 14 OK | observed: 14 OK, 0 not
+  PASS  sha256 skopeo-oci-pd | expected: 14 OK | observed: 14 OK, 0 not
+  PASS  sha256 skopeo-darchive | expected: 14 OK | observed: 14 OK, 0 not
+════ R2. Jump hosts on --internal network langfuse-k8s-jumphost (registry only, no internet) ════
+  lfk-jump-ctr: Docker 29.10.1 overlayfs (io.containerd.snapshotter.v1), 0 images
+  PASS  jump host ctr: empty image store | expected: 0 images | observed: 0 images
+  lfk-jump-classic: Docker 29.10.1 overlay2, 0 images
+  PASS  jump host classic: empty image store | expected: 0 images | observed: 0 images
+  PASS  jump host reaches the internet | expected: no (DNS fails, no route) | observed: bad address,unreachable
+  PASS  jump host reaches the registry | expected: 401 (login needed) | observed: 401 Unauthorized
+════ R3. Load and push: docker load + tag + push; skopeo copy archive → registry ════
+  docker-ctr-to-ctr: 14 images loaded and pushed in 13 s
+  docker-ctr-to-classic: 14 images loaded and pushed in 72 s
+  docker-classic-to-ctr: 14 images loaded and pushed in 19 s
+  docker-classic-to-classic: 14 images loaded and pushed in 55 s
+  skopeo-oci: 14 archives copied in 12 s
+  skopeo-oci-pd: 14 archives copied in 6 s
+  skopeo-darchive: 14 archives copied in 11 s
+════ R4. Pushed digest vs source linux/amd64 platform digest, per method ════
+  method                     digest   config   media type of the pushed manifest
+  docker-ctr-to-ctr          14/14    14/14    8×vnd.docker.distribution.manifest.v2+json, 6×vnd.oci.image.manifest.v1+json
+  docker-ctr-to-classic       0/14    14/14    14×vnd.docker.distribution.manifest.v2+json
+  docker-classic-to-ctr       0/14    14/14    14×vnd.oci.image.manifest.v1+json
+  docker-classic-to-classic   0/14    14/14    14×vnd.docker.distribution.manifest.v2+json
+  skopeo-oci                  6/14     6/14    14×vnd.oci.image.manifest.v1+json
+  skopeo-oci-pd              14/14    14/14    8×vnd.docker.distribution.manifest.v2+json, 6×vnd.oci.image.manifest.v1+json
+  skopeo-darchive             0/14    14/14    14×vnd.docker.distribution.manifest.v2+json
+  PASS  install method skopeo-oci-pd at privreg.lab.test/<source>: digest = source platform digest | expected: 14 of 14 | observed: 14 of 14
+
+════ Summary ════
+sha256 docker-ctr                                                                           14 OK                     14 OK, 0 not                         PASS
+sha256 docker-classic                                                                       14 OK                     14 OK, 0 not                         PASS
+sha256 skopeo-oci                                                                           14 OK                     14 OK, 0 not                         PASS
+sha256 skopeo-oci-pd                                                                        14 OK                     14 OK, 0 not                         PASS
+sha256 skopeo-darchive                                                                      14 OK                     14 OK, 0 not                         PASS
+jump host ctr: empty image store                                                            0 images                  0 images                             PASS
+jump host classic: empty image store                                                        0 images                  0 images                             PASS
+jump host reaches the internet                                                              no (DNS fails, no route)  bad address,unreachable              PASS
+jump host reaches the registry                                                              401 (login needed)        401 Unauthorized                     PASS
+digest kept: docker-ctr-to-ctr                                                              measured                  14 of 14 kept, config same 14 of 14  INFO
+digest kept: docker-ctr-to-classic                                                          measured                  0 of 14 kept, config same 14 of 14   INFO
+digest kept: docker-classic-to-ctr                                                          measured                  0 of 14 kept, config same 14 of 14   INFO
+digest kept: docker-classic-to-classic                                                      measured                  0 of 14 kept, config same 14 of 14   INFO
+digest kept: skopeo-oci                                                                     measured                  6 of 14 kept, config same 6 of 14    INFO
+digest kept: skopeo-oci-pd                                                                  measured                  14 of 14 kept, config same 14 of 14  INFO
+digest kept: skopeo-darchive                                                                measured                  0 of 14 kept, config same 14 of 14   INFO
+install method skopeo-oci-pd at privreg.lab.test/<source>: digest = source platform digest  14 of 14                  14 of 14                             PASS
+
+✅ all 10 checks passed (INFO rows: measured, not judged)
+  = quay.io/jetstack/charts/cert-manager:v1.20.2  sha256:294a761ca972ea11ae79b9219960ca13a5337a1cbb550604c151586d266159eb
+  = ghcr.io/clickhouse/clickhouse-operator-helm:0.0.8  sha256:61d97bb43a16859f485af1099251fc591b527a4c01013e6de355be11a80fbc9c
+  + langfuse chart 2.3.2 → oci://privreg.lab.test/charts/langfuse  sha256:42efbd52f26d8f0d9875558bdf2e82825ca9af56b1d94851b03f282ef3545f8f
+  PASS  mirrored with the source digest (images from files, charts crane copies) | expected: 16 of 16 | observed: 16 of 16
+════ 5. lock the nodes: no registry but privreg.lab.test ════
+  certs.d on 5 nodes: 8 blocked (_default + 7 named), privreg.lab.test allowed
+════ 6. pull Secret `regcred` in: cert-manager clickhouse-operator standins langfuse pull-controls ════
+  done; standins default ServiceAccount carries it
+════ 7. pull controls (namespace pull-controls, imagePullPolicy Always) ════
+  PASS  public image docker.io/library/busybox:1.37.0 | expected: ErrImagePull/ImagePullBackOff, connection refused | observed: ErrImagePull: connect: connection refused
+  PASS  private image, no pull Secret | expected: ErrImagePull/ImagePullBackOff, 401 | observed: ErrImagePull: no basic auth credentials
+  PASS  private image with pull Secret | expected: pulled | observed: pulled
+
+════ Summary ════
+registry without credentials (/v2/)                                       401                                                401                                        PASS
+registry with credentials (/v2/)                                          200                                                200                                        PASS
+mirrored with the source digest (images from files, charts crane copies)  16 of 16                                           16 of 16                                   PASS
+public image docker.io/library/busybox:1.37.0                             ErrImagePull/ImagePullBackOff, connection refused  ErrImagePull: connect: connection refused  PASS
+private image, no pull Secret                                             ErrImagePull/ImagePullBackOff, 401                 ErrImagePull: no basic auth credentials    PASS
+private image with pull Secret                                            pulled                                             pulled                                     PASS
+
+✅ all 6 checks passed. Next: PRIVATE_REGISTRY=1 ./01-kind-up.sh
+OFFLINE_FILES=1 CHART_VERSION=2.3.2 ./05-private-registry.sh  49.35s user 12.08s system 22% cpu 4:28.30 total

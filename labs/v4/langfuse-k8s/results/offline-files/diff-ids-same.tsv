@@ -1,0 +1,8 @@
+method	rootfs.diff_ids same as source (14 images)
+docker-ctr-to-ctr	14/14
+docker-ctr-to-classic	14/14
+docker-classic-to-ctr	14/14
+docker-classic-to-classic	14/14
+skopeo-oci	14/14
+skopeo-oci-pd	14/14
+skopeo-darchive	14/14

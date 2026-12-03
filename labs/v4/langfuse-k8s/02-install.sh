@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 02-install.sh — install the langfuse 2.2.1 chart with values-base.yaml and the kind overlay.
+# 02-install.sh — install the langfuse chart (2.2.1; CHART_VERSION=2.3.2 for 2.3.2) with values-base.yaml and the kind overlay.
 #
 # A FIRST install is staged; the same three steps apply on AKS, EKS and GKE:
 #   1. data stores only (web and worker at 0): wait until KeeperCluster and ClickHouseCluster are Ready
@@ -15,7 +15,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 K="kubectl --context kind-langfuse-k8s -n langfuse"
-CHART=(langfuse/langfuse); EXTRA=()
+CHART=(langfuse/langfuse); EXTRA=(); CHART_VERSION="${CHART_VERSION:-2.2.1}"
 if [ -n "${PRIVATE_REGISTRY:-}" ]; then
   . "$HERE/private-registry.inc.sh"
   CHART=("oci://$HELM_HOST/charts/langfuse" --ca-file "$CA_FILE"); EXTRA=(-f "$HERE/values-private-registry.yaml")
@@ -23,7 +23,7 @@ else
   helm repo add langfuse https://langfuse.github.io/langfuse-k8s >/dev/null 2>&1 || true
   helm repo update langfuse >/dev/null
 fi
-H=(helm --kube-context kind-langfuse-k8s upgrade --install langfuse "${CHART[@]}" --version 2.2.1 -n langfuse
+H=(helm --kube-context kind-langfuse-k8s upgrade --install langfuse "${CHART[@]}" --version "$CHART_VERSION" -n langfuse
    -f "$HERE/values-base.yaml" -f "$HERE/values-kind.yaml" ${EXTRA[@]+"${EXTRA[@]}"} --timeout 15m)
 # With HPA off the chart uses web.replicas, falling back to langfuse.replicas; clearing the per-deployment
 # value lets langfuse.replicas set both.

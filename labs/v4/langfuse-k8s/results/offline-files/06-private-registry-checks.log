@@ -1,0 +1,40 @@
+════ A. Image references in the pod specs ════
+    privreg.lab.test/docker.io/clickhouse/clickhouse-keeper:26.8.36.3
+    privreg.lab.test/docker.io/clickhouse/clickhouse-server:26.8.36.3
+    privreg.lab.test/docker.io/postgres:17.11
+    privreg.lab.test/docker.io/redis:7.2.16
+    privreg.lab.test/docker.langfuse.com/langfuse/langfuse-worker:4.88.0
+    privreg.lab.test/docker.langfuse.com/langfuse/langfuse:4.88.0
+    privreg.lab.test/ghcr.io/clickhouse/clickhouse-operator:v0.0.8
+    privreg.lab.test/mcr.microsoft.com/azure-storage/azurite:3.37.0
+    privreg.lab.test/quay.io/jetstack/cert-manager-cainjector:v1.20.2
+    privreg.lab.test/quay.io/jetstack/cert-manager-controller:v1.20.2
+    privreg.lab.test/quay.io/jetstack/cert-manager-webhook:v1.20.2
+  PASS  pods in cert-manager clickhouse-operator standins langfuse | expected: 18 pods, every image privreg.lab.test/… | observed: 11 distinct images, 0 elsewhere
+════ B. Resolved digests (containerStatuses[].imageID) ════
+  PASS  imageID of every container | expected: privreg.lab.test/…@sha256:… | observed: 11 distinct, 0 elsewhere
+  PASS  resolved digest = source digest (mirrored.tsv) | expected: 11 of 11 | observed: 11 of 11
+════ C. Pull events (kept 1 h by the API server) ════
+  PASS  Pulling/Pulled events | expected: every image privreg.lab.test/… | observed: 41 events, 12 images, 0 elsewhere
+  PASS  pull failures in cert-manager clickhouse-operator standins langfuse | expected: 0 | observed: 0
+════ D. Images in containerd on every node ════
+    langfuse-k8s-control-plane: 0 tags from privreg.lab.test, rest preloaded by kind (kindest/, registry.k8s.io/)
+    langfuse-k8s-worker: 12 tags from privreg.lab.test, rest preloaded by kind (kindest/, registry.k8s.io/)
+    langfuse-k8s-worker2: 1 tags from privreg.lab.test, rest preloaded by kind (kindest/, registry.k8s.io/)
+    langfuse-k8s-worker3: 1 tags from privreg.lab.test, rest preloaded by kind (kindest/, registry.k8s.io/)
+    langfuse-k8s-worker4: 1 tags from privreg.lab.test, rest preloaded by kind (kindest/, registry.k8s.io/)
+  PASS  containerd images on 5 nodes | expected: registry or kind preload only | observed: 15 registry tags, 0 nodes with others
+════ E. Lock still in place ════
+  PASS  nodes with public registries sent to a dead endpoint | expected: 5 | observed: 5
+
+════ Summary ════
+pods in cert-manager clickhouse-operator standins langfuse           18 pods, every image privreg.lab.test/…  11 distinct images, 0 elsewhere        PASS
+imageID of every container                                           privreg.lab.test/…@sha256:…               11 distinct, 0 elsewhere               PASS
+resolved digest = source digest (mirrored.tsv)                       11 of 11                                11 of 11                               PASS
+Pulling/Pulled events                                                every image privreg.lab.test/…           41 events, 12 images, 0 elsewhere      PASS
+pull failures in cert-manager clickhouse-operator standins langfuse  0                                       0                                      PASS
+containerd images on 5 nodes                                         registry or kind preload only           15 registry tags, 0 nodes with others  PASS
+nodes with public registries sent to a dead endpoint                 5                                       5                                      PASS
+
+✅ all 7 checks passed
+./06-private-registry-checks.sh  0.51s user 0.39s system 63% cpu 1.423 total

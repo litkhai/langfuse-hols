@@ -1,0 +1,48 @@
+════ A. Placement ════
+  PASS  ClickHouse replicas: distinct nodes, pool | expected: 3 nodes, clickhouse | observed: 3 nodes, clickhouse
+  PASS  web, worker, Keeper pool | expected: app | observed: app
+  PASS  ClickHouseCluster ready replicas | expected: 3/3 | observed: 3/3
+  PASS  KeeperCluster ready replicas | expected: 3/3 | observed: 3/3
+  PASS  HPA web, worker (min-max) | expected: 2-4 2-6 | observed: 2-4 2-6
+  PASS  PodDisruptionBudgets | expected: clickhouse, keeper, web, worker | observed: langfuse-clickhouse-0 langfuse-keeper langfuse-web-pdb langfuse-worker-pdb
+  PASS  cluster 'default' | expected: 1 shard, 3 replicas | observed: 1 shard, 3 replicas
+  PASS  engine of events_full, events_core, scores | expected: ['ReplicatedReplacingMergeTree'] | observed: ['ReplicatedReplacingMergeTree']
+════ B. Wiring (langfuse-web environment) ════
+  PASS  CLICKHOUSE_CLUSTER_ENABLED, LANGFUSE_USE_AZURE_BLOB, DATABASE_HOST, REDIS_TLS_ENABLED | expected: true true postgres.standins… false | observed: true true postgres.standins.svc.cluster.local false
+  PASS  Redis connection | expected: redis.standins…:6379 | observed: redis://***@redis.standins.svc.cluster.local:6379/0
+════ C. Data path ════
+  PASS  web health through the Service | expected: 200 | observed: 200
+  trace e791bc3f3e6d3348b2c7e59004301c7d (input aks-lab-30be78990ad1451c)
+  PASS  trace through the public API | expected: read back | observed: ok
+  PASS  its row on replica 0, 1, 2 | expected: 1 1 1 | observed: 1 1 1
+  PASS  raw event in the Blob stand-in (Azurite) | expected: >=1 file | observed: 1
+  PASS  project in the Postgres stand-in | expected: 1 | observed: 1
+════ D. Failover ════
+  PASS  replica 1 deleted: trace ingested and read | expected: read back | observed: ok
+  PASS  replica 1 back: rows of that trace on 0, 1, 2 | expected: 1 1 1 | observed: 1 1 1
+  PASS  Keeper 1 deleted: trace ingested and read | expected: read back | observed: ok
+  PASS  Keeper 1 back: rows of that trace on 0, 1, 2 | expected: 1 1 1 | observed: 1 1 1
+
+════ Summary ════
+ClickHouse replicas: distinct nodes, pool                                              3 nodes, clickhouse                3 nodes, clickhouse                                                         PASS
+web, worker, Keeper pool                                                               app                                app                                                                         PASS
+ClickHouseCluster ready replicas                                                       3/3                                3/3                                                                         PASS
+KeeperCluster ready replicas                                                           3/3                                3/3                                                                         PASS
+HPA web, worker (min-max)                                                              2-4 2-6                            2-4 2-6                                                                     PASS
+PodDisruptionBudgets                                                                   clickhouse, keeper, web, worker    langfuse-clickhouse-0 langfuse-keeper langfuse-web-pdb langfuse-worker-pdb  PASS
+cluster 'default'                                                                      1 shard, 3 replicas                1 shard, 3 replicas                                                         PASS
+engine of events_full, events_core, scores                                             ['ReplicatedReplacingMergeTree']   ['ReplicatedReplacingMergeTree']                                            PASS
+CLICKHOUSE_CLUSTER_ENABLED, LANGFUSE_USE_AZURE_BLOB, DATABASE_HOST, REDIS_TLS_ENABLED  true true postgres.standins… false  true true postgres.standins.svc.cluster.local false                         PASS
+Redis connection                                                                       redis.standins…:6379                redis://***@redis.standins.svc.cluster.local:6379/0                         PASS
+web health through the Service                                                         200                                200                                                                         PASS
+trace through the public API                                                           read back                          ok                                                                          PASS
+its row on replica 0, 1, 2                                                             1 1 1                              1 1 1                                                                       PASS
+raw event in the Blob stand-in (Azurite)                                               >=1 file                           1                                                                           PASS
+project in the Postgres stand-in                                                       1                                  1                                                                           PASS
+replica 1 deleted: trace ingested and read                                             read back                          ok                                                                          PASS
+replica 1 back: rows of that trace on 0, 1, 2                                          1 1 1                              1 1 1                                                                       PASS
+Keeper 1 deleted: trace ingested and read                                              read back                          ok                                                                          PASS
+Keeper 1 back: rows of that trace on 0, 1, 2                                           1 1 1                              1 1 1                                                                       PASS
+
+✅ all 19 checks passed
+./03-checks.sh  1.67s user 1.20s system 4% cpu 58.455 total

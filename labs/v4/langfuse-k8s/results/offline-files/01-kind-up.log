@@ -1,0 +1,16 @@
+════ 1. kind cluster (control plane, 1 app worker, 3 tainted clickhouse workers) ════
+  langfuse-k8s-control-plane -
+  langfuse-k8s-worker app
+  langfuse-k8s-worker2 clickhouse
+  langfuse-k8s-worker3 clickhouse
+  langfuse-k8s-worker4 clickhouse
+════ 2. cert-manager v1.20.2 and clickhouse-operator 0.0.8 ════
+  CRDs established
+════ 3. Stand-ins for Azure Postgres, Redis and Blob (namespace standins) ════
+  postgres, redis, azurite ready
+  container langfuse created: true (false = it already existed)
+════ 4. The `langfuse` Secret (the keys values-base.yaml reads) ════
+  secret langfuse: azure-storage-key clickhouse-password encryption-key init-public-key init-secret-key init-user-password license-key nextauth-secret postgresql-password redis-password salt
+
+✅ cluster ready. Next: ./02-install.sh
+PRIVATE_REGISTRY=1 CHART_VERSION=2.3.2 ./01-kind-up.sh  2.44s user 1.06s system 8% cpu 42.650 total

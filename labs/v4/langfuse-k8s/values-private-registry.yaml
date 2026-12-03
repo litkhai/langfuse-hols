@@ -12,6 +12,10 @@
 # The chart has NO global.imageRegistry: web, worker, ClickHouse and Keeper each need their own repository,
 # and the registry host goes into it. `global.imageRegistry` reaches only the valkey and seaweedfs
 # sub-charts (off here); the postgres sub-chart ignores it (postgresql.image.registry). README, findings.
+#
+# 2026-12-03, chart 2.3.2: unchanged and installed (repositories that start with a host are used as is). 2.3.2
+# adds global.imageRegistry for web, worker, ClickHouse and Keeper too, for a flat layout (<registry>/langfuse/langfuse);
+# Langfuse and ClickHouse still take no global pull Secret. README, "Images delivered as files".
 
 langfuse:
   image:

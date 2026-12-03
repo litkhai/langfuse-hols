@@ -1,0 +1,22 @@
+# values-acr.yaml — every image of chart langfuse 2.3.2 from ACR. Layer it after the cloud file:
+#   helm install langfuse oci://<acr>.azurecr.io/charts/langfuse --version 2.3.2 -n langfuse \
+#     -f values-base.yaml -f values-aks.yaml -f values-acr.yaml
+# Images were pushed as <acr>.azurecr.io/<source reference> (jump/01-load-push.sh). The cluster has ACR attached
+# (`az aks create --attach-acr`: the kubelet identity has AcrPull), so no pull Secret.
+# The chart has no global registry setting: web, worker, ClickHouse and Keeper each need theirs.
+langfuse:
+  image:
+    pullPolicy: IfNotPresent           # chart default Always: every pod start would need ACR
+  web:
+    image:
+      repository: ACR_LOGIN_SERVER/docker.langfuse.com/langfuse/langfuse
+  worker:
+    image:
+      repository: ACR_LOGIN_SERVER/docker.langfuse.com/langfuse/langfuse-worker
+clickhouse:
+  cluster:
+    image:
+      repository: ACR_LOGIN_SERVER/docker.io/clickhouse/clickhouse-server
+  keeper:
+    image:
+      repository: ACR_LOGIN_SERVER/docker.io/clickhouse/clickhouse-keeper

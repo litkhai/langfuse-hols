@@ -10,7 +10,7 @@
 #
 # Node pools, created with this label and taint on every cloud (AKS --labels/--node-taints, EKS managed node
 # group labels/taints, GKE node pool label/--node-taints):
-#   workload=app         web ×2, worker ×2 (HPA), Keeper ×3        e.g. 3 nodes, 4 vCPU / 16 GiB
+#   workload=app         web ×2, worker ×2 (HPA), Keeper ×3        e.g. 3 nodes, 8 vCPU / 32 GiB (4 vCPU fits 3 of the 4 pods, AKS 2026-12-03)
 #   workload=clickhouse  ClickHouse, one replica per node           3 nodes, 8 vCPU / 32 GiB,
 #                        taint dedicated=clickhouse:NoSchedule
 #

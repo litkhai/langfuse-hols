@@ -29,7 +29,7 @@ nodes=$($K get pods -l clickhouse.com/role=clickhouse-server -o jsonpath='{range
 pools=$(for n in $nodes; do node_pool "$n"; echo; done | sort -u | paste -sd, -)
 [ "$(echo "$nodes" | grep -c .)" = 3 ] && [ "$pools" = clickhouse ] && ok=1 || ok=0
 row "ClickHouse replicas: distinct nodes, pool" "3 nodes, clickhouse" "$(echo "$nodes" | grep -c .) nodes, $pools" $ok
-other=$($K get pods -l 'app.kubernetes.io/name in (web,worker)' -o jsonpath='{range .items[*]}{.spec.nodeName}{"\n"}{end}' 2>/dev/null)
+other=$($K get pods -l 'app in (web,worker)' -o jsonpath='{range .items[*]}{.spec.nodeName}{"\n"}{end}' 2>/dev/null)
 other="$other
 $($K get pods -l clickhouse.com/role=clickhouse-keeper -o jsonpath='{range .items[*]}{.spec.nodeName}{"\n"}{end}')"
 pools=$(for n in $(echo "$other" | grep .); do node_pool "$n"; echo; done | sort -u | paste -sd, -)

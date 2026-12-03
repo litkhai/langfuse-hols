@@ -10,6 +10,8 @@
 
 **2026-12-03:** chart **langfuse 2.3.2** (Langfuse 4.88.0) installed the same way, with every image delivered as a file and pushed from a jump host with no internet. 03-checks.sh passed 19, 06-private-registry-checks.sh 7. Digests survive `docker save`/`load` only when both Dockers use the containerd image store, and skopeo `oci-archive` keeps them only with `--preserve-digests` ([Images delivered as files](#images-delivered-as-files)).
 
+**Run on AKS on 2026-12-03** (later, chart 2.3.2): `values-base.yaml` + `values-aks.yaml` on a private AKS cluster with Azure Database for PostgreSQL, Azure Managed Redis and Blob over private endpoints, every image from ACR after a delivery as files; 29 of 29 checks. It changed the app pool to 3 × 8 vCPU and the first-install wait ([langfuse-aks](../langfuse-aks/README.md)). EKS and GKE remain render-only.
+
 AKS, EKS and GKE differ only in a few places: the storage class, the ingress, the managed Postgres, Redis and object storage, and how pods get cloud credentials. So the sizing lives in one file and each cloud adds a short one:
 
 ```
@@ -31,7 +33,9 @@ values-gke.yaml     premium-rwo · GKE Ingress · Cloud SQL · Memorystore · GC
 | Redis | managed, non-clustered, `noeviction` | ~4 GiB | cloud service | 1 CPU / 1.5 GiB |
 | Object storage | one bucket / container | — | cloud service | — |
 
-Node pools, the same on every cloud: `workload=app`, 3 × 4 vCPU / 16 GiB; `workload=clickhouse`, 3 × 8 vCPU / 32 GiB with the taint `dedicated=clickhouse:NoSchedule`, one ClickHouse replica each (required anti-affinity). Each cloud's built-in pool label is different, so the values use this custom label; set it and the taint when creating the pools (AKS `az aks nodepool add --labels --node-taints`, EKS managed node group labels and taints, GKE node pool label and `--node-taints`).
+Node pools, the same on every cloud: `workload=app`, 3 × 8 vCPU / 32 GiB (changed 2026-12-03, below); `workload=clickhouse`, 3 × 8 vCPU / 32 GiB with the taint `dedicated=clickhouse:NoSchedule`, one ClickHouse replica each (required anti-affinity). Each cloud's built-in pool label is different, so the values use this custom label; set it and the taint when creating the pools (AKS `az aks nodepool add --labels --node-taints`, EKS managed node group labels and taints, GKE node pool label and `--node-taints`).
+
+**The app pool was 3 × 4 vCPU / 16 GiB until 2026-12-03; on AKS that was too small** ([langfuse-aks](../langfuse-aks/README.md#app-pool-3--4-vcpu-is-too-small), measured): a 4 vCPU node has ~3.86 CPU allocatable, and after the DaemonSets (~0.34), one Keeper (0.5) and one 2-CPU web or worker pod, no second 2-CPU pod fits. Three such nodes hold 3 of the 4 pods at the HPA minimum; one stays Pending and the HPA cannot scale out. 3 × D8s_v5 holds all four, and 9 of the 10 at the HPA maximum. kind did not show it: its nodes had no CPU limit, and the placement check in [03-checks.sh](03-checks.sh) selected no web/worker pods (fixed to `app in (web,worker)`; kind not re-run).
 
 Why these numbers:
 - **The room goes to ClickHouse.** UI queries, dashboards and evaluations all land there, and the Langfuse docs say ClickHouse scales vertically: more memory gives faster answers.
@@ -333,6 +337,8 @@ The config digest was unchanged on every docker path and on docker-archive. The 
 
 **2026-12-03:** 차트 **langfuse 2.3.2**(Langfuse 4.88.0)를 같은 방식으로 설치했습니다. 이번에는 모든 이미지를 파일로 전달해 인터넷이 없는 점프 호스트에서 push했습니다. 03-checks.sh는 19개, 06-private-registry-checks.sh는 7개를 통과했습니다. `docker save`/`load`는 양쪽 Docker가 모두 containerd image store를 쓸 때만 digest가 유지되고, skopeo `oci-archive`는 `--preserve-digests`를 줄 때만 유지됩니다([파일로 전달한 이미지](#파일로-전달한-이미지)).
 
+**2026-12-03에 AKS에서 실행**했습니다(이후, 차트 2.3.2). 사설 AKS 클러스터에 `values-base.yaml` + `values-aks.yaml`을 쓰고, Azure Database for PostgreSQL, Azure Managed Redis, Blob은 private endpoint로 연결했습니다. 이미지는 모두 파일로 반입해 ACR에서 받았고, 확인 29개를 통과했습니다. 이 실행으로 app 풀을 8 vCPU × 3대로 바꾸고 첫 설치의 대기 조건을 고쳤습니다([langfuse-aks](../langfuse-aks/README.md)). EKS와 GKE는 여전히 렌더 검증만 했습니다.
+
 AKS, EKS, GKE는 몇 군데만 다릅니다. 스토리지 클래스, ingress, 관리형 Postgres·Redis·오브젝트 스토리지, 그리고 pod가 클라우드 자격 증명을 얻는 방식입니다. 그래서 사이징은 파일 하나에 두고, 클라우드마다 짧은 파일을 더합니다.
 
 ```
@@ -354,7 +360,9 @@ values-gke.yaml     premium-rwo · GKE Ingress · Cloud SQL · Memorystore · Wo
 | Redis | 관리형, 비클러스터, `noeviction` | 4 GiB 안팎 | 클라우드 서비스 | 1 CPU / 1.5 GiB |
 | 오브젝트 스토리지 | 버킷 / 컨테이너 1개 | — | 클라우드 서비스 | — |
 
-노드 풀은 클라우드와 상관없이 같습니다. `workload=app`은 4 vCPU / 16 GiB 3대, `workload=clickhouse`는 8 vCPU / 32 GiB 3대로 `dedicated=clickhouse:NoSchedule` taint를 걸고 노드마다 ClickHouse replica 하나를 둡니다(required anti-affinity). 클라우드마다 기본 노드 풀 라벨이 달라서 values는 이 사용자 라벨을 씁니다. 풀을 만들 때 라벨과 taint를 함께 지정합니다(AKS `az aks nodepool add --labels --node-taints`, EKS 관리형 노드 그룹의 labels와 taints, GKE 노드 풀 라벨과 `--node-taints`).
+노드 풀은 클라우드와 상관없이 같습니다. `workload=app`은 8 vCPU / 32 GiB 3대(2026-12-03 변경, 아래), `workload=clickhouse`는 8 vCPU / 32 GiB 3대로 `dedicated=clickhouse:NoSchedule` taint를 걸고 노드마다 ClickHouse replica 하나를 둡니다(required anti-affinity). 클라우드마다 기본 노드 풀 라벨이 달라서 values는 이 사용자 라벨을 씁니다. 풀을 만들 때 라벨과 taint를 함께 지정합니다(AKS `az aks nodepool add --labels --node-taints`, EKS 관리형 노드 그룹의 labels와 taints, GKE 노드 풀 라벨과 `--node-taints`).
+
+**app 풀은 2026-12-03까지 4 vCPU / 16 GiB 3대였고, AKS에서는 작았습니다**([langfuse-aks](../langfuse-aks/README.md#app-풀-4-vcpu--3대는-작습니다), 측정). 4 vCPU 노드의 allocatable CPU는 약 3.86입니다. DaemonSet(약 0.34), Keeper 하나(0.5), 2 CPU짜리 web 또는 worker 하나를 올리면 두 번째 2 CPU pod는 들어가지 않습니다. 이런 노드 3대에는 HPA 최소치 4개 중 3개만 올라가 1개는 Pending에 머물고, HPA는 늘어날 수 없습니다. D8s_v5 3대에는 4개가 모두 올라가고, HPA 최대치 10개 중 9개까지 올라갑니다. kind에서는 드러나지 않았습니다. kind 노드에는 CPU 제한이 없었고, [03-checks.sh](03-checks.sh)의 배치 검사는 web/worker pod를 하나도 고르지 못했습니다(`app in (web,worker)`로 고침, kind 재실행 안 함).
 
 이렇게 잡은 이유:
 - **여유는 ClickHouse에 둡니다.** 화면 조회, 대시보드, 평가가 모두 여기로 몰리고, Langfuse 문서도 ClickHouse는 메모리를 늘릴수록 빨라진다고 합니다.

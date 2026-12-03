@@ -39,3 +39,6 @@ labs/v4/langfuse-k8s/.offline-files/
 
 # Test 09 keys made in the UI (labs/v4/langfuse-ops-checks/09-read-audit.sh), never committed
 labs/v4/langfuse-ops-checks/.09-keys.env
+
+# langfuse-aks: suffix, generated secrets, SSH key, kubeconfig, image files
+labs/v4/langfuse-aks/.state/

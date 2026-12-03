@@ -1,0 +1,17 @@
+  EXPORT_ONLY=skopeo-oci-pd: source digests and the other folders kept
+════ 3. skopeo copy --override-os linux --override-arch amd64 → oci-archive (± --preserve-digests), docker-archive ════
+  skopeo-oci-pd (skopeo 1.24.1 --preserve-digests → oci-archive): 14 files in 242 s
+════ 4. Sizes and sha256 (SHA256SUMS per folder: what travels with the files) ════
+  docker-ctr        14 files    1316 MB
+  docker-classic    14 files    4136 MB
+  skopeo-oci        14 files    1304 MB
+  skopeo-oci-pd     14 files    1304 MB
+  skopeo-darchive   14 files    4136 MB
+  PASS  files written (5 methods × 14 images) | expected: 70 | observed: 70
+
+════ Summary ════
+files written (5 methods × 14 images)  70  70  PASS
+
+✅ all 1 checks passed (INFO rows: measured, not judged)
+Next (receiver): OFFLINE_FILES=1 CHART_VERSION=2.3.2 ./05-private-registry.sh
+EXPORT_ONLY=skopeo-oci-pd ./07-offline-files.sh export  49.39s user 20.53s system 23% cpu 4:58.75 total

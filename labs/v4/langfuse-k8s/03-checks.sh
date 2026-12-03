@@ -95,6 +95,7 @@ wait_replicas() {  # wait_replicas <trace id> → counts once every replica has 
 }
 
 S1="aks-lab-$(openssl rand -hex 8)"; T1=$(send "$S1")
+echo "  trace $T1 (input $S1)"
 o=$(read_back "$T1" "$S1"); [ "$o" = ok ] && ok=1 || ok=0; row "trace through the public API" "read back" "$o" $ok
 o=$(wait_replicas "$T1"); [ "$o" = "1 1 1" ] && ok=1 || ok=0; row "its row on replica 0, 1, 2" "1 1 1" "$o" $ok
 n=$($S exec deploy/azurite -- sh -c "grep -rl '$S1' /data 2>/dev/null | wc -l" | tr -d ' ')

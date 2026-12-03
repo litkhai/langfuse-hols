@@ -8,6 +8,8 @@
 
 **Verified end to end on 2026-11-04** with the official chart **langfuse 2.2.1** (Langfuse 4.70.1, ClickHouse 26.8.36.3), clickhouse-operator 0.0.8 and cert-manager v1.20.2, from a deleted kind cluster with a staged first install (kind 0.33.0, Kubernetes v1.37.0; Docker 29.9.2 with 12 CPU / 16 GiB): [03-checks.sh](03-checks.sh) passed 19 checks on `values-base.yaml` + the kind overlay, and [04-render-clouds.sh](04-render-clouds.sh) 42 (14 per cloud) on `values-base.yaml` + each cloud file. On 2026-11-03 an injected fault (ClickHouse replicas 3 → 2) failed the render check. **Not run on AKS, EKS or GKE**, nor against their managed services (no spending): each cloud file is rendered and validated against a real Kubernetes API. The same day the install also ran entirely from a private registry that needs a login, with the nodes cut off from public registries ([below](#install-from-a-private-registry-a-regulated-customer-on-aks--acr)).
 
+**2026-12-03:** chart **langfuse 2.3.2** (Langfuse 4.88.0) installed the same way, with every image delivered as a file and pushed from a jump host with no internet. 03-checks.sh passed 19, 06-private-registry-checks.sh 7. Digests survive `docker save`/`load` only when both Dockers use the containerd image store, and skopeo `oci-archive` keeps them only with `--preserve-digests` ([Images delivered as files](#images-delivered-as-files)).
+
 AKS, EKS and GKE differ only in a few places: the storage class, the ingress, the managed Postgres, Redis and object storage, and how pods get cloud credentials. So the sizing lives in one file and each cloud adds a short one:
 
 ```
@@ -209,6 +211,103 @@ Measured 2026-11-04 (same conditions): `langfuse.worker.image.tag=4.71.0` set wi
 - Helm charts in ACR are OCI artifacts: `helm registry login <acr>.azurecr.io` (token from `az acr login --name <acr> --expose-token`), `helm push langfuse-2.2.1.tgz oci://<acr>.azurecr.io/charts`, `helm install langfuse oci://<acr>.azurecr.io/charts/langfuse --version 2.2.1`.
 - Blocking public registries on AKS is egress control (Azure Firewall or a UDR), not containerd config. AKS still needs `mcr.microsoft.com` for its own system images, unless the cluster is network isolated, where they come from a private ACR cache.
 
+### Images delivered as files
+
+**Measured on kind on 2026-12-03.** This is the case where nobody on the customer side can pull from a public registry. Images reach a jump host as files; someone loads them there and pushes them to the private registry (ACR). Versions: chart **langfuse 2.3.2** (Langfuse 4.88.0, the chart's default), ClickHouse 26.8.36.3, clickhouse-operator-helm 0.0.8 and cert-manager v1.20.2. The images are the 14 of [private-registry-images-2.3.2.txt](private-registry-images-2.3.2.txt), **linux/amd64 only**.
+
+[07-offline-files.sh](07-offline-files.sh) runs both sides. On a sender with internet it exports the images five ways. On the receiver (`05-private-registry.sh` with `OFFLINE_FILES=1` calls it) it checks each file's sha256, loads and pushes from a jump host with no internet, and compares digests. The install then ran from those pushed images with the nodes locked:
+- 05: 6 PASS, including 07's receive half: 10 PASS
+- [03-checks.sh](03-checks.sh): 19 PASS
+- [06-private-registry-checks.sh](06-private-registry-checks.sh): 7 PASS
+
+Every pod's imageID is `privreg.lab.test/…@<source amd64 digest>`. The step log, with one screenshot per step, is [results/offline-files/steps.md](results/offline-files/steps.md).
+
+Conditions:
+- **Host:** Docker Desktop 29.10.1 (12 CPU / 16 GiB) on an Apple-silicon Mac.
+- **Senders and jump hosts:** each an empty `docker:29-dind` daemon (29.10.1). One runs the containerd image store, the other the classic overlay2 store.
+- **Tools:** skopeo 1.24.1; `registry:2.8.3` with htpasswd and TLS; kind 0.33.0 (Kubernetes v1.37.0, containerd 2.3.4).
+- **No internet on the jump hosts:** they sit on an `--internal` Docker network whose only other member is the registry. DNS for registry-1.docker.io fails, 1.1.1.1 is unreachable, and the registry answers 401.
+- **Emulation:** the kind nodes are arm64, so the amd64 images ran through Docker Desktop's x86-64 emulation (`uname -m` is `x86_64` in the pods). AKS amd64 nodes need none.
+
+Times:
+- Export: 18 min 25 s for four sets, plus 4 min 59 s for the fifth. These follow this connection's download speed.
+- Receive: 4 min 28 s for the whole 05 run.
+- Install: 01 took 43 s, 02 1 min 40 s, 03 58 s.
+
+```bash
+cd labs/v4/langfuse-k8s
+./07-offline-files.sh export                                  # sender (internet): files + SHA256SUMS in .offline-files/
+OFFLINE_FILES=1 CHART_VERSION=2.3.2 ./05-private-registry.sh  # receiver: sha256, load/copy + push from a jump host; charts; locked nodes
+PRIVATE_REGISTRY=1 CHART_VERSION=2.3.2 ./01-kind-up.sh
+PRIVATE_REGISTRY=1 CHART_VERSION=2.3.2 ./02-install.sh
+./03-checks.sh; ./06-private-registry-checks.sh
+./99-down.sh; ./07-offline-files.sh clean; docker rm -f langfuse-k8s-registry; docker volume rm langfuse-k8s-registry-data
+```
+
+**Digests per method.** The comparison is against the source's linux/amd64 **platform manifest** digest. That is not the index digest: it is the linux/amd64 entry of `skopeo inspect --raw` on the index. Each method moved the same 14 images.
+
+| Method | Sender → jump host | Manifest digest kept | Config digest same | `rootfs.diff_ids` same | Pushed manifest |
+|---|---|---|---|---|---|
+| `docker pull --platform linux/amd64` + `docker save --platform linux/amd64` → `docker load` + `docker tag` + `docker push` | containerd store → containerd store | **14 / 14** | 14 / 14 | 14 / 14 | as the source (8 Docker v2, 6 OCI) |
+| the same | containerd → classic | 0 / 14 | 14 / 14 | 14 / 14 | 14 Docker v2, layers recompressed |
+| the same | classic → containerd | 0 / 14 | 14 / 14 | 14 / 14 | 14 OCI |
+| the same | classic → classic | 0 / 14 | 14 / 14 | 14 / 14 | 14 Docker v2, layers recompressed |
+| `skopeo copy --override-os linux --override-arch amd64 docker://… oci-archive:…`, then `skopeo copy oci-archive:… docker://…` | no daemon | 6 / 14 | 6 / 14 | 14 / 14 | 14 OCI: the 8 Docker v2 sources were converted |
+| the same with **`--preserve-digests`** on both copies | no daemon | **14 / 14** | 14 / 14 | 14 / 14 | as the source |
+| `skopeo copy … docker-archive:…`, then `skopeo copy docker-archive:… docker://…` | no daemon | 0 / 14 | 14 / 14 | 14 / 14 | 14 Docker v2, layers recompressed |
+
+**`docker save` / `load` keeps digests only when both Dockers use the containerd image store.** That store is the default on fresh Docker Engine 29 installs. A host upgraded from an older release usually keeps the classic store: look for `io.containerd.snapshotter.v1` in `docker info -f '{{.DriverStatus}}'`. With the classic store on either side, the push writes new manifests and new layer blobs, because the classic store keeps layers uncompressed and compresses them again on push. The image still runs the same: its config and layer contents are unchanged.
+
+Plain `oci-archive` depends on the source manifest type. Langfuse web and worker, the five cert-manager images and Azurite are Docker v2 schema 2 on their registries, and skopeo writes them as OCI unless told `--preserve-digests`. The ClickHouse images, the operator, Postgres, Redis and busybox were OCI already and kept their digests.
+
+On the sender, `docker image inspect .Id` shows the source index digest on the containerd store and the config digest on the classic store ([sender-image-ids.tsv](results/offline-files/sender-image-ids.tsv)). Neither is the platform digest the nodes pull.
+
+**Sizes, MB (10⁶ bytes)**, per image: the amd64 download (config + compressed layers), then the file each method wrote. The skopeo oci-archive files are the same size with and without `--preserve-digests`. On the containerd store, `docker save` writes an OCI layout with the original compressed layers, plus the attestation manifest that some Docker Hub images carry. The classic store and docker-archive write uncompressed layers, about 3.2× bigger. File sha256s: [files.tsv](results/offline-files/files.tsv).
+
+| Image (linux/amd64) | Source manifest | linux/amd64 platform digest | amd64 MB | docker save, containerd store | docker save, classic store | skopeo oci-archive | skopeo docker-archive |
+|---|---|---|--:|--:|--:|--:|--:|
+| `docker.langfuse.com/langfuse/langfuse:4.88.0` | Docker v2 | `sha256:c31fab4a6e27b6263ca6ae77b9644e95c2546ecaa53bcbc2dc5a79aa89f72c97` | 234.3 | 234.3 | 761.1 | 234.3 | 761.1 |
+| `docker.langfuse.com/langfuse/langfuse-worker:4.88.0` | Docker v2 | `sha256:904542f18910625d2adcee1dfab1115853da030284cc085eae1ca419f6df4eb7` | 178.5 | 178.5 | 601.9 | 178.5 | 601.9 |
+| `docker.io/clickhouse/clickhouse-server:26.8.36.3` | OCI | `sha256:0805f9f529673d2a68d1fb50dfef90f30f1710bb1b62d4c3f1d1a99d37459ecc` | 279.9 | 283.1 | 908.4 | 279.9 | 908.4 |
+| `docker.io/clickhouse/clickhouse-keeper:26.8.36.3` | OCI | `sha256:13ffbc02f13166efb9168d0ae441b1d13c39b7a286027e9b83d59c31abf82cec` | 168.2 | 168.8 | 532.4 | 168.2 | 532.4 |
+| `ghcr.io/clickhouse/clickhouse-operator:v0.0.8` | OCI | `sha256:5315c81a6570f4046f8651cc04b4851f6849d7bf12d6dd9759433b95124137c9` | 40.8 | 40.9 | 92.9 | 40.9 | 92.9 |
+| `quay.io/jetstack/cert-manager-controller:v1.20.2` | Docker v2 | `sha256:b8ba5a5d5cd1d9fd8276e900e0a9173b5b8a57bb30a147cffb34b1d33c9b9ab0` | 23.6 | 23.6 | 82.6 | 23.6 | 82.6 |
+| `quay.io/jetstack/cert-manager-webhook:v1.20.2` | Docker v2 | `sha256:2efc99557cf53745f06d9485d64974ab798339a4f08fce68453fff86f4f62792` | 19.5 | 19.5 | 67.2 | 19.5 | 67.2 |
+| `quay.io/jetstack/cert-manager-cainjector:v1.20.2` | Docker v2 | `sha256:9459fdf3a31d38b8f482c3975babec3d6150e320998208052a0a751763f64dc7` | 16.4 | 16.4 | 57.5 | 16.4 | 57.5 |
+| `quay.io/jetstack/cert-manager-startupapicheck:v1.20.2` | Docker v2 | `sha256:0839111a33ea8da166017acad85b15404197bb7e8f791e977474413f8c96cd5e` | 14.5 | 14.5 | 44.3 | 14.5 | 44.3 |
+| `quay.io/jetstack/cert-manager-acmesolver:v1.20.2` | Docker v2 | `sha256:c391aa61f7fc5cef0315c30dbc9e228c92a75a8dc3d28d5f8bdfef3ea558196a` | 8.2 | 8.2 | 24.1 | 8.2 | 24.1 |
+| `docker.io/postgres:17.11` | OCI | `sha256:996e9dc583ba9f0265a2c75547a9c95fb22c251e394749cab205a0a00e1856a1` | 161.4 | 167.2 | 461.2 | 161.4 | 461.2 |
+| `docker.io/redis:7.2.16` | OCI | `sha256:7cd025cf5b832cc4780477f5bb22df4c90fc6c0e0aab775593c5147b7aed3fc1` | 43.2 | 45.6 | 115.6 | 43.2 | 115.6 |
+| `mcr.microsoft.com/azure-storage/azurite:3.37.0` | Docker v2 | `sha256:f9791d0a0613e93057c06ae31f7ac0c0222f0530590e67e020b0986c66a36fa6` | 113.8 | 113.8 | 382.1 | 113.8 | 382.1 |
+| `docker.io/library/busybox:1.37.0` | OCI | `sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4` | 2.2 | 2.2 | 4.7 | 2.2 | 4.7 |
+| **14 images** | 8 Docker v2, 6 OCI | | **1,304** | **1,317** | **4,136** | **1,305** | **4,136** |
+
+**Recommendation for "deliver images by email, push from a jump host".**
+1. **Sender:** for each image, `skopeo copy --preserve-digests --override-os linux --override-arch amd64 docker://<src> oci-archive:<file>.tar:<src>`. Then `shasum -a 256 *.tar > SHA256SUMS`, plus a list of the source platform digests (the linux/amd64 entry of `skopeo inspect --raw docker://<src>`). For this lab's 14 images the files total 1.3 GB, the largest 280 MB (clickhouse-server). That is far above usual mail attachment limits, so plan a file transfer, or `split` and `cat` (not tested here). Check the sha256 on the reassembled file.
+2. **Jump host:** `shasum -a 256 -c SHA256SUMS`, then `skopeo copy --preserve-digests oci-archive:<file>.tar docker://<acr>.azurecr.io/<path>:<tag>`. It needs no Docker daemon, and the result does not depend on an image store. Log in to ACR with a token (`az acr login --name <acr> --expose-token`) or a repository-scoped token (not run).
+3. **Check:** the pushed digest (`skopeo inspect --raw docker://<acr>…`, or the ACR manifest list) must equal the listed platform digest. After the install, every pod's `imageID` must be that digest (06's check B).
+
+If the customer has to use Docker, put both sides on the containerd image store and run `docker save --platform linux/amd64`, `docker load`, `docker push`, with the same digest check.
+
+If digests change anyway (classic store, docker-archive, a converted manifest), check these instead:
+- the file's sha256 against SHA256SUMS before loading
+- after the push, the config digest: `.config.digest` of the pushed manifest, or `docker image inspect .Id` on a classic-store host
+- the layer `rootfs.diff_ids` in the config
+
+The config digest was unchanged on every docker path and on docker-archive. The `rootfs.diff_ids` were unchanged on every path. Plain oci-archive rewrote the config of the 8 converted images, and their diff_ids still matched. Then pin by the new digest, or by tag.
+
+**What chart 2.3.2 changes from 2.2.1 behind a private registry** (rendered on 2026-12-03, and in this install):
+- **Image list:** only the Langfuse tag moves, 4.70.1 → 4.88.0 (the chart's appVersion). These values still render no hooks and no init containers. The new AI gateway (`docker.langfuse.com/langfuse/ai-gateway`, beta) is off by default; mirror it only if you enable it.
+- **`global.imageRegistry` and per-image `registry` keys:** web and worker now default to `repository: langfuse/langfuse` with `registry: docker.langfuse.com`. `global.imageRegistry=privreg.lab.test` alone renders `privreg.lab.test/langfuse/langfuse:4.88.0` and `privreg.lab.test/clickhouse/clickhouse-server`: a flat layout, one prefix for every source host. A repository that already starts with a host is used as is, so [values-private-registry.yaml](values-private-registry.yaml) works unchanged (rendered and installed). There is still no global pull Secret for Langfuse and ClickHouse; keep the three `pullSecrets` keys.
+- **`clickhouse.crdCheck`** (default true) makes `helm template` fail unless the cluster has the ClickHouse CRDs. The validation is the same as in 2.2.1. Offline, render with `--set clickhouse.crdCheck=false`, or with `--api-versions clickhouse.com/v1alpha1/ClickHouseCluster --api-versions clickhouse.com/v1alpha1/KeeperCluster`. The install against a cluster with the operator passed it.
+- **Probes and environment:** worker gets a readiness probe (`/api/ready`, which checks Postgres and Redis). Web gets `LANGFUSE_AI_GATEWAY_DEPLOYED=false`. New optional keys, checked by rendering only: `terminationGracePeriodSeconds`; ClickHouse and Keeper `annotations`, `labels`, probes and security contexts; `serviceAccountName`; `externalSecret`.
+- **Lab changes:**
+  - `CHART_VERSION=2.3.2` picks the chart in 02 and 05, and the blob-init image in 01 (4.88.0). The Azure SDK path in the 4.88.0 image is the same as in 4.70.1.
+  - [values-kind.yaml](values-kind.yaml) adds a UI user through `LANGFUSE_INIT_USER_*` (password generated by 01) for the screenshots.
+  - 03-checks.sh prints the first trace ID.
+
+**Not run:** ACR itself, logging in to ACR with skopeo, splitting files, a Windows or Podman jump host, and the Enterprise licence (the UI showed `v4.88.0 OSS`; image delivery does not depend on it).
+
 ### Files
 
 | File | What |
@@ -223,12 +322,16 @@ Measured 2026-11-04 (same conditions): `langfuse.worker.image.tag=4.71.0` set wi
 | [private-registry-images.txt](private-registry-images.txt) · [private-registry.inc.sh](private-registry.inc.sh) | the images and charts to mirror; the registry's names for the scripts |
 | `01`–`04`, `99` | setup, install, checks, cloud render checks, teardown |
 | `05`, `06` | private registry: registry, mirror, locked nodes, pull controls; checks that nothing came from elsewhere |
+| `07` · [private-registry-images-2.3.2.txt](private-registry-images-2.3.2.txt) | images delivered as files (2026-12-03): export five ways, receive on a jump host with no internet, digest comparison (`OFFLINE_FILES=1 ./05-private-registry.sh`); the chart 2.3.2 image list |
+| [results/offline-files/](results/offline-files/steps.md) | that run's step log, screenshots, logs and digest tables |
 
 ---
 
 ## 한국어
 
 **2026-11-04에 처음부터 끝까지 검증**했습니다. 공식 차트 **langfuse 2.2.1**(Langfuse 4.70.1, ClickHouse 26.8.36.3), clickhouse-operator 0.0.8, cert-manager v1.20.2 기준입니다. kind 클러스터를 지우고 첫 설치를 단계로 나눠 진행했습니다(kind 0.33.0, Kubernetes v1.37.0, Docker 29.9.2에 12 CPU / 16 GiB). [03-checks.sh](03-checks.sh)는 `values-base.yaml` + kind overlay로 확인 19개, [04-render-clouds.sh](04-render-clouds.sh)는 `values-base.yaml` + 클라우드 파일마다 14개씩 모두 42개를 통과했습니다. 2026-11-03에는 일부러 넣은 결함(ClickHouse replica 3 → 2)을 렌더 검사가 잡았습니다. **AKS, EKS, GKE와 그 관리형 서비스에서는 실행하지 않았습니다**(비용 없음). 클라우드 파일마다 렌더링해서 실제 Kubernetes API로 검증했습니다. 같은 날, 로그인이 필요한 사설 레지스트리에서만 받고 노드는 공개 레지스트리에 닿지 못하게 한 설치도 진행했습니다([아래](#사설-레지스트리에서-설치-aks--acr을-쓰는-규제-업종-고객)).
+
+**2026-12-03:** 차트 **langfuse 2.3.2**(Langfuse 4.88.0)를 같은 방식으로 설치했습니다. 이번에는 모든 이미지를 파일로 전달해 인터넷이 없는 점프 호스트에서 push했습니다. 03-checks.sh는 19개, 06-private-registry-checks.sh는 7개를 통과했습니다. `docker save`/`load`는 양쪽 Docker가 모두 containerd image store를 쓸 때만 digest가 유지되고, skopeo `oci-archive`는 `--preserve-digests`를 줄 때만 유지됩니다([파일로 전달한 이미지](#파일로-전달한-이미지)).
 
 AKS, EKS, GKE는 몇 군데만 다릅니다. 스토리지 클래스, ingress, 관리형 Postgres·Redis·오브젝트 스토리지, 그리고 pod가 클라우드 자격 증명을 얻는 방식입니다. 그래서 사이징은 파일 하나에 두고, 클라우드마다 짧은 파일을 더합니다.
 
@@ -431,6 +534,103 @@ PRIVATE_REGISTRY=1 ./02-install.sh       # oci://…/charts/langfuse + values-pr
 - ACR의 Helm 차트는 OCI 아티팩트입니다. `helm registry login <acr>.azurecr.io`(토큰은 `az acr login --name <acr> --expose-token`), `helm push langfuse-2.2.1.tgz oci://<acr>.azurecr.io/charts`, `helm install langfuse oci://<acr>.azurecr.io/charts/langfuse --version 2.2.1`.
 - AKS에서 공개 레지스트리를 막는 것은 containerd 설정이 아니라 egress 통제(Azure Firewall 또는 UDR)입니다. AKS는 자체 시스템 이미지 때문에 `mcr.microsoft.com`이 계속 필요합니다. network isolated 클러스터라면 시스템 이미지도 사설 ACR 캐시에서 옵니다.
 
+### 파일로 전달한 이미지
+
+**2026-12-03 kind에서 측정.** 고객 쪽에서 누구도 공개 레지스트리에서 받을 수 없는 경우입니다. 이미지는 파일로 점프 호스트에 도착하고, 거기서 누군가 load해서 사설 레지스트리(ACR)에 push합니다. 버전: 차트 **langfuse 2.3.2**(Langfuse 4.88.0, 차트 기본값), ClickHouse 26.8.36.3, clickhouse-operator-helm 0.0.8, cert-manager v1.20.2. 이미지는 [private-registry-images-2.3.2.txt](private-registry-images-2.3.2.txt)의 14개이고 **linux/amd64만** 담았습니다.
+
+[07-offline-files.sh](07-offline-files.sh)가 양쪽을 모두 실행합니다. 인터넷이 되는 송신 측에서는 이미지를 다섯 가지 방법으로 내보냅니다. 수신 측(`OFFLINE_FILES=1`로 실행한 `05-private-registry.sh`가 호출)에서는 파일마다 sha256을 확인하고, 인터넷이 없는 점프 호스트에서 load와 push를 한 뒤 digest를 비교합니다. 그다음 노드를 잠근 채 push된 이미지로 설치했습니다.
+- 05: 6개 PASS. 그 안에서 실행된 07 수신 단계는 10개 PASS
+- [03-checks.sh](03-checks.sh): 19개 PASS
+- [06-private-registry-checks.sh](06-private-registry-checks.sh): 7개 PASS
+
+모든 pod의 imageID는 `privreg.lab.test/…@<원본 amd64 digest>`입니다. 단계마다 스크린샷을 하나씩 남긴 기록은 [results/offline-files/steps.md](results/offline-files/steps.md)에 있습니다.
+
+조건:
+- **호스트:** Apple Silicon Mac의 Docker Desktop 29.10.1(12 CPU / 16 GiB).
+- **송신 측과 점프 호스트:** 각각 비어 있는 `docker:29-dind` daemon(29.10.1). 하나는 containerd image store, 다른 하나는 classic overlay2 store입니다.
+- **도구:** skopeo 1.24.1, `registry:2.8.3`(htpasswd, TLS), kind 0.33.0(Kubernetes v1.37.0, containerd 2.3.4).
+- **점프 호스트에는 인터넷이 없음:** 다른 멤버가 레지스트리뿐인 `--internal` Docker 네트워크에 둡니다. registry-1.docker.io는 DNS 조회가 실패하고, 1.1.1.1에는 닿지 않으며, 레지스트리는 401을 돌려줍니다.
+- **에뮬레이션:** kind 노드가 arm64라서 amd64 이미지는 Docker Desktop의 x86-64 에뮬레이션으로 실행됐습니다(pod 안의 `uname -m`은 `x86_64`). amd64 노드를 쓰는 AKS에서는 필요 없습니다.
+
+걸린 시간:
+- 내보내기: 네 가지 방법에 18분 25초, 다섯 번째에 4분 59초. 이 연결의 다운로드 속도를 따릅니다.
+- 받기: 05 전체에 4분 28초.
+- 설치: 01은 43초, 02는 1분 40초, 03은 58초.
+
+```bash
+cd labs/v4/langfuse-k8s
+./07-offline-files.sh export                                  # 송신 측(인터넷): .offline-files/에 파일과 SHA256SUMS
+OFFLINE_FILES=1 CHART_VERSION=2.3.2 ./05-private-registry.sh  # 수신 측: sha256, 점프 호스트에서 load/copy와 push, 차트, 노드 잠금
+PRIVATE_REGISTRY=1 CHART_VERSION=2.3.2 ./01-kind-up.sh
+PRIVATE_REGISTRY=1 CHART_VERSION=2.3.2 ./02-install.sh
+./03-checks.sh; ./06-private-registry-checks.sh
+./99-down.sh; ./07-offline-files.sh clean; docker rm -f langfuse-k8s-registry; docker volume rm langfuse-k8s-registry-data
+```
+
+**방법별 digest.** 비교 기준은 원본의 linux/amd64 **platform manifest** digest입니다. index digest가 아니라, index에 `skopeo inspect --raw`를 실행해서 얻은 linux/amd64 항목입니다. 방법마다 같은 이미지 14개를 옮겼습니다.
+
+| 방법 | 송신 측 → 점프 호스트 | manifest digest 유지 | config digest 같음 | `rootfs.diff_ids` 같음 | push된 manifest |
+|---|---|---|---|---|---|
+| `docker pull --platform linux/amd64` + `docker save --platform linux/amd64` → `docker load` + `docker tag` + `docker push` | containerd store → containerd store | **14 / 14** | 14 / 14 | 14 / 14 | 원본 그대로(Docker v2 8개, OCI 6개) |
+| 같음 | containerd → classic | 0 / 14 | 14 / 14 | 14 / 14 | 14개 Docker v2, 레이어 재압축 |
+| 같음 | classic → containerd | 0 / 14 | 14 / 14 | 14 / 14 | 14개 OCI |
+| 같음 | classic → classic | 0 / 14 | 14 / 14 | 14 / 14 | 14개 Docker v2, 레이어 재압축 |
+| `skopeo copy --override-os linux --override-arch amd64 docker://… oci-archive:…` 다음 `skopeo copy oci-archive:… docker://…` | daemon 없음 | 6 / 14 | 6 / 14 | 14 / 14 | 14개 OCI: Docker v2 원본 8개가 변환됨 |
+| 같은 명령 두 번 모두 **`--preserve-digests`** | daemon 없음 | **14 / 14** | 14 / 14 | 14 / 14 | 원본 그대로 |
+| `skopeo copy … docker-archive:…` 다음 `skopeo copy docker-archive:… docker://…` | daemon 없음 | 0 / 14 | 14 / 14 | 14 / 14 | 14개 Docker v2, 레이어 재압축 |
+
+**`docker save` / `load`는 양쪽 Docker가 모두 containerd image store를 쓸 때만 digest가 유지됩니다.** 새로 설치한 Docker Engine 29는 이 store가 기본입니다. 예전 버전에서 업그레이드한 호스트는 대개 classic store를 그대로 씁니다. `docker info -f '{{.DriverStatus}}'`에서 `io.containerd.snapshotter.v1`이 보이는지 확인하세요. 어느 한쪽이라도 classic store면 push할 때 manifest와 레이어 blob이 새로 만들어집니다. classic store는 레이어를 압축하지 않고 보관하다가 push할 때 다시 압축하기 때문입니다. 그래도 이미지는 똑같이 실행됩니다. config와 레이어 내용은 바뀌지 않습니다.
+
+`--preserve-digests` 없는 `oci-archive`는 원본 manifest 형식에 따라 결과가 갈립니다. Langfuse web·worker, cert-manager 이미지 5개, Azurite는 레지스트리에 Docker v2 schema 2로 올라가 있고, skopeo는 `--preserve-digests`를 주지 않으면 이를 OCI로 바꿔 씁니다. ClickHouse 이미지, operator, Postgres, Redis, busybox는 원래 OCI라서 digest가 유지됐습니다.
+
+송신 측의 `docker image inspect .Id`는 containerd store에서는 원본 index digest, classic store에서는 config digest입니다([sender-image-ids.tsv](results/offline-files/sender-image-ids.tsv)). 둘 다 노드가 받는 platform digest가 아닙니다.
+
+**크기, MB(10⁶ 바이트).** 이미지마다 amd64 다운로드 크기(config + 압축 레이어)와, 방법별로 만든 파일 크기입니다. skopeo oci-archive 파일은 `--preserve-digests`가 있든 없든 크기가 같습니다. containerd store의 `docker save`는 원래 압축된 레이어를 그대로 담은 OCI layout을 쓰고, 일부 Docker Hub 이미지에 붙은 attestation manifest도 함께 담습니다. classic store와 docker-archive는 레이어를 압축하지 않고 써서 약 3.2배 큽니다. 파일별 sha256: [files.tsv](results/offline-files/files.tsv).
+
+| 이미지(linux/amd64) | 원본 manifest | linux/amd64 platform digest | amd64 MB | docker save, containerd store | docker save, classic store | skopeo oci-archive | skopeo docker-archive |
+|---|---|---|--:|--:|--:|--:|--:|
+| `docker.langfuse.com/langfuse/langfuse:4.88.0` | Docker v2 | `sha256:c31fab4a6e27b6263ca6ae77b9644e95c2546ecaa53bcbc2dc5a79aa89f72c97` | 234.3 | 234.3 | 761.1 | 234.3 | 761.1 |
+| `docker.langfuse.com/langfuse/langfuse-worker:4.88.0` | Docker v2 | `sha256:904542f18910625d2adcee1dfab1115853da030284cc085eae1ca419f6df4eb7` | 178.5 | 178.5 | 601.9 | 178.5 | 601.9 |
+| `docker.io/clickhouse/clickhouse-server:26.8.36.3` | OCI | `sha256:0805f9f529673d2a68d1fb50dfef90f30f1710bb1b62d4c3f1d1a99d37459ecc` | 279.9 | 283.1 | 908.4 | 279.9 | 908.4 |
+| `docker.io/clickhouse/clickhouse-keeper:26.8.36.3` | OCI | `sha256:13ffbc02f13166efb9168d0ae441b1d13c39b7a286027e9b83d59c31abf82cec` | 168.2 | 168.8 | 532.4 | 168.2 | 532.4 |
+| `ghcr.io/clickhouse/clickhouse-operator:v0.0.8` | OCI | `sha256:5315c81a6570f4046f8651cc04b4851f6849d7bf12d6dd9759433b95124137c9` | 40.8 | 40.9 | 92.9 | 40.9 | 92.9 |
+| `quay.io/jetstack/cert-manager-controller:v1.20.2` | Docker v2 | `sha256:b8ba5a5d5cd1d9fd8276e900e0a9173b5b8a57bb30a147cffb34b1d33c9b9ab0` | 23.6 | 23.6 | 82.6 | 23.6 | 82.6 |
+| `quay.io/jetstack/cert-manager-webhook:v1.20.2` | Docker v2 | `sha256:2efc99557cf53745f06d9485d64974ab798339a4f08fce68453fff86f4f62792` | 19.5 | 19.5 | 67.2 | 19.5 | 67.2 |
+| `quay.io/jetstack/cert-manager-cainjector:v1.20.2` | Docker v2 | `sha256:9459fdf3a31d38b8f482c3975babec3d6150e320998208052a0a751763f64dc7` | 16.4 | 16.4 | 57.5 | 16.4 | 57.5 |
+| `quay.io/jetstack/cert-manager-startupapicheck:v1.20.2` | Docker v2 | `sha256:0839111a33ea8da166017acad85b15404197bb7e8f791e977474413f8c96cd5e` | 14.5 | 14.5 | 44.3 | 14.5 | 44.3 |
+| `quay.io/jetstack/cert-manager-acmesolver:v1.20.2` | Docker v2 | `sha256:c391aa61f7fc5cef0315c30dbc9e228c92a75a8dc3d28d5f8bdfef3ea558196a` | 8.2 | 8.2 | 24.1 | 8.2 | 24.1 |
+| `docker.io/postgres:17.11` | OCI | `sha256:996e9dc583ba9f0265a2c75547a9c95fb22c251e394749cab205a0a00e1856a1` | 161.4 | 167.2 | 461.2 | 161.4 | 461.2 |
+| `docker.io/redis:7.2.16` | OCI | `sha256:7cd025cf5b832cc4780477f5bb22df4c90fc6c0e0aab775593c5147b7aed3fc1` | 43.2 | 45.6 | 115.6 | 43.2 | 115.6 |
+| `mcr.microsoft.com/azure-storage/azurite:3.37.0` | Docker v2 | `sha256:f9791d0a0613e93057c06ae31f7ac0c0222f0530590e67e020b0986c66a36fa6` | 113.8 | 113.8 | 382.1 | 113.8 | 382.1 |
+| `docker.io/library/busybox:1.37.0` | OCI | `sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4` | 2.2 | 2.2 | 4.7 | 2.2 | 4.7 |
+| **이미지 14개** | Docker v2 8개, OCI 6개 | | **1,304** | **1,317** | **4,136** | **1,305** | **4,136** |
+
+**"이미지를 메일로 보내고 점프 호스트에서 push"하는 경우의 권장 방법.**
+1. **송신 측:** 이미지마다 `skopeo copy --preserve-digests --override-os linux --override-arch amd64 docker://<src> oci-archive:<file>.tar:<src>`. 이어서 `shasum -a 256 *.tar > SHA256SUMS`, 그리고 원본 platform digest 목록(`skopeo inspect --raw docker://<src>`의 linux/amd64 항목)을 함께 보냅니다. 이 실습의 이미지 14개는 파일 합계 1.3 GB, 가장 큰 파일이 280 MB(clickhouse-server)입니다. 보통의 메일 첨부 한도를 훨씬 넘으므로 파일 전송 수단을 준비하거나 `split`과 `cat`으로 나눠 보내세요(여기서는 시험하지 않음). sha256은 다시 합친 파일로 확인합니다.
+2. **점프 호스트:** `shasum -a 256 -c SHA256SUMS` 후 `skopeo copy --preserve-digests oci-archive:<file>.tar docker://<acr>.azurecr.io/<path>:<tag>`. Docker daemon이 필요 없고, image store에 따라 결과가 달라지지 않습니다. ACR 로그인은 토큰(`az acr login --name <acr> --expose-token`)이나 저장소 범위 토큰으로 합니다(실행하지 않음).
+3. **확인:** push된 digest(`skopeo inspect --raw docker://<acr>…` 또는 ACR의 manifest 목록)가 목록의 platform digest와 같아야 합니다. 설치 후에는 모든 pod의 `imageID`가 그 digest여야 합니다(06의 확인 B).
+
+Docker를 꼭 써야 한다면 양쪽 모두 containerd image store에 두고 `docker save --platform linux/amd64`, `docker load`, `docker push`를 실행한 뒤 같은 digest 확인을 합니다.
+
+그래도 digest가 바뀐다면(classic store, docker-archive, manifest 변환) 대신 다음을 확인합니다.
+- load 전에 파일 sha256을 SHA256SUMS와 대조
+- push 후 config digest: push된 manifest의 `.config.digest`, 또는 classic store 호스트의 `docker image inspect .Id`
+- config 안의 레이어 `rootfs.diff_ids`
+
+config digest는 모든 docker 경로와 docker-archive에서 그대로였습니다. `rootfs.diff_ids`는 모든 경로에서 그대로였습니다. `--preserve-digests` 없는 oci-archive는 변환한 이미지 8개의 config를 다시 썼지만 diff_ids는 같았습니다. 이 경우에는 새 digest나 tag로 고정합니다.
+
+**차트 2.3.2가 사설 레지스트리 설치에서 2.2.1과 달라진 점**(2026-12-03 렌더링과 이번 설치 기준):
+- **이미지 목록:** Langfuse tag만 4.70.1 → 4.88.0(차트 appVersion)으로 바뀌었습니다. 이 값으로는 여전히 hook과 init container가 렌더링되지 않습니다. 새 AI gateway(`docker.langfuse.com/langfuse/ai-gateway`, beta)는 기본이 꺼짐이라 켤 때만 미러링하면 됩니다.
+- **`global.imageRegistry`와 이미지별 `registry` 키:** web·worker의 기본값이 이제 `repository: langfuse/langfuse`와 `registry: docker.langfuse.com`입니다. `global.imageRegistry=privreg.lab.test`만 주면 `privreg.lab.test/langfuse/langfuse:4.88.0`, `privreg.lab.test/clickhouse/clickhouse-server`로 렌더링됩니다. 원본 호스트와 관계없이 접두사 하나를 쓰는 평평한 구조입니다. repository가 이미 호스트로 시작하면 그대로 쓰므로 [values-private-registry.yaml](values-private-registry.yaml)은 고치지 않고 동작했습니다(렌더링과 설치 모두). Langfuse와 ClickHouse용 전역 pull Secret은 여전히 없으니 `pullSecrets` 키 세 개는 그대로 둡니다.
+- **`clickhouse.crdCheck`**(기본 true)는 ClickHouse CRD가 있는 클러스터가 없으면 `helm template`을 실패시킵니다. 2.2.1과 같은 검사입니다. 오프라인에서는 `--set clickhouse.crdCheck=false`나 `--api-versions clickhouse.com/v1alpha1/ClickHouseCluster --api-versions clickhouse.com/v1alpha1/KeeperCluster`로 렌더링합니다. operator가 있는 클러스터에 설치할 때는 통과했습니다.
+- **probe와 환경 변수:** worker에 readiness probe(`/api/ready`, Postgres와 Redis 확인)가 생겼습니다. web에는 `LANGFUSE_AI_GATEWAY_DEPLOYED=false`가 붙습니다. 새 선택 키(렌더링으로만 확인): `terminationGracePeriodSeconds`, ClickHouse·Keeper의 `annotations`, `labels`, probe, security context, `serviceAccountName`, `externalSecret`.
+- **실습 쪽 변경:**
+  - `CHART_VERSION=2.3.2`가 02와 05의 차트, 01의 blob-init 이미지(4.88.0)를 정합니다. 4.88.0 이미지 안의 Azure SDK 경로는 4.70.1과 같습니다.
+  - 스크린샷용으로 [values-kind.yaml](values-kind.yaml)에 `LANGFUSE_INIT_USER_*` UI 사용자를 추가했습니다(비밀번호는 01이 생성).
+  - 03-checks.sh가 첫 trace ID를 출력합니다.
+
+**실행하지 않은 것:** ACR 자체, skopeo로 ACR 로그인, 파일 나누기, Windows나 Podman 점프 호스트, Enterprise 라이선스(UI에 `v4.88.0 OSS`로 표시. 이미지 전달과는 관계없음).
+
 ### 파일
 
 | 파일 | 내용 |
@@ -445,3 +645,5 @@ PRIVATE_REGISTRY=1 ./02-install.sh       # oci://…/charts/langfuse + values-pr
 | [private-registry-images.txt](private-registry-images.txt) · [private-registry.inc.sh](private-registry.inc.sh) | 미러링할 이미지와 차트, 스크립트가 쓰는 레지스트리 이름 |
 | `01`–`04`, `99` | 설정, 설치, 확인, 클라우드 렌더 검사, 정리 |
 | `05`, `06` | 사설 레지스트리: 레지스트리, 미러링, 잠근 노드, pull 대조 실험, 다른 곳에서 받은 것이 없는지 확인 |
+| `07` · [private-registry-images-2.3.2.txt](private-registry-images-2.3.2.txt) | 파일로 전달한 이미지(2026-12-03): 다섯 가지 방법으로 내보내기, 인터넷 없는 점프 호스트에서 받기, digest 비교(`OFFLINE_FILES=1 ./05-private-registry.sh`). 차트 2.3.2의 이미지 목록 |
+| [results/offline-files/](results/offline-files/steps.md) | 그 실행의 단계 기록, 스크린샷, 로그, digest 표 |

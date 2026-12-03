@@ -15,6 +15,11 @@
 #   6. the pull Secret in every namespace that pulls; the standins default ServiceAccount carries it
 #   7. pull controls: a public image fails, the private one fails without the Secret, passes with it
 #
+# CHART_VERSION=2.3.2 (default 2.2.1): that langfuse chart and its image list (private-registry-images-2.3.2.txt).
+# OFFLINE_FILES=1: step 4 takes the images from FILES instead of mirroring them: after
+# `./07-offline-files.sh export`, it runs `./07-offline-files.sh receive` (sha256 check, docker load / skopeo
+# copy on a jump host with no internet, push, digest comparison). Charts are mirrored as before.
+#
 # Stand-in for ACR, not run: `az acr import` copies an image between registries keeping its digest, as
 # crane does here; `az aks update --attach-acr` gives the kubelet identity AcrPull, so no pull Secret.
 set -euo pipefail
@@ -80,8 +85,8 @@ o=$(curl -s -o /dev/null -w '%{http_code}' --cacert "$CA_FILE" "https://$HELM_HO
 o=$(curl -s -o /dev/null -w '%{http_code}' --cacert "$CA_FILE" -u "$REG_USER:$(cat "$STATE/password")" "https://$HELM_HOST/v2/")
 [ "$o" = 200 ] && ok=1 || ok=0; row "registry with credentials (/v2/)" 200 "$o" $ok
 
-echo "════ 4. mirror images and charts ($(grep -c '^image' "$HERE/private-registry-images.txt") images, $(grep -c '^chart' "$HERE/private-registry-images.txt") charts) ════"
-LOG="$STATE/mirrored.tsv"; : > "$LOG"
+echo "════ 4. ${OFFLINE_FILES:+images from files, }mirror $([ -n "${OFFLINE_FILES:-}" ] || echo "images and ")charts ($(grep -c '^image' "$IMAGES") images, $(grep -c '^chart' "$IMAGES") charts; $(basename "$IMAGES")) ════"
+LOG="$STATE/mirrored.tsv"; : > "$LOG"   # 07-offline-files.sh receive appends its image rows here (OFFLINE_FILES=1)
 mirror() {  # mirror <source ref without scheme> → copy with all platforms, compare digests, log
   local src="$1" dst="$REG_HOST/$1" sd dd
   crane cp "$src" "$dst" >/dev/null 2>&1 || crane cp "$src" "$dst" >/dev/null
@@ -89,23 +94,24 @@ mirror() {  # mirror <source ref without scheme> → copy with all platforms, co
   printf '%s\t%s\t%s\t%s\n' "$src" "$dst" "$sd" "$dd" >> "$LOG"
   [ "$sd" = "$dd" ] && echo "  = $src  $sd" || { echo "  ✗ $src  source $sd, mirror $dd"; return 1; }
 }
+[ -z "${OFFLINE_FILES:-}" ] || CHART_VERSION="$CHART_VERSION" IMAGES="$IMAGES" "$HERE/07-offline-files.sh" receive
 while read -r typ ref _; do
   case "$typ" in
-    image) mirror "$ref" ;;
+    image) [ -n "${OFFLINE_FILES:-}" ] || mirror "$ref" ;;
     chart) case "$ref" in oci://*) mirror "${ref#oci://}" ;; esac ;;
   esac
-done < <(grep -E '^(image|chart)' "$HERE/private-registry-images.txt")
+done < <(grep -E '^(image|chart)' "$IMAGES")
 # The langfuse chart is published in a classic Helm repository, not OCI: pull it, push it as an OCI artifact.
 helm repo add langfuse https://langfuse.github.io/langfuse-k8s >/dev/null 2>&1 || true
 helm repo update langfuse >/dev/null
-rm -f "$STATE/langfuse-2.2.1.tgz"; helm pull langfuse/langfuse --version 2.2.1 -d "$STATE" >/dev/null
-out=$(helm push "$STATE/langfuse-2.2.1.tgz" "oci://$HELM_HOST/charts" --ca-file "$CA_FILE" 2>&1)
+rm -f "$STATE/langfuse-$CHART_VERSION.tgz"; helm pull langfuse/langfuse --version "$CHART_VERSION" -d "$STATE" >/dev/null
+out=$(helm push "$STATE/langfuse-$CHART_VERSION.tgz" "oci://$HELM_HOST/charts" --ca-file "$CA_FILE" 2>&1)
 cd_=$(echo "$out" | awk '/^Digest:/{print $2}')
-printf '%s\t%s\t%s\t%s\n' "https://langfuse.github.io/langfuse-k8s langfuse 2.2.1" "$REG_HOST/charts/langfuse:2.2.1" \
-  "sha256:$(shasum -a 256 "$STATE/langfuse-2.2.1.tgz" | cut -d' ' -f1) (tgz)" "$cd_" >> "$LOG"
-echo "  + langfuse chart 2.2.1 → oci://$REG_HOST/charts/langfuse  $cd_"
+printf '%s\t%s\t%s\t%s\n' "https://langfuse.github.io/langfuse-k8s langfuse $CHART_VERSION" "$REG_HOST/charts/langfuse:$CHART_VERSION" \
+  "sha256:$(shasum -a 256 "$STATE/langfuse-$CHART_VERSION.tgz" | cut -d' ' -f1) (tgz)" "$cd_" >> "$LOG"
+echo "  + langfuse chart $CHART_VERSION → oci://$REG_HOST/charts/langfuse  $cd_"
 n=$(awk -F'\t' '$3==$4' "$LOG" | wc -l | tr -d ' '); t=$(($(wc -l < "$LOG" | tr -d ' ') - 1))
-[ "$n" = "$t" ] && ok=1 || ok=0; row "mirrored with the source digest (crane copies)" "$t of $t" "$n of $t" $ok
+[ "$n" = "$t" ] && ok=1 || ok=0; row "mirrored with the source digest (${OFFLINE_FILES:+images from files, charts }crane copies)" "$t of $t" "$n of $t" $ok
 
 echo "════ 5. lock the nodes: no registry but $REG_HOST ════"
 dead='server = "https://127.0.0.1:9"\n[host."https://127.0.0.1:9"]\n  capabilities = ["pull", "resolve"]\n'

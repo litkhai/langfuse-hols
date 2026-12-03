@@ -6,6 +6,8 @@
 # versions the langfuse 2.2.1 chart README lists. Secrets are generated here and never printed; the
 # Enterprise licence key is copied from _base/.env when present (EE features on, as on the AKS values).
 #
+# CHART_VERSION=2.3.2 (default 2.2.1): the blob-init pod uses that chart's Langfuse image (4.88.0; 2.2.1 → 4.70.1).
+#
 # PRIVATE_REGISTRY=1 (after 05-private-registry.sh): both charts, their images, the stand-ins and the
 # blob-init pod come from the private registry, with its pull Secret; nothing from a public registry.
 set -euo pipefail
@@ -13,6 +15,9 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/../../../_base/lib/env.sh" v4; load_env "$BASE_DIR/.env"
 for c in kind kubectl helm openssl; do command -v "$c" >/dev/null || { echo "✗ please install $c"; exit 1; }; done
 K="kubectl --context kind-langfuse-k8s"
+CHART_VERSION="${CHART_VERSION:-2.2.1}"
+case "$CHART_VERSION" in 2.2.1) LF_TAG=4.70.1 ;; 2.3.2) LF_TAG=4.88.0 ;; *) LF_TAG="${LANGFUSE_TAG:?set LANGFUSE_TAG to the chart appVersion}" ;; esac
+LF_TAG="${LANGFUSE_TAG:-$LF_TAG}"
 CM_CHART=oci://quay.io/jetstack/charts/cert-manager; OP_CHART=oci://ghcr.io/clickhouse/clickhouse-operator-helm
 CM_SET=(); OP_SET=(); PFX=""
 if [ -n "${PRIVATE_REGISTRY:-}" ]; then
@@ -54,7 +59,7 @@ echo "  postgres, redis, azurite ready"
 # account (IaC). Here: the Azure SDK that ships in the Langfuse image, as a one-off pod.
 SDK=/app/node_modules/.pnpm/@azure+storage-blob@12.26.0_supports-color@8.1.1/node_modules/@azure/storage-blob
 $K -n standins delete pod blob-init --ignore-not-found >/dev/null
-$K -n standins run blob-init --restart=Never --image="${PFX}docker.langfuse.com/langfuse/langfuse:4.70.1" \
+$K -n standins run blob-init --restart=Never --image="${PFX}docker.langfuse.com/langfuse/langfuse:$LF_TAG" \
   --overrides='{"spec":{"nodeSelector":{"workload":"app"}}}' \
   --env="AZKEY=$($K get secret standins -n standins -o jsonpath='{.data.azurite-accounts}' | base64 -d | cut -d: -f2-)" \
   --command -- node -e "
@@ -79,6 +84,10 @@ fi
 # Project API keys for the checks (kind only: values-kind.yaml passes them as LANGFUSE_INIT_*).
 if [ -z "$($K get secret langfuse -n langfuse -o jsonpath='{.data.init-public-key}')" ]; then
   $K patch secret langfuse -n langfuse --type merge -p "{\"stringData\":{\"init-public-key\":\"pk-lf-kind-$(openssl rand -hex 8)\",\"init-secret-key\":\"sk-lf-kind-$(openssl rand -hex 16)\"}}" >/dev/null
+fi
+# A UI user for screenshots (values-kind.yaml: LANGFUSE_INIT_USER_*), admin@kind.lab.test.
+if [ -z "$($K get secret langfuse -n langfuse -o jsonpath='{.data.init-user-password}')" ]; then
+  $K patch secret langfuse -n langfuse --type merge -p "{\"stringData\":{\"init-user-password\":\"$(openssl rand -hex 12)\"}}" >/dev/null
 fi
 echo "  secret langfuse: $($K get secret langfuse -n langfuse -o jsonpath='{.data}' | python3 -c 'import json,sys; print(" ".join(sorted(json.load(sys.stdin))))')"
 echo

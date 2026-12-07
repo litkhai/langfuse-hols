@@ -37,7 +37,7 @@ for name in ("alice", "bob"):
             "name": name.title(), "email": people[name]["email"], "password": people[name]["password"]})
         assert r.status_code == 200, f"signup {name}: HTTP {r.status_code} {r.text[:200]}"
     try:
-        owner.mutate("members.create", {"orgId": ORG, "email": people[name]["email"], "orgRole": "AI_GATEWAY"})
+        L.add_member(owner, ORG, people[name]["email"], "AI_GATEWAY")
         print(f"✓ {people[name]['email']} added with org role AI_GATEWAY")
     except TrpcError as err:
         print(f"· {people[name]['email']}: {err.message[:80]} (already a member)")

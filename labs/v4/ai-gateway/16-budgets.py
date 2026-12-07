@@ -381,7 +381,7 @@ if "carol" not in people:
     assert r.status_code == 200, r.text[:200]
     people["carol"] = carol
     L.update_state(people=people)
-try_trpc(lambda: owner.mutate("members.create", {"orgId": ORG, "email": carol["email"], "orgRole": "AI_GATEWAY"}))
+try_trpc(lambda: L.add_member(owner, ORG, carol["email"], "AI_GATEWAY"))
 cs = Session(carol["email"], carol["password"])
 if ui.on:
     ui(cmd="login", **{"as": "carol"}, email=carol["email"], password=carol["password"])

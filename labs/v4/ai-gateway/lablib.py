@@ -136,6 +136,16 @@ class Session:
         return body["result"]["data"]["json"]
 
 
+def add_member(owner: "Session", org: str, email: str, role: str):
+    """members.create: 4.94.0 takes a list (`emails`), earlier versions one `email`."""
+    try:
+        return owner.mutate("members.create", {"orgId": org, "emails": [email], "orgRole": role})
+    except TrpcError as err:
+        if err.code != "BAD_REQUEST" or "emails" not in err.message:
+            raise
+        return owner.mutate("members.create", {"orgId": org, "email": email, "orgRole": role})
+
+
 def ch(sql: str) -> list[dict]:
     e = env()
     r = httpx.post(

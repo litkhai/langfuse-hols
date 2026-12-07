@@ -1,0 +1,418 @@
+{
+  "steps": {
+    "gr01": {
+      "title": "Groups and Budgets before any group",
+      "time": "10:32:49 UTC",
+      "screens": [
+        "001-gr01-start-admin-groups.jpg",
+        "002-gr01-start-admin-groupbudgets.jpg",
+        "003-gr01-start-alice-groupbudgets.jpg"
+      ]
+    },
+    "gr02": {
+      "title": "who may manage groups",
+      "time": "10:32:49 UTC",
+      "alice groups.create": {
+        "ok": false,
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "Forbidden, user does not have access to this resource or action"
+      },
+      "alice groups.list": {
+        "ok": false,
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "Forbidden, user does not have access to this resource or action"
+      },
+      "screens": []
+    },
+    "gr03": {
+      "title": "groups platform and data",
+      "time": "10:32:58 UTC",
+      "groups": {
+        "platform": "cmxd4t80w002fpa07ox4s4ugq",
+        "data": "cmxd4t81o002kpa07v5he66c1",
+        "ops": "cmxd4vfhs0039pa07cfy2dhg5"
+      },
+      "list": [
+        {
+          "id": "cmxd4t81o002kpa07v5he66c1",
+          "displayName": "data",
+          "externalId": null,
+          "source": "MANUAL",
+          "createdAt": "2026-12-07T10:32:49.404Z",
+          "updatedAt": "2026-12-07T10:32:49.404Z",
+          "orgRole": null,
+          "projectRoles": [],
+          "members": [
+            {
+              "userId": "cmxd4oil2000hpa07bneo1des",
+              "name": "Bob",
+              "email": "bob@example.com",
+              "image": null,
+              "directOrgRole": "AI_GATEWAY",
+              "groupOrgRoles": [],
+              "addedAt": "2026-12-07T10:32:49.416Z"
+            },
+            {
+              "userId": "cmxd4sujo0023pa07av6op0az",
+              "name": "Carol",
+              "email": "carol@example.com",
+              "image": null,
+              "directOrgRole": "AI_GATEWAY",
+              "groupOrgRoles": [],
+              "addedAt": "2026-12-07T10:32:49.416Z"
+            }
+          ]
+        },
+        {
+          "id": "cmxd4t80w002fpa07ox4s4ugq",
+          "displayName": "platform",
+          "externalId": null,
+          "source": "MANUAL",
+          "createdAt": "2026-12-07T10:32:49.376Z",
+          "updatedAt": "2026-12-07T10:32:49.376Z",
+          "orgRole": null,
+          "projectRoles": [],
+          "members": [
+            {
+              "userId": "cmxd4oibn000bpa07m1oi5ke1",
+              "name": "Alice",
+              "email": "alice@example.com",
+              "image": null,
+              "directOrgRole": "AI_GATEWAY",
+              "groupOrgRoles": [],
+              "addedAt": "2026-12-07T10:32:49.390Z"
+            }
+          ]
+        }
+      ],
+      "screens": [
+        "004-gr03-groups-admin-groups.jpg"
+      ]
+    },
+    "gr04": {
+      "title": "a total budget of 0.0002 USD on platform",
+      "time": "10:33:43 UTC",
+      "alice_try_remove": {
+        "ok": false,
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "Forbidden, user does not have access to this resource or action"
+      },
+      "calls": 6,
+      "alice": {
+        "headers_ms": 22,
+        "status": 429,
+        "trace_id": "e53135838256e0639bca6abe223de913",
+        "observation_id": "5850e269907a9de1",
+        "ms": 22,
+        "error": "rate_limit_error A group this user belongs to has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget."
+      },
+      "bob": {
+        "headers_ms": 529,
+        "status": 200,
+        "trace_id": "920eda5a002cfdde544096929b478e05",
+        "observation_id": "94a4c38959bf47ea",
+        "ms": 529,
+        "text": "pong"
+      },
+      "carol": {
+        "headers_ms": 536,
+        "status": 200,
+        "trace_id": "234c8dbbe976765261c665efbb3b71fa",
+        "observation_id": "c955512f7d49a691",
+        "ms": 536,
+        "text": "pong"
+      },
+      "alice_own_budget": {
+        "headers_ms": 28,
+        "status": 429,
+        "trace_id": "726e593ef8f865ef2e094a4539822eae",
+        "observation_id": "a3c306ab89b1874d",
+        "ms": 28,
+        "error": "rate_limit_error A group this user belongs to has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget."
+      },
+      "meta": {
+        "resourceAttributes.service.name": "langfuse-ai-gateway",
+        "scope.name": "langfuse-ai-gateway",
+        "scope.version": "1.0.0",
+        "langfuse.gateway.api_key.id": "cmxd4ojuq000wpa07swbq5zas",
+        "langfuse.gateway.api_key.metadata.cost_center": "1001",
+        "langfuse.gateway.api_key.metadata.team": "platform",
+        "langfuse.gateway.api_key.name": "alice-laptop",
+        "langfuse.gateway.api_key.owner.name": "Alice",
+        "langfuse.gateway.api_key.owner.user_id": "cmxd4oibn000bpa07m1oi5ke1",
+        "langfuse.gateway.client.user_agent": "python-httpx/0.28.1",
+        "langfuse.gateway.connection.id": "cmxd4ojnk000ppa070xft1fmg",
+        "langfuse.gateway.connection.name": "anthropic-lab",
+        "langfuse.gateway.connection.provider": "anthropic",
+        "langfuse.gateway.error.origin": "client",
+        "langfuse.gateway.error.type": "spend_limit_exceeded",
+        "langfuse.gateway.ingestion.mode": "full",
+        "langfuse.gateway.model.requested": "claude-haiku-4-5",
+        "langfuse.gateway.model.upstream": "claude-haiku-4-5",
+        "langfuse.gateway.organization.id": "ch-workshop",
+        "langfuse.gateway.request.api_format": "anthropic.messages",
+        "langfuse.gateway.request.body_bytes": "133",
+        "langfuse.gateway.request.id": "01a25010-638a-7574-b218-146fccfed526",
+        "langfuse.gateway.request.input_omitted": "guardrail",
+        "langfuse.gateway.response.status_code": "429",
+        "langfuse.gateway.user_id_source": "api_key_owner"
+      },
+      "counters": {
+        "gateway-spend:{ch-workshop}:cmxd4teq8002qpa078giglom9:1796639578063:0": "0.0002"
+      },
+      "screens": [
+        "005-gr04-group-total-admin-groups.jpg",
+        "006-gr04-group-total-admin-groupbudgets.jpg",
+        "007-gr04-group-total-alice-groupbudgets.jpg",
+        "008-gr04-group-total-bob-groupbudgets.jpg",
+        "009-gr04-group-total-carol-groupbudgets.jpg"
+      ]
+    },
+    "gr05": {
+      "title": "a per-member default of 0.00012 USD on data",
+      "time": "10:34:06 UTC",
+      "bob_calls": 4,
+      "bob": {
+        "headers_ms": 14,
+        "status": 429,
+        "trace_id": "4b4a796b86d0f990e3a5712b815b2eca",
+        "observation_id": "a29ce6329725afce",
+        "ms": 14,
+        "error": "rate_limit_error This key's user has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget."
+      },
+      "carol_first": {
+        "headers_ms": 510,
+        "status": 200,
+        "trace_id": "9fff5874526e4fbd0e897206fddd7a49",
+        "observation_id": "3001273d7bc7d2c8",
+        "ms": 511,
+        "text": "pong"
+      },
+      "carol_calls": 3,
+      "carol": {
+        "headers_ms": 18,
+        "status": 429,
+        "trace_id": "5978559ebea653c7bcb5716248402854",
+        "observation_id": "76b1ce79ff7b9850",
+        "ms": 18,
+        "error": "rate_limit_error This key's user has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget."
+      },
+      "bob_own_budget": {
+        "headers_ms": 538,
+        "status": 200,
+        "trace_id": "387ad83eeec9d6c4045b0075e0972172",
+        "observation_id": "05497c8abb87bb6e",
+        "ms": 538,
+        "text": "pong"
+      },
+      "bob_own_s": 0.5,
+      "counters": {
+        "gateway-spend:{ch-workshop}:cmxd4udor002xpa077yqbdx6k:cmxd4sujo0023pa07av6op0az:1796639623371:0": "0.00012",
+        "gateway-spend:{ch-workshop}:cmxd4udor002xpa077yqbdx6k:cmxd4oil2000hpa07bneo1des:1796639623371:0": "0.00012"
+      },
+      "screens": [
+        "010-gr05-member-default-admin-groups.jpg",
+        "011-gr05-member-default-admin-groupbudgets.jpg",
+        "012-gr05-member-default-alice-groupbudgets.jpg",
+        "013-gr05-member-default-bob-groupbudgets.jpg",
+        "014-gr05-member-default-carol-groupbudgets.jpg"
+      ]
+    },
+    "gr06": {
+      "title": "carol joins the spent group platform, then leaves it",
+      "time": "10:34:32 UTC",
+      "raise_s": 0.5,
+      "joined": {
+        "headers_ms": 25,
+        "status": 429,
+        "trace_id": "a2e51ffc1d276813b20d6d2170ed45ee",
+        "observation_id": "1bf09cfcd918d96d",
+        "ms": 25,
+        "error": "rate_limit_error A group this user belongs to has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget."
+      },
+      "joined_s": 0.0,
+      "joined_calls": 1,
+      "left": {
+        "headers_ms": 692,
+        "status": 200,
+        "trace_id": "9071bcee1e4f580f61d4773c61293ecd",
+        "observation_id": "6ed1ac792a4ca75e",
+        "ms": 693,
+        "text": "ping"
+      },
+      "left_s": 0.7,
+      "screens": [
+        "015-gr06-joined-admin-groups.jpg",
+        "016-gr06-joined-admin-groupbudgets.jpg",
+        "017-gr06-joined-carol-groupbudgets.jpg",
+        "018-gr06-left-admin-groups.jpg",
+        "019-gr06-left-carol-groupbudgets.jpg"
+      ]
+    },
+    "gr06b": {
+      "title": "two member defaults: the more permissive wins",
+      "time": "10:34:53 UTC",
+      "both": [
+        {
+          "headers_ms": 546,
+          "status": 200,
+          "trace_id": "90dfcc0a6109a046a530694073337a0a",
+          "observation_id": "117620d67b9a4889",
+          "ms": 546,
+          "text": "pong"
+        },
+        {
+          "headers_ms": 559,
+          "status": 200,
+          "trace_id": "e91c30e3631cd0a380ef6a9220d6d083",
+          "observation_id": "52ea17ca0f78e9a9",
+          "ms": 560,
+          "text": "pong"
+        },
+        {
+          "headers_ms": 516,
+          "status": 200,
+          "trace_id": "1e8a79b99476c57c6caa4b70617c1a43",
+          "observation_id": "46f37f7f0f1006ad",
+          "ms": 517,
+          "text": "pong"
+        }
+      ],
+      "ops_only": {
+        "headers_ms": 29,
+        "status": 429,
+        "trace_id": "715b3ccfc18d717a43d4d1558e774760",
+        "observation_id": "b33b23623209e7b5",
+        "ms": 29,
+        "error": "rate_limit_error This key's user has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget."
+      },
+      "ops_only_s": 2.6,
+      "ops_only_calls": 2,
+      "screens": [
+        "020-gr06b-two-defaults-admin-groups.jpg",
+        "021-gr06b-two-defaults-admin-groupbudgets.jpg",
+        "022-gr06b-two-defaults-carol-groupbudgets.jpg"
+      ]
+    },
+    "gr07": {
+      "title": "a guardrail assigned to the group data",
+      "time": "10:35:04 UTC",
+      "guardrail": "cmxd4vvie003mpa07p7rvrmmz",
+      "calls": {
+        "bob": {
+          "headers_ms": 22,
+          "status": 400,
+          "trace_id": "87d6e77d6a2b999a675d0bed613fef1b",
+          "observation_id": "5e3c321d60574cd0",
+          "ms": 22,
+          "error": "invalid_request_error Request blocked by guardrail \"data-korean-words\""
+        },
+        "carol": {
+          "headers_ms": 16,
+          "status": 400,
+          "trace_id": "ce485ed04dbc8ddf04a6e47b78680189",
+          "observation_id": "27dc051f9273a594",
+          "ms": 16,
+          "error": "invalid_request_error Request blocked by guardrail \"data-korean-words\""
+        },
+        "alice": {
+          "headers_ms": 15,
+          "status": 429,
+          "trace_id": "880fc7ed8df1b4d4645700ba1ebd6ed2",
+          "observation_id": "7f36509accd2986e",
+          "ms": 15,
+          "error": "rate_limit_error A group this user belongs to has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget."
+        }
+      },
+      "screens": [
+        "023-gr07-guardrail-admin-guardrails.jpg",
+        "024-gr07-guardrail-carol-guardrails.jpg"
+      ]
+    },
+    "gr08": {
+      "title": "the platform counter deleted from the gateway's Redis",
+      "time": "10:36:09 UTC",
+      "before": {
+        "gateway-spend:{ch-workshop}:cmxd4teq8002qpa078giglom9:1796639578063:0": "0.0002"
+      },
+      "fresh_call": {
+        "headers_ms": 520,
+        "status": 200,
+        "trace_id": "9894759931f9b7300d95b596ac640403",
+        "observation_id": "6dc2f79499d7606c",
+        "ms": 520,
+        "text": "pong"
+      },
+      "fresh_after": {
+        "gateway-spend:{ch-workshop}:cmxd4teq8002qpa078giglom9:1796639578063:0": "0.00004"
+      },
+      "backdated_call": {
+        "headers_ms": 34,
+        "status": 429,
+        "trace_id": "40293aea9128bfdd2e960347591690fb",
+        "observation_id": "6fe29bdc93ded790",
+        "ms": 34,
+        "error": "rate_limit_error A group this user belongs to has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget."
+      },
+      "backdated_s": 52.1,
+      "backdated_tries": 10,
+      "backdated_after": {
+        "gateway-spend:{ch-workshop}:cmxd4teq8002qpa078giglom9:1793961178063:0": "0.000599999985"
+      },
+      "recorded": [
+        {
+          "usd": 0.001857
+        }
+      ],
+      "limit_id": "cmxd4teq8002qpa078giglom9",
+      "screens": [
+        "025-gr08-restore-admin-groupbudgets.jpg",
+        "026-gr08-restore-alice-groupbudgets.jpg"
+      ]
+    },
+    "gr09": {
+      "title": "Budgets → groups, the group spend query, Groups",
+      "time": "10:36:39 UTC",
+      "spend": {
+        "ok": true,
+        "result": [
+          {
+            "time_dimension": "2026-12-06",
+            "sum_totalCost": null,
+            "aiGatewayGroupId": "cmxd4t80w002fpa07ox4s4ugq"
+          },
+          {
+            "time_dimension": "2026-12-07",
+            "sum_totalCost": 0.001856999984,
+            "aiGatewayGroupId": "cmxd4t80w002fpa07ox4s4ugq"
+          },
+          {
+            "time_dimension": "2026-12-06",
+            "sum_totalCost": null,
+            "aiGatewayGroupId": "cmxd4t81o002kpa07v5he66c1"
+          },
+          {
+            "time_dimension": "2026-12-07",
+            "sum_totalCost": 0.001203999988,
+            "aiGatewayGroupId": "cmxd4t81o002kpa07v5he66c1"
+          }
+        ]
+      },
+      "screens": [
+        "027-gr09-views-admin-groups.jpg",
+        "028-gr09-views-admin-groupbudgets.jpg",
+        "029-gr09-views-admin-overview.jpg",
+        "030-gr09-views-admin-users.jpg",
+        "031-gr09-views-alice-groupbudgets.jpg",
+        "032-gr09-views-alice-overview.jpg",
+        "033-gr09-views-bob-groupbudgets.jpg",
+        "034-gr09-views-bob-overview.jpg",
+        "035-gr09-views-carol-groupbudgets.jpg",
+        "036-gr09-views-carol-overview.jpg"
+      ]
+    }
+  }
+}

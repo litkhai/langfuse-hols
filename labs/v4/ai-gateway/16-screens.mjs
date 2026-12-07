@@ -9,6 +9,7 @@
 //   {"cmd":"edit","as":"alice","tab":"keys","row":"alice-warn","step":…}  open Edit budget, shoot, close
 //   {"cmd":"traces","as":"admin","tab":"users","row":"Bob","step":…}  Show traces from the row menu
 //   {"cmd":"mail","step":…,"ids":[…]}                                 Mailpit inbox and the given messages
+//   {"cmd":"row","as":…,"view":"guardrails","row":"<regex>","step":…}  click a row, shoot what opens (#134)
 // Each shot goes to results/budgets/screens/<nn>-<step>-<account>-<view>.jpg (1440 wide, light, UTC),
 // and the reply carries the text of every table row the page showed, for the step log.
 //
@@ -31,6 +32,10 @@ const VIEWS = {
   apikeys: "ai-gateway/api-keys",
   overview: "ai-gateway",
   models: "ai-gateway/models",
+  // 22-guardrails.py and 23-groups.py (#134)
+  guardrails: "ai-gateway/guardrails",
+  groups: "settings/groups",
+  groupbudgets: "ai-gateway/budgets?tab=groups",
 };
 // A view that starts with "/" is a path on the web host (18-screens.py: project traces, settings).
 const viewUrl = (view) => (view.startsWith("/") ? `${WEB}${view}` : `${WEB}/organization/${ORG}/${VIEWS[view]}`);
@@ -142,6 +147,16 @@ const handlers = {
     await settle(page);
     await page.waitForTimeout(2000);
     return { shots: [{ who: c.as, view: "traces", url: page.url().replace(WEB, ""), file: await snap(page, c.step, c.as, "traces", false), rows: await rows(page) }] };
+  },
+  // {"cmd":"row","as":"admin","view":"guardrails","row":"pii-redact","step":…}  click a table row, shoot what opens (#134)
+  async row(c) {
+    const page = await open(c.as, c.view);
+    await page.getByRole("row", { name: new RegExp(c.row) }).first().click();
+    await settle(page);
+    await page.waitForTimeout(800);
+    const dialog = page.getByRole("dialog");
+    const text = (await dialog.count()) ? (await dialog.first().innerText()).replace(/\s+/g, " ") : (await page.locator("main").last().innerText()).replace(/\s+/g, " ");
+    return { shots: [{ who: c.as, view: `${c.view}-${c.row}`, url: page.url().replace(WEB, ""), file: await snap(page, c.step, c.as, `${c.view}-row`, false), text }] };
   },
   async mail(c) {
     const page = pages.mail ?? (pages.mail = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light", timezoneId: "UTC" })).newPage());

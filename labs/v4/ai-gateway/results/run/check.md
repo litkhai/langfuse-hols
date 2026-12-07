@@ -1,6 +1,6 @@
 # 24-guardrails-check.py
 
-Run 2026-12-07 10:37 UTC on the results of the clean run ([full-run.log](full-run.log)).
+Run 2026-12-07 10:37 UTC on the results of the clean run ([run-log.md](run-log.md)).
 
 ```
 PASS  g02 AI Gateway members may list guardrails but not create them  — alice list True · create FORBIDDEN · bob create FORBIDDEN

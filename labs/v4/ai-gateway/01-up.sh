@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start Langfuse 4.88.0 with the AI Gateway as compose project lf-gateway-lab (web :13000,
+# Start Langfuse 4.94.0 (lib.sh pin) with the AI Gateway as compose project lf-gateway-lab (web :13000,
 # gateway :18480, ClickHouse HTTP :18423). Never touches the shared langfuse-hols-v4-* stack.
 #
 #   labs/v4/ai-gateway/01-up.sh           # LF_ENV_FILE=<path> reads another clone's _base/.env

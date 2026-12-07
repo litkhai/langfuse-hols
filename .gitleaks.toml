@@ -97,4 +97,7 @@ regexes = [
     # match so a real password in the same field is still reported.
     '''[:=]\s*["']?postgres["']?$''',
     '''postgres(ql)?://postgres:postgres@''',
+    # Langfuse row ids (cuids, "c" + 24 characters) in the gateway's generation
+    # metadata, e.g. `langfuse.gateway.api_key.owner.user_id`: an id, not a key.
+    '''api_key\.(id|owner\.user_id)["']?\s*[:=]\s*["']?c[a-z0-9]{24}["']?$''',
 ]

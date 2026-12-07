@@ -16,6 +16,8 @@
 
 **Steps 01–15 again on 4.88.0, verified end to end on 2026-11-29** ([#128](https://github.com/litkhai/langfuse-hols/issues/128)) with the same versions as the budgets run, from empty volumes, real Claude Haiku 4.5 calls, LiteLLM Proxy v1.108.0 (the 2026-11-05 pin, kept so the comparison stays like for like; its latest release, v1.111.1, was not run): [05-check.py](05-check.py) 34 PASS, 2 INFO, and its fault run 4 FAIL (the three of 2026-11-05, plus the cost GROUP BY, which wants four users: the fault run came first on an empty project and had three). [06-ee-audit.sh](06-ee-audit.sh): no audit record without a licence; with the Enterprise licence `create` and `delete` in Postgres and now also in ClickHouse `audit_logs`. [10-compare-check.py](10-compare-check.py) 19 PASS, 7 INFO (two new checks on the gateway's side: rate limit and a second credential), fault run 2 FAIL. [12-chain-check.py](12-chain-check.py) 6 PASS, 2 INFO, a wrong upstream key 5 FAIL. [14-helm-check.py](14-helm-check.py) on chart 2.3.0 with the image tag 4.88.0 (a new cluster): 16 PASS, 1 INFO (a new check: a spend budget on Helm), on one replica 2 FAIL. New: weekly and monthly budget windows ([19-windows.py](19-windows.py)) and the gateway's counters in a Redis Cluster ([20-redis-cluster.sh](20-redis-cluster.sh)), judged by [21-rerun-check.py](21-rerun-check.py): 21 PASS, 1 INFO, including the weekly rollover measured at 2026-11-30 00:00:56 UTC; with injected faults 5 FAIL. The OpenAI route was not run: the local OpenAI key returned `401` on 2026-11-29. Model calls of the run: 0.155 USD as Langfuse priced them: compose gateway 0.0296 (84 generations), LiteLLM 0.0566 (68, l1–l7 ran three times because two tries stopped in the controls), Helm 0.0685 (35); 0.15 of it five Claude Code calls and one 8,000-token stream. Step log with 171 screenshots of admin, alice and bob after every step: [results/rerun/steps.md](results/rerun/steps.md); output: [results/rerun/run-log.md](results/rerun/run-log.md). See [Again on 4.88.0](#again-on-4880-2026-11-29).
 
+**Guardrails and groups, verified end to end on 2026-12-07** ([#134](https://github.com/litkhai/langfuse-hols/issues/134)) with **Langfuse v4.94.0 web, worker and `langfuse/ai-gateway` 4.94.0 / CH 26.8.22.13** and the Enterprise licence, from empty volumes, real Claude Haiku 4.5 calls, Docker 29.10.1, Compose v5.8.1, Python 3.12.14, Node 26.10.0, Playwright 1.63.0. Steps 01–02 ran again on 4.94.0, then [22-guardrails.py](22-guardrails.py) (12 steps, 30 screenshots of admin, alice and bob), [23-groups.sh](23-groups.sh) (9 steps with the licence, 36 screenshots of admin, alice, bob and carol; one step without it, 4 screenshots) and [24-guardrails-check.py](24-guardrails-check.py): 30 PASS, 5 INFO; with injected faults 4 of them failed. Steps 03–21 were not re-run on 4.94.0; their lines above stay as measured on 4.75.0 and 4.88.0. Model calls of the run: 0.00389 USD for 66 generations (27 of them refused calls, which cost nothing), as Langfuse priced them. Step logs: [results/guardrails/steps.md](results/guardrails/steps.md), [results/groups/steps.md](results/groups/steps.md), [results/groups-nolicence/steps.md](results/groups-nolicence/steps.md); output and checks: [results/run/](results/run/). See [Guardrails, measured](#guardrails-measured-4940-2026-12-07) and [Groups, measured](#groups-for-budgets-and-guardrails-measured-4940-2026-12-07).
+
 The gateway went into public beta with Langfuse v4.75.0 (released 2026-11-04). Apps and coding agents send their OpenAI or Anthropic requests to the gateway with a gateway key; the gateway swaps in the organization's provider key, forwards the request unchanged, and records the call as a Langfuse generation.
 
 ### The short answer
@@ -31,6 +33,8 @@ The gateway went into public beta with Langfuse v4.75.0 (released 2026-11-04). A
 | Losing gateway access | **Deletes the person's keys.** Changing a member's role to VIEWER made their key fail on the next call, and the key row was gone. Changing the role back does not bring it back; they issue a new key. |
 | Losing gateway access, 4.88.0 (2026-11-29) | **Refuses the keys, keeps them.** After the role change to VIEWER the next call got `403 permission_error Gateway access forbidden`; the key row stayed, and once the role was back the same key worked again. |
 | Spend budgets, 4.88.0 (2026-11-29) | **Hard stop with `429`, soft at the edge.** Budgets per key, per user, per organization, and defaults for keys and users; a call that starts under the budget completes, so spend passes it by up to the calls in flight. Email alerts at 85, 95 and 100 %, Reset budget, and `503` for budgeted keys when the gateway's Redis is down. |
+| Guardrails, 4.94.0 (2026-12-07) | **Regex guardrails work as documented, with one trap.** REDACT reached the model, the caller and the trace as `[REDACTED]`; BLOCK refused in about 20 ms with `400`; LOG passed and flagged; an output guardrail refused JSON and streams. Only admins create them. A request refused by BLOCK alone **keeps the secret in its trace input**. The decision model needs an OpenAI or Vercel connection. |
+| Groups, 4.94.0 (2026-12-07) | **A group total stops its members and nobody else; a member default counts each member.** A user's own budget replaces a member default but does not lift a group total. Group guardrails reach members only. Managing groups needs the Enterprise licence (`admin-api`); without it, what was set up stays enforced. |
 | Audit logging | **Enterprise only on self-hosted.** Without a licence no audit record is written for key creation or revocation; with the licence both are recorded. On Langfuse Cloud the code always writes them (source, not tested here). |
 | SDK trace + gateway | **One trace.** With `traceparent` from a Langfuse SDK span, the gateway's generation got the app's trace ID and the app span as its parent. |
 
@@ -51,8 +55,8 @@ flowchart LR
 | File | Does |
 |---|---|
 | [docker-compose.yml](docker-compose.yml) | Overlay on `_base/docker-compose.yml`: web and worker with the gateway variables, the `ai-gateway` container, host ports 13000 (web), 18480 (gateway), 18423 (ClickHouse HTTP); the other backends publish nothing. Since 2026-11-29 also `gateway-redis` (the gateway's spend counters, `noeviction`, AOF) and `mailpit` (the limit emails, UI on 18025), with SMTP set on web and worker |
-| [lib.sh](lib.sh) | `lab_compose`: the `_base` files plus the overlay as compose project `lf-gateway-lab`, Langfuse pinned to 4.88.0 for this project only (4.75.0 until 2026-11-29) |
-| [lablib.py](lablib.py) | NextAuth login and tRPC calls as the UI makes them, ClickHouse and Postgres queries, `.run/state.json` |
+| [lib.sh](lib.sh) | `lab_compose`: the `_base` files plus the overlay as compose project `lf-gateway-lab`, Langfuse pinned to 4.94.0 for this project only (4.75.0 until 2026-11-29, 4.88.0 until 2026-12-07) |
+| [lablib.py](lablib.py) | NextAuth login and tRPC calls as the UI makes them, ClickHouse and Postgres queries, `.run/state.json`; `add_member` sends `emails: [...]` (4.94.0) or `email` (earlier) |
 | [01-up.sh](01-up.sh) | Generates the gateway service key and the ES256 signing key into `.run/` once, starts the project, waits for web `/api/public/health` and gateway `/health`, `/ready` |
 | [02-setup.py](02-setup.py) | Admin setup: two developers with the AI Gateway role, ingestion project and `FULL` mode, the Anthropic credential `anthropic-lab`, three gateway keys with metadata |
 | [03-calls.py](03-calls.py) | Seven scenarios with real calls (below). `FAULT=1` injects the fault, `SKIP_CLAUDE_CODE=1` leaves out `claude -p` |
@@ -75,6 +79,10 @@ flowchart LR
 | [19-windows.py](19-windows.py) | Weekly and monthly key budgets (w1–w3), and a weekly key blocked before a Monday 00:00 UTC; `19-windows.py rollover` after it (w4) |
 | [docker-compose.redis-cluster.yml](docker-compose.redis-cluster.yml) · [20-redis-cluster.sh](20-redis-cluster.sh) · [20-redis-cluster.py](20-redis-cluster.py) | Three Redis Cluster nodes (`RC=1` adds the overlay); the gateway first on the node list without cluster mode (it must refuse to start), then on the cluster: a budget, where the counter lands, a node down; back to `gateway-redis` at the end |
 | [21-rerun-check.py](21-rerun-check.py) | Checks on 19 and 20, a positive and a negative per scenario where it has both. `FAULT=1` injects four faults |
+| [steps.py](steps.py) | Shared by 22 and 23: the step log (UTC time, account, action, exact message, screenshots), gateway calls that keep the trace ID and the time the headers arrived, the generation as `events_full` stored it |
+| [22-guardrails.py](22-guardrails.py) | Guardrails with real calls, g01–g12 (below); 16-screens.mjs shoots the Guardrails page, guardrail details and traces for admin, alice and bob |
+| [23-groups.sh](23-groups.sh) · [23-groups.py](23-groups.py) | Groups for budgets and guardrails, gr01–gr09, then web and worker without the licence (n01) and back with it |
+| [24-guardrails-check.py](24-guardrails-check.py) | Checks on 22 and 23, a positive and a negative per scenario where it has both, INFO for what no document states. `FAULT=1` injects four faults |
 | [lab.yaml](lab.yaml) | Publishing keys: a card on the notes site (`web: true`, owner's choice 2026-11-05) |
 | [99-down.sh](99-down.sh) | Stops the project; `--purge` also removes its volumes and `.run/` |
 
@@ -101,6 +109,9 @@ labs/v4/ai-gateway/01-up.sh
 PLAYWRIGHT=<path of playwright's index.mjs> .venv-v4/bin/python labs/v4/ai-gateway/16-budgets.py   # budgets, after 01–05; SCREENS=0 without screenshots
 .venv-v4/bin/python labs/v4/ai-gateway/17-budgets-check.py
 labs/v4/ai-gateway/06-ee-audit.sh                    # optional: needs LANGFUSE_EE_LICENSE_KEY
+PLAYWRIGHT=<path> .venv-v4/bin/python labs/v4/ai-gateway/22-guardrails.py   # guardrails, after 01 (EE=1) and 02
+PLAYWRIGHT=<path> labs/v4/ai-gateway/23-groups.sh    # groups: needs LANGFUSE_EE_LICENSE_KEY; restarts web and worker twice
+.venv-v4/bin/python labs/v4/ai-gateway/24-guardrails-check.py
 labs/v4/ai-gateway/07-litellm-up.sh                  # LiteLLM comparison, after 01–05
 .venv-v4/bin/python labs/v4/ai-gateway/08-litellm-setup.py
 .venv-v4/bin/python labs/v4/ai-gateway/09-litellm-calls.py
@@ -277,6 +288,65 @@ So one organization's spend is never spread over the cluster: its counters follo
 | One replica (fault run) | 12 of 20 `503` until the new pod was ready |
 | Pricing on a first install | the worker again missed the default model prices at start and 13-helm-up.sh restarted it; then each call was priced (0.00004 USD). Seen on all three fresh installs |
 
+### Guardrails, measured (4.94.0, 2026-12-07)
+
+Guardrails reached general availability with 4.89.0 (2026-11-30): regex guardrails with presets for PII, secrets and prompt injection, keyword lists and custom patterns, plus Amazon Bedrock, OpenAI Moderation, Lakera and a decision model. Each one has an action (BLOCK, REDACT or LOG), a scope (the last turn, the entire input, the output, or both) and targets: everyone in the organization, groups, users or API keys. Step 22 runs the regex kinds with real calls. It assigns guardrails to alice's key, to bob as a user and to the whole organization, and looks at every step as admin, alice and bob.
+
+| Step | What was done | Result |
+|---|---|---|
+| g02 who manages | alice and bob (AI Gateway role) list and create | listing works; creating is `FORBIDDEN` for both. On the page members see the target kind (*Group*, *API key*) of a guardrail that is not theirs, and the name of their own key; the admin sees every name |
+| g03 preview | the editor's regex preview on a text with PII and on a Korean text | 4 PII matches (one phone number found twice, as `+1 415 555 0100` and `415 555 0100`) and both Korean words |
+| g04 REDACT | `pii-redact` (email and phone presets) on alice's key, last turn | **200**; the model got `contact [REDACTED] or [REDACTED]` and repeated it; the trace input holds `[REDACTED]`; the generation is a `WARNING`, status *Request matched a guardrail*, `guardrails.outcome = redact` |
+| g05 scope | a three-turn conversation with the email in the first turn, under LAST_TURN, then ENTIRE_INPUT | LAST_TURN left the first turn unchanged; ENTIRE_INPUT redacted it too, in effect 0.9 s after the update |
+| g06 BLOCK | `secrets-block` (GitHub, Anthropic, AWS key presets) for everyone; bob and alice send a generated, fake `ghp_` token | **400** in 19–20 ms, `invalid_request_error Request blocked by guardrail "secrets-block"`; both refused calls are traced (`error.type = guardrail_blocked`). **Bob's trace keeps the token in its input.** Alice's input is empty, `request.input_omitted = guardrail`, because her key also has the REDACT guardrail |
+| g07 LOG | `injection-log` (three prompt-injection presets, entire input) for everyone | **200** with the model's answer; the trace is a `WARNING` with `guardrails.outcome = log`; *Flagged requests* counted 5 that day, across all guardrails |
+| g08 keywords | `korean-words` (대외비, 극비) on bob as a user | bob **400**; alice, same text, **200**. The docs describe keyword lists as ASCII words; Korean words matched |
+| g09 OUTPUT | `output-email` on checkout-service; the model is asked to write an email address | JSON: **400** `Response blocked by guardrail "output-email"` after 588 ms (the model had answered, `upstream.status_code = 200`); a stream: **400** as one HTTP error, no SSE events; a stream without an email: 200 |
+| g09 buffering | a 60-number stream with and without the output guardrail | with it, the headers came at 1,014 ms of 1,014 ms: the whole answer is held back and checked; without it, at 520 ms of 1,043 ms. The docs say output guardrails buffer the response |
+| g10 decision model | the *Test* button and `create` with the Anthropic connection | both refused: `Selected gateway connection does not support decision models` (only OpenAI and Vercel connections do, `server/provider/registry.ts`) |
+| g11 delete | `korean-words` deleted | bob's next call 200, 0.8 s later |
+| g12 page | the Guardrails page as every account; three rows clicked | four guardrails with type, scope, action, targets and *Flagged 7d*; clicking a row selects it and filters the chart to it; there is no details page |
+
+![Guardrails page: Flagged requests and the four guardrails of step 22 (admin)](results/guardrails/screens/024-g12-overview-admin-guardrails.jpg)
+
+![The same page as alice: other people's targets show only as their kind](results/guardrails/screens/026-g12-overview-alice-guardrails.jpg)
+
+Every step was looked at on freshly loaded pages; [results/guardrails/steps.md](results/guardrails/steps.md) lists each screenshot with the table rows the page showed, and [22-guardrails.json](results/guardrails/22-guardrails.json) has the values the checks read. The fake tokens are generated per run, never stored in the results, and cut from the step log; the trace screenshots of g06 show them.
+
+**What follows from it** (*recommendation*): put a REDACT guardrail next to every BLOCK guardrail for secrets and PII on the same targets. A request refused by BLOCK alone keeps its input in the trace, so the secret that was refused is still stored in Langfuse.
+
+### Groups for budgets and guardrails, measured (4.94.0, 2026-12-07)
+
+Groups came to the organization settings with 4.93.0 (2026-12-03): created by hand or synced over SCIM, then used as targets of budgets (a total for the whole group, or a default for each member) and of guardrails. Group management needs the `admin-api` entitlement, so on self-hosted it needs the Enterprise licence. Step 23 adds carol as a third member and makes two groups: **platform** = alice, **data** = bob and carol. One call counted 0.00004 USD.
+
+| Step | What was done | Result |
+|---|---|---|
+| gr02 who manages | alice lists and creates groups | both `FORBIDDEN` |
+| gr04 group total | platform gets a total of $0.0002 | alice: 200 five times, then **429** on call 6, `A group this user belongs to has spent $0.00 of its $0.00 total budget`; bob and carol 200. alice may not remove it (`FORBIDDEN`). A user budget of $1 for alice: still **429**. The layers add up: a group total applies even when the user's own budget allows more |
+| gr05 member default | data gets a member default of $0.00012 | bob **429** on call 4, `This key's user has spent…` (the message names a user budget, not the group); carol still 200, then 429 on her fourth call: one counter per member. A user budget for bob replaces the default: 200 after 0.5 s |
+| gr06 join, leave | data raised to $1; carol joins the spent platform, then leaves | joined: **429** on her first call; left: 200 after 0.7 s |
+| gr06b two defaults | carol also in **ops**, member default $0.00004; then out of data | in data ($1) and ops: 200, 200, 200, so the more permissive default wins; in ops only: 429 after 2.6 s |
+| gr07 group guardrail | `data-korean-words` (BLOCK, 대외비, 극비) assigned to data | bob and carol **400**; alice is not stopped by it (her 429 is the spent platform total) |
+| gr08 lost counter | the platform counter deleted from the gateway's Redis | the limit had counted for minutes, so the gateway started again from zero: 200, counter $0.00004. With `counting_started_at` moved back 31 days in Postgres, the gateway rebuilt the counter from Langfuse: **429** after 52.1 s (10 tries), counter $0.0006 |
+| gr09 views | Budgets → Groups, Groups settings, the group spend query | the owner gets daily spend per group (`executeGroupSpendQuery`): platform $0.001857, data $0.001204. The page shows these sub-cent budgets as `$0 / $0 total` |
+| n01 without the licence | web and worker restarted without it; groups and budgets kept | every group API refused: `Unauthorized, user does not have access to entitlement: admin-api` (list, create, group budget, group guardrail, the Groups tab of Budgets). The gateway still enforced both: alice **429** (platform total), bob **400** (`data-korean-words`); the Guardrails page (`v4.94.0 OSS`) still lists the group's guardrail |
+
+![Budgets → Groups: platform's total reached (dot), data without a budget yet (admin)](results/groups/screens/006-gr04-group-total-admin-groupbudgets.jpg)
+
+![Without the licence: the group's guardrail still listed and enforced](results/groups-nolicence/screens/003-n01-nolicence-admin-guardrails.jpg)
+
+How the gateway restores a counter: a TOTAL counter that is missing is rebuilt from Langfuse's recorded spend only if the limit has counted for at least 30 days minus 10 minutes; a younger limit is taken as never used (`ai-gateway/src/spend/window.rs`, `may_have_expired`, and `restore.rs` at v4.94.0; group totals since langfuse/langfuse#21513, in 4.94.0). gr08 backdates the limit row in Postgres to reach that branch without waiting 30 days. The rebuilt counter ($0.0006) is lower than the platform spend that `executeGroupSpendQuery` gives ($0.001857, every call alice made, including those before the group existed); how the restore selects spend was not traced further.
+
+Step logs: [results/groups/steps.md](results/groups/steps.md), [results/groups-nolicence/steps.md](results/groups-nolicence/steps.md).
+
+**What follows from it** (*recommendation*): use a group total for a team's shared cap, and a member default for the cap of each person in a team. Give a person their own budget only to replace a member default: it does not get them past a group total. Keep the Redis of the gateway with AOF (as in this lab). A lost counter of a limit younger than 30 days starts again from zero.
+
+### Evaluator preview on self-hosted (4.94.0, 2026-12-07)
+
+The same stack with the licence, signed in as the admin; nothing saved, no model called ([results/eval-preview/steps.md](results/eval-preview/steps.md)). *Evaluators → New evaluator* offers **LLM-as-a-judge**, **Code evaluator** and **Decision model**. Under the form, *Test with sample observations* filters observations (Root spans, Generations, Experiments, Tools) and listed 66 matches, the gateway's generations. Clicking one opened its trace in a side panel next to the form, with that observation selected. No trace-level target is offered: trace evaluations are gated on Langfuse Cloud (`web/src/features/evals/transcriptEvalsAccess.ts` at v4.94.0).
+
+![New evaluator with a sample observation open next to the form](results/eval-preview/screens/03-sample-selected.jpg)
+
 ### Compared with LiteLLM Proxy
 
 Same questions, same Anthropic key, same people and key metadata, same Langfuse project; LiteLLM exports its generations with `langfuse_otel` (OTel v2, `llm_only`, message content on). Measured on 2026-11-05.
@@ -361,6 +431,10 @@ A short stream finishes inside the 10 s `preStop` sleep, before the pod even get
 - **Key metadata is fixed at creation.** To change `team` or `cost_center`, issue a new key and revoke the old one.
 - **One trace per model call** for Claude Code by default (s7: one call, one trace, session `claude-code:<id>`); use sessions or turn grouping.
 - **Generic names:** every generation is `anthropic.messages`; set `langfuse-trace-name` per call when you want something else.
+- **Guardrails, not run** (2026-12-07): Amazon Bedrock, OpenAI Moderation and Lakera (each needs its own account), the decision model (needs an OpenAI or Vercel connection; the Anthropic one was refused), and guardrails on the OpenAI route. Topics and trace-level evaluations were left out ([#134](https://github.com/litkhai/langfuse-hols/issues/134)); trace-level evaluations are Cloud-only by the source.
+- **BLOCK alone keeps the refused input in the trace** (4.94.0). Only a REDACT guardrail on the same request leaves the input out (`request.input_omitted = guardrail`). The guardrail docs do not say this.
+- **A lost total counter starts again from zero** when its limit is younger than 30 days (4.94.0). Measured for a group total; the source applies the same rule to key and user totals.
+- **Group management needs the Enterprise licence on a self-hosted instance** (`admin-api`); without it groups cannot be listed, changed or used in new budgets and guardrails, while existing ones stay enforced. SCIM sync of groups was not run.
 
 ### Sources (all read 2026-11-04)
 
@@ -370,6 +444,7 @@ A short stream finishes inside the 10 s `preStop` sleep, before the pod even get
 - Release and image: [langfuse v4.75.0](https://github.com/langfuse/langfuse/releases/tag/v4.75.0) (2026-11-04) · [`langfuse/ai-gateway` on Docker Hub](https://hub.docker.com/r/langfuse/ai-gateway) (tag 4.75.0)
 - Source read at v4.75.0: `ai-gateway/src/resolution/contracts.rs` (official provider origins), `ai-gateway/src/providers/mod.rs` (origin override only in tests), `web/src/features/ai-gateway/server/router.ts` (tRPC control plane), `web/src/features/ai-gateway/fns/isGatewayModelAllowed.ts` (exact match), `web/src/features/ai-gateway/server/apiKey/{gatewayApiKeyService,userBoundApiKeys}.ts` (revoke, delete on role change), `web/src/features/ai-gateway/server/availability.ts`, `web/src/features/audit-logs/isAuditLogEnabled.ts`
 - Read 2026-11-29 for the budgets: releases [v4.84.0](https://github.com/langfuse/langfuse/releases/tag/v4.84.0) to [v4.88.0](https://github.com/langfuse/langfuse/releases/tag/v4.88.0) (2026-11-26) and their pull requests #20460, #20605, #20623, #20735, #20805, #20067; source at v4.88.0: `web/src/features/ai-gateway/server/router.ts` (`createSpendLimits`, `setSpendLimits`, `resetSpendLimit`, `setDefaultSpendLimit`, `setOrganizationSpendLimit`), `server/spendLimits/gatewaySpendLimitService.ts` (who may change or reset what), `server/spendLimits/gatewaySpendLimitAlertService.ts`, `constants/gatewaySpendBudgetAlertThresholds.ts` (85, 95, 100; default 100), `packages/shared/prisma/schema.prisma` (`gateway_spend_limits`, `gateway_spend_limit_alerts`), `ai-gateway/README.md` (Budgets) and `ai-gateway/src/spend/` (counter keys, alerts)
+- Read 2026-12-07 for guardrails and groups: [Guardrails](https://langfuse.com/docs/gateway/features/guardrails) · [Budgets](https://langfuse.com/docs/gateway/features/budgets) · changelogs [AI Gateway guardrails](https://langfuse.com/changelog/2026-11-27-ai-gateway-guardrails) (2026-11-27), [decision model guardrails](https://langfuse.com/changelog/2026-11-30-ai-gateway-decision-model-guardrails) (2026-11-30), [SCIM groups](https://langfuse.com/changelog/2026-12-02-scim-groups) (2026-12-02), [group budgets and guardrails](https://langfuse.com/changelog/2026-12-03-ai-gateway-group-budgets-and-guardrails) (2026-12-03) · releases [v4.89.0](https://github.com/langfuse/langfuse/releases/tag/v4.89.0) to [v4.94.0](https://github.com/langfuse/langfuse/releases/tag/v4.94.0) (2026-12-04) and langfuse/langfuse#21513 · source at v4.94.0: `web/src/features/ai-gateway/server/guardrails/{gatewayGuardrailRouter,gatewayGuardrailService}.ts`, `types/{gatewayGuardrail,gatewayTargetAssignment}.ts`, `constants/gatewayGuardrailTemplates.ts`, `server/provider/registry.ts` (decision models), `fns/spendLimits/pickEffectiveGroupSpendLimit.ts`, `web/src/features/groups/server/groupsRouter.ts`, `packages/shared/src/features/entitlements/entitlements.ts` (`admin-api`), `ai-gateway/src/spend/{window,restore}.rs`, `web/src/features/evals/transcriptEvalsAccess.ts`
 
 ---
 
@@ -384,6 +459,8 @@ A short stream finishes inside the 10 s `preStop` sleep, before the pod even get
 **지출 예산은 2026-11-29 처음부터 끝까지 검증했습니다**([#112](https://github.com/litkhai/langfuse-hols/issues/112)). 대상은 **Langfuse v4.88.0 web·worker / `langfuse/ai-gateway` 4.88.0 / SDK 4.17.0 / CH 26.8.22.13**이고, 빈 볼륨에서 시작해 Claude Haiku 4.5를 실제로 호출했습니다(Anthropic Python SDK 1.12.1, Claude Code 2.1.330, Docker 29.9.3, Compose v5.7.0, Python 3.12.14, Playwright 1.63.0). 4.88.0에서 01–05를 다시 돌렸고([05-check.py](05-check.py) 34 PASS, INFO 2개, 결함 주입 실행은 다시 하지 않음), 이어서 [16-budgets.py](16-budgets.py)(시나리오 13개, admin·alice·bob·carol·Mailpit 스크린샷 81장)와 [17-budgets-check.py](17-budgets-check.py)를 돌렸습니다. 17은 33개 검사를 통과했고(INFO 2개), 결함을 넣으면 그중 4개가 실패합니다. 06–15단계는 4.88.0에서 다시 돌리지 않았으므로 위의 해당 문단은 4.75.0 측정값 그대로입니다. 이 실행의 모델 호출 비용은 Langfuse 계산으로 0.0299 USD였습니다(generation 96개, 그중 0.0279는 Claude Code 호출 한 번). 로그: [results/budgets/run-log.md](results/budgets/run-log.md). [지출 예산, 측정값](#지출-예산-측정값4880-2026-11-29)을 보세요.
 
 **4.88.0에서 01–15단계를 다시 돌려 2026-11-29 처음부터 끝까지 검증했습니다**([#128](https://github.com/litkhai/langfuse-hols/issues/128)). 버전은 지출 예산 실행과 같고, 빈 볼륨에서 시작해 Claude Haiku 4.5를 실제로 호출했습니다. LiteLLM Proxy는 같은 조건으로 비교하려고 2026-11-05의 v1.108.0을 그대로 썼습니다(최신 릴리스 v1.111.1은 돌리지 않음). [05-check.py](05-check.py)는 34 PASS, INFO 2개입니다. 결함 주입 실행은 4개가 실패했습니다. 2026-11-05의 3개에, 사용자 네 명을 요구하는 비용 GROUP BY 검사가 더해졌습니다. 결함 실행을 빈 프로젝트에서 먼저 돌려 사용자가 셋뿐이었기 때문입니다. [06-ee-audit.sh](06-ee-audit.sh): 라이선스 없이는 감사 기록이 없고, Enterprise 라이선스가 있으면 `create`와 `delete`가 Postgres에 남고 이제 ClickHouse `audit_logs`에도 남습니다. [10-compare-check.py](10-compare-check.py)는 19 PASS, INFO 7개입니다(게이트웨이 쪽 rate limit과 두 번째 credential 검사가 새로 들어감). 결함 실행은 2개가 실패했습니다. [12-chain-check.py](12-chain-check.py)는 6 PASS, INFO 2개이고, 위쪽 키를 틀리게 넣으면 5개가 실패합니다. [14-helm-check.py](14-helm-check.py)는 차트 2.3.0과 이미지 태그 4.88.0(새 클러스터)에서 16 PASS, INFO 1개입니다(Helm 위 지출 예산 검사가 새로 들어감). replica 1개면 2개가 실패합니다. 새로 주·월 단위 예산 창([19-windows.py](19-windows.py))과 Redis Cluster에 둔 게이트웨이 카운터([20-redis-cluster.sh](20-redis-cluster.sh))를 [21-rerun-check.py](21-rerun-check.py)로 판정했습니다. 21 PASS, INFO 1개로, 2026-11-30 00:00:56 UTC에 잰 주 단위 경계 넘기도 들어 있습니다. 결함을 넣으면 5개가 실패합니다. OpenAI 경로는 돌리지 않았습니다. 로컬 OpenAI 키가 2026-11-29에 `401`을 돌려줬습니다. 이 실행의 모델 호출 비용: Langfuse 계산으로 0.155 USD입니다. compose 게이트웨이 0.0296(generation 84개), LiteLLM 0.0566(68개, 두 번 controls에서 멈춰 l1–l7을 세 번 돌림), Helm 0.0685(35개)이고, 그중 0.15는 Claude Code 호출 다섯 번과 8,000토큰 스트림 한 번입니다. 단계마다 admin·alice·bob이 본 화면 171장과 단계 로그는 [results/rerun/steps.md](results/rerun/steps.md), 출력은 [results/rerun/run-log.md](results/rerun/run-log.md)에 있습니다. [4.88.0에서 다시](#4880에서-다시2026-11-29)를 보세요.
+
+**가드레일과 그룹은 2026-12-07 처음부터 끝까지 검증했습니다**([#134](https://github.com/litkhai/langfuse-hols/issues/134)). 대상은 **Langfuse v4.94.0 web·worker와 `langfuse/ai-gateway` 4.94.0 / CH 26.8.22.13**에 Enterprise 라이선스를 넣은 구성이고, 빈 볼륨에서 시작해 Claude Haiku 4.5를 실제로 호출했습니다(Docker 29.10.1, Compose v5.8.1, Python 3.12.14, Node 26.10.0, Playwright 1.63.0). 4.94.0에서 01–02를 다시 돌린 뒤 [22-guardrails.py](22-guardrails.py)(12단계, admin·alice·bob 스크린샷 30장), [23-groups.sh](23-groups.sh)(라이선스가 있는 9단계와 스크린샷 36장, 라이선스 없는 1단계와 스크린샷 4장, carol 포함), [24-guardrails-check.py](24-guardrails-check.py)를 돌렸습니다. 24는 30 PASS, INFO 5개이고, 결함을 넣으면 그중 4개가 실패합니다. 03–21단계는 4.94.0에서 다시 돌리지 않았으므로 위의 해당 문단은 4.75.0과 4.88.0 측정값 그대로입니다. 이 실행의 모델 호출 비용은 Langfuse 계산으로 0.00389 USD였습니다(generation 66개, 그중 27개는 거부된 호출이라 비용 0). 단계 로그: [results/guardrails/steps.md](results/guardrails/steps.md), [results/groups/steps.md](results/groups/steps.md), [results/groups-nolicence/steps.md](results/groups-nolicence/steps.md). 출력과 판정은 [results/run/](results/run/)에 있습니다. [가드레일, 측정값](#가드레일-측정값4940-2026-12-07)과 [그룹, 측정값](#그룹-예산과-그룹-가드레일-측정값4940-2026-12-07)을 보세요.
 
 게이트웨이는 Langfuse v4.75.0(2026-11-04 출시)과 함께 공개 베타가 됐습니다. 앱과 코딩 에이전트가 OpenAI나 Anthropic 요청을 게이트웨이 키와 함께 게이트웨이로 보내면, 게이트웨이가 조직의 공급자 키로 바꿔 끼워 요청을 그대로 넘기고, 그 호출을 Langfuse generation으로 기록합니다.
 
@@ -400,6 +477,8 @@ A short stream finishes inside the 10 s `preStop` sleep, before the pod even get
 | 게이트웨이 권한을 잃으면 | **그 사람의 키가 삭제됩니다.** 멤버의 역할을 VIEWER로 바꾸자 다음 호출부터 키가 실패했고, 키 행이 사라졌습니다. 역할을 되돌려도 키는 돌아오지 않으며 새로 발급해야 합니다. |
 | 게이트웨이 권한을 잃으면, 4.88.0(2026-11-29) | **키는 남기고 거부합니다.** 역할을 VIEWER로 바꾸자 다음 호출이 `403 permission_error Gateway access forbidden`이었고, 키 행은 그대로였습니다. 역할을 되돌리자 같은 키가 다시 동작했습니다. |
 | 지출 예산, 4.88.0(2026-11-29) | **`429`로 확실히 막고, 경계에서는 조금 넘칩니다.** 키별·사용자별·조직 예산과 키·사용자 기본 예산이 있습니다. 예산 안에서 시작한 호출은 끝까지 가므로, 진행 중이던 호출만큼 예산을 넘을 수 있습니다. 85·95·100 % 이메일 알림, 예산 초기화(Reset budget)가 있고, 게이트웨이 Redis가 죽으면 예산이 걸린 키는 `503`입니다. |
+| 가드레일, 4.94.0(2026-12-07) | **정규식 가드레일은 문서대로 동작하지만 함정이 하나 있습니다.** REDACT는 모델, 호출자, trace 모두에서 `[REDACTED]`로 보였고, BLOCK은 약 20 ms 만에 `400`으로 거부했으며, LOG는 통과시키고 표시만 했습니다. 출력 가드레일은 JSON과 스트림 모두 거부했습니다. 만들 수 있는 사람은 관리자뿐입니다. BLOCK 하나로만 거부된 요청은 **trace 입력에 비밀값이 그대로 남습니다.** decision model에는 OpenAI나 Vercel 연결이 필요합니다. |
+| 그룹, 4.94.0(2026-12-07) | **그룹 합계 예산은 그 그룹 멤버만 막고, 멤버 기본 예산은 멤버마다 따로 셉니다.** 사람에게 준 예산은 멤버 기본 예산을 대신하지만 그룹 합계를 풀어 주지는 않습니다. 그룹 가드레일은 멤버에게만 적용됩니다. 그룹 관리는 Enterprise 라이선스(`admin-api`)가 필요하고, 라이선스가 없어도 이미 설정한 것은 계속 적용됩니다. |
 | 감사 로그 | **셀프호스팅에서는 Enterprise 전용.** 라이선스가 없으면 키 생성과 폐기에 감사 기록이 남지 않고, 라이선스가 있으면 둘 다 남습니다. Langfuse Cloud에서는 코드상 항상 기록합니다(소스 확인, 실행하지 않음). |
 | SDK trace + 게이트웨이 | **trace 하나.** Langfuse SDK span의 `traceparent`를 넘기면 게이트웨이 generation이 앱의 trace ID를 쓰고 앱 span을 부모로 삼았습니다. |
 
@@ -420,8 +499,8 @@ flowchart LR
 | 파일 | 하는 일 |
 |---|---|
 | [docker-compose.yml](docker-compose.yml) | `_base/docker-compose.yml` 위의 overlay: 게이트웨이 변수를 넣은 web과 worker, `ai-gateway` 컨테이너, 호스트 포트 13000(web), 18480(게이트웨이), 18423(ClickHouse HTTP). 나머지 백엔드는 포트를 열지 않습니다. 2026-11-29부터 `gateway-redis`(게이트웨이 지출 카운터, `noeviction`, AOF)와 `mailpit`(한도 이메일, UI는 18025)도 있고, web과 worker에 SMTP를 설정합니다 |
-| [lib.sh](lib.sh) | `lab_compose`: `_base` 파일과 overlay를 compose 프로젝트 `lf-gateway-lab`으로 묶고, 이 프로젝트에만 Langfuse 4.88.0을 고정(2026-11-29 전까지는 4.75.0) |
-| [lablib.py](lablib.py) | UI와 같은 방식의 NextAuth 로그인과 tRPC 호출, ClickHouse·Postgres 조회, `.run/state.json` |
+| [lib.sh](lib.sh) | `lab_compose`: `_base` 파일과 overlay를 compose 프로젝트 `lf-gateway-lab`으로 묶고, 이 프로젝트에만 Langfuse 4.94.0을 고정(2026-11-29 전까지는 4.75.0, 2026-12-07 전까지는 4.88.0) |
+| [lablib.py](lablib.py) | UI와 같은 방식의 NextAuth 로그인과 tRPC 호출, ClickHouse·Postgres 조회, `.run/state.json`. `add_member`는 `emails: [...]`(4.94.0) 또는 `email`(이전 버전)을 보냄 |
 | [01-up.sh](01-up.sh) | 게이트웨이 service key와 ES256 서명 키를 `.run/`에 한 번 만들고, 프로젝트를 띄워 web `/api/public/health`와 게이트웨이 `/health`, `/ready`를 기다립니다 |
 | [02-setup.py](02-setup.py) | 관리자 설정: AI Gateway 역할의 개발자 두 명, 기록 프로젝트와 `FULL` 모드, Anthropic 자격 증명 `anthropic-lab`, metadata가 붙은 게이트웨이 키 세 개 |
 | [03-calls.py](03-calls.py) | 실제 호출 시나리오 7개(아래). `FAULT=1`은 결함 주입, `SKIP_CLAUDE_CODE=1`은 `claude -p` 생략 |
@@ -444,6 +523,10 @@ flowchart LR
 | [19-windows.py](19-windows.py) | 주·월 단위 키 예산(w1–w3)과, 월요일 00:00 UTC 전에 막아 둔 주 단위 키. 그 시각이 지나면 `19-windows.py rollover`(w4) |
 | [docker-compose.redis-cluster.yml](docker-compose.redis-cluster.yml) · [20-redis-cluster.sh](20-redis-cluster.sh) · [20-redis-cluster.py](20-redis-cluster.py) | Redis Cluster 노드 3개(`RC=1`이 overlay를 더함). cluster 모드 없이 노드 목록만 준 게이트웨이가 시작을 거부하는지 본 뒤, 클러스터 위에서 예산, 카운터 위치, 노드 정지를 시험하고 끝에 `gateway-redis`로 되돌림 |
 | [21-rerun-check.py](21-rerun-check.py) | 19와 20의 결과 검사. 양성·음성이 둘 다 있는 시나리오는 하나씩. `FAULT=1`은 결함 4개를 넣음 |
+| [steps.py](steps.py) | 22와 23이 함께 씀: 단계 로그(UTC 시각, 계정, 한 일, 그대로 옮긴 메시지, 스크린샷), trace ID와 헤더 도착 시각을 남기는 게이트웨이 호출, `events_full`에 저장된 generation |
+| [22-guardrails.py](22-guardrails.py) | 실제 호출로 guardrail g01–g12(아래). 16-screens.mjs가 admin·alice·bob의 Guardrails 화면, guardrail 상세, trace를 찍음 |
+| [23-groups.sh](23-groups.sh) · [23-groups.py](23-groups.py) | 예산과 guardrail에 쓰는 그룹 gr01–gr09, 이어서 라이선스 없이 web·worker(n01), 다시 라이선스 적용 |
+| [24-guardrails-check.py](24-guardrails-check.py) | 22와 23에 대한 검사. 양성·음성이 둘 다 있는 시나리오는 하나씩, 문서에 없는 동작은 INFO. `FAULT=1`은 결함 네 개를 넣음 |
 | [lab.yaml](lab.yaml) | 게시 키: notes 사이트의 실습 카드(`web: true`, 2026-11-05 소유자 결정) |
 | [99-down.sh](99-down.sh) | 프로젝트를 멈춥니다. `--purge`는 볼륨과 `.run/`까지 지웁니다 |
 
@@ -470,6 +553,9 @@ labs/v4/ai-gateway/01-up.sh
 PLAYWRIGHT=<playwright의 index.mjs 경로> .venv-v4/bin/python labs/v4/ai-gateway/16-budgets.py   # 지출 예산, 01–05 뒤. SCREENS=0이면 스크린샷 없이
 .venv-v4/bin/python labs/v4/ai-gateway/17-budgets-check.py
 labs/v4/ai-gateway/06-ee-audit.sh                    # 선택: LANGFUSE_EE_LICENSE_KEY 필요
+PLAYWRIGHT=<경로> .venv-v4/bin/python labs/v4/ai-gateway/22-guardrails.py   # guardrail, 01(EE=1)과 02 뒤
+PLAYWRIGHT=<경로> labs/v4/ai-gateway/23-groups.sh    # 그룹: LANGFUSE_EE_LICENSE_KEY 필요, web·worker를 두 번 재시작
+.venv-v4/bin/python labs/v4/ai-gateway/24-guardrails-check.py
 labs/v4/ai-gateway/07-litellm-up.sh                  # LiteLLM 비교, 01–05 다음에
 .venv-v4/bin/python labs/v4/ai-gateway/08-litellm-setup.py
 .venv-v4/bin/python labs/v4/ai-gateway/09-litellm-calls.py
@@ -646,6 +732,65 @@ AI Gateway 역할의 멤버는 모든 단계에서 프로젝트의 trace 화면�
 | replica 1개(결함 실행) | 새 파드가 준비될 때까지 20건 중 12건 `503` |
 | 첫 설치의 가격 | 이번에도 worker가 시작할 때 기본 모델 가격을 못 읽어 13-helm-up.sh가 재시작했고, 그 뒤 호출마다 가격이 붙음(0.00004 USD). 새 설치 세 번 모두 같았음 |
 
+### 가드레일, 측정값(4.94.0, 2026-12-07)
+
+가드레일은 4.89.0(2026-11-30)에서 정식 출시됐습니다. PII·비밀값·프롬프트 인젝션 preset, 키워드 목록, 직접 쓴 정규식으로 만드는 정규식 가드레일이 있고, Amazon Bedrock, OpenAI Moderation, Lakera, decision model도 있습니다. 가드레일마다 동작(BLOCK, REDACT, LOG), 범위(마지막 턴, 입력 전체, 출력, 또는 둘 다), 대상(조직 전체, 그룹, 사용자, API 키)을 정합니다. 22단계는 정규식 가드레일을 실제 호출로 돌립니다. alice의 키, 사용자 bob, 조직 전체에 가드레일을 걸고, 단계마다 admin·alice·bob 화면을 확인합니다.
+
+| 단계 | 한 일 | 결과 |
+|---|---|---|
+| g02 관리 권한 | alice와 bob(AI Gateway 역할)이 목록 조회와 생성을 시도 | 조회는 되고 생성은 둘 다 `FORBIDDEN`. 화면에서 멤버는 남의 가드레일 대상을 종류(*Group*, *API key*)로만 보고, 자기 키는 이름으로 봅니다. 관리자는 모든 이름을 봅니다 |
+| g03 미리보기 | 편집 화면의 정규식 미리보기에 PII가 든 글과 한국어 글을 넣음 | PII 4건(전화번호 하나가 `+1 415 555 0100`과 `415 555 0100`로 두 번 잡힘), 한국어 단어 2개 모두 |
+| g04 REDACT | `pii-redact`(email, phone preset)를 alice의 키에, 마지막 턴 범위로 | **200**. 모델이 받은 글은 `contact [REDACTED] or [REDACTED]`였고 그대로 따라 말했습니다. trace 입력에도 `[REDACTED]`. generation은 `WARNING`, 상태 *Request matched a guardrail*, `guardrails.outcome = redact` |
+| g05 범위 | 첫 턴에 이메일이 있는 3턴 대화를 LAST_TURN으로, 이어서 ENTIRE_INPUT으로 | LAST_TURN은 첫 턴을 건드리지 않았고, ENTIRE_INPUT은 첫 턴도 가렸습니다. 수정 뒤 0.9 s에 적용 |
+| g06 BLOCK | `secrets-block`(GitHub, Anthropic, AWS 키 preset)을 조직 전체에. bob과 alice가 생성한 가짜 `ghp_` 토큰을 보냄 | 19–20 ms 만에 **400** `invalid_request_error Request blocked by guardrail "secrets-block"`. 거부된 호출도 둘 다 trace에 남습니다(`error.type = guardrail_blocked`). **bob의 trace 입력에는 토큰이 그대로 있습니다.** alice의 입력은 비어 있고 `request.input_omitted = guardrail`입니다. alice의 키에는 REDACT 가드레일도 걸려 있기 때문입니다 |
+| g07 LOG | `injection-log`(프롬프트 인젝션 preset 3개, 입력 전체)를 조직 전체에 | 모델 답과 함께 **200**. trace는 `WARNING`, `guardrails.outcome = log`. *Flagged requests*는 그날 모든 가드레일을 합쳐 5건 |
+| g08 키워드 | `korean-words`(대외비, 극비)를 사용자 bob에게 | bob **400**, 같은 글을 보낸 alice는 **200**. 문서는 키워드 목록을 ASCII 단어로 설명하지만 한국어 단어도 걸렸습니다 |
+| g09 OUTPUT | `output-email`을 checkout-service에. 모델에게 이메일 주소를 쓰게 함 | JSON: 588 ms 뒤 **400** `Response blocked by guardrail "output-email"`(모델은 답했음, `upstream.status_code = 200`). 스트림: SSE 이벤트 없이 HTTP 오류 하나로 **400**. 이메일이 없는 스트림은 200 |
+| g09 버퍼링 | 숫자 60개를 세는 스트림을 출력 가드레일이 있을 때와 없을 때 | 있으면 헤더가 1,014 ms 중 1,014 ms에 왔습니다. 답 전체를 붙잡아 두고 검사한 뒤 보냅니다. 없으면 1,043 ms 중 520 ms. 문서도 출력 가드레일이 응답을 버퍼링한다고 적고 있습니다 |
+| g10 decision model | Anthropic 연결로 *Test* 버튼과 `create` | 둘 다 거부: `Selected gateway connection does not support decision models`(OpenAI와 Vercel 연결만 지원, `server/provider/registry.ts`) |
+| g11 삭제 | `korean-words` 삭제 | 0.8 s 뒤 bob의 다음 호출 200 |
+| g12 화면 | 모든 계정으로 Guardrails 화면, 행 3개 클릭 | 가드레일 4개가 종류, 범위, 동작, 대상, *Flagged 7d*와 함께 나옵니다. 행을 누르면 그 행이 선택되고 차트가 그 가드레일로 좁혀질 뿐, 상세 화면은 없습니다 |
+
+![Guardrails 화면: Flagged requests와 22단계의 가드레일 4개(admin)](results/guardrails/screens/024-g12-overview-admin-guardrails.jpg)
+
+![alice가 본 같은 화면: 남의 대상은 종류로만 보입니다](results/guardrails/screens/026-g12-overview-alice-guardrails.jpg)
+
+모든 단계는 새로 불러온 화면으로 확인했습니다. [results/guardrails/steps.md](results/guardrails/steps.md)에 스크린샷마다 화면에 나온 표의 행이 있고, [22-guardrails.json](results/guardrails/22-guardrails.json)에 판정이 읽는 값이 있습니다. 가짜 토큰은 실행마다 새로 만들고 결과 파일에 저장하지 않으며 단계 로그에서도 잘라 냅니다. g06의 trace 스크린샷에는 보입니다.
+
+**정리**(*권장*): 비밀값과 PII를 막는 BLOCK 가드레일에는 같은 대상에 REDACT 가드레일을 함께 거세요. BLOCK 하나로만 거부된 요청은 입력이 trace에 남으므로, 막은 비밀값이 Langfuse에는 저장됩니다.
+
+### 그룹 예산과 그룹 가드레일, 측정값(4.94.0, 2026-12-07)
+
+그룹은 4.93.0(2026-12-03)에서 조직 설정에 들어왔습니다. 직접 만들거나 SCIM으로 동기화하고, 예산(그룹 전체 합계, 또는 멤버마다의 기본 예산)과 가드레일의 대상으로 씁니다. 그룹 관리에는 `admin-api` entitlement가 필요하므로 셀프호스팅에서는 Enterprise 라이선스가 있어야 합니다. 23단계는 세 번째 멤버 carol을 더하고 그룹 두 개를 만듭니다. **platform** = alice, **data** = bob과 carol. 호출 한 번은 0.00004 USD로 계산됐습니다.
+
+| 단계 | 한 일 | 결과 |
+|---|---|---|
+| gr02 관리 권한 | alice가 그룹 조회와 생성을 시도 | 둘 다 `FORBIDDEN` |
+| gr04 그룹 합계 | platform에 합계 $0.0002 | alice는 다섯 번 200, 여섯 번째에 **429** `A group this user belongs to has spent $0.00 of its $0.00 total budget`. bob과 carol은 200. alice는 이 예산을 지울 수 없습니다(`FORBIDDEN`). alice에게 사용자 예산 $1을 줘도 계속 **429**. 예산은 겹쳐 적용됩니다. 본인 예산이 더 넉넉해도 그룹 합계가 막습니다 |
+| gr05 멤버 기본 예산 | data에 멤버 기본 예산 $0.00012 | bob은 네 번째 호출에서 **429** `This key's user has spent…`(메시지는 그룹이 아니라 사용자 예산이라고 말합니다). carol은 여전히 200이었다가 자기 네 번째 호출에서 429. 멤버마다 카운터가 따로입니다. bob에게 사용자 예산을 주면 기본 예산을 대신해 0.5 s 뒤 200 |
+| gr06 가입, 탈퇴 | data를 $1로 올리고, carol을 이미 다 쓴 platform에 넣었다가 뺌 | 넣자마자 첫 호출이 **429**, 빼고 0.7 s 뒤 200 |
+| gr06b 기본 예산 두 개 | carol을 멤버 기본 예산 $0.00004인 **ops**에도 넣고, 이어서 data에서 뺌 | data($1)와 ops에 같이 있을 때 200, 200, 200. 더 넉넉한 기본 예산이 적용됩니다. ops에만 있을 때 2.6 s 뒤 429 |
+| gr07 그룹 가드레일 | `data-korean-words`(BLOCK, 대외비, 극비)를 data에 | bob과 carol **400**. alice는 이 가드레일에 걸리지 않습니다(alice의 429는 다 쓴 platform 합계 때문) |
+| gr08 카운터 유실 | 게이트웨이 Redis에서 platform 카운터를 지움 | 예산이 생긴 지 몇 분이라 게이트웨이는 0부터 다시 셌습니다. 200, 카운터 $0.00004. Postgres에서 `counting_started_at`을 31일 앞으로 당기자 게이트웨이가 Langfuse 기록으로 카운터를 다시 만들었습니다. 52.1 s 뒤(10번 시도) **429**, 카운터 $0.0006 |
+| gr09 화면 | Budgets → Groups, Groups 설정, 그룹 지출 조회 | owner는 그룹별 일일 지출을 받습니다(`executeGroupSpendQuery`): platform $0.001857, data $0.001204. 화면은 1센트도 안 되는 예산을 `$0 / $0 total`로 보여 줍니다 |
+| n01 라이선스 없이 | 그룹과 예산은 둔 채 web과 worker를 라이선스 없이 재시작 | 그룹 API는 모두 거부: `Unauthorized, user does not have access to entitlement: admin-api`(조회, 생성, 그룹 예산, 그룹 가드레일, Budgets의 Groups 탭). 게이트웨이는 그래도 둘 다 적용했습니다. alice **429**(platform 합계), bob **400**(`data-korean-words`). Guardrails 화면(`v4.94.0 OSS`)에도 그룹 가드레일이 그대로 보입니다 |
+
+![Budgets → Groups: platform 합계 도달(점), data는 아직 예산 없음(admin)](results/groups/screens/006-gr04-group-total-admin-groupbudgets.jpg)
+
+![라이선스 없이: 그룹 가드레일이 그대로 보이고 계속 적용됩니다](results/groups-nolicence/screens/003-n01-nolicence-admin-guardrails.jpg)
+
+게이트웨이가 카운터를 되살리는 방식: 사라진 TOTAL 카운터는 예산이 30일에서 10분을 뺀 기간 이상 셌을 때만 Langfuse에 기록된 지출로 다시 만듭니다. 그보다 짧게 센 예산은 한 번도 쓰지 않은 것으로 봅니다(v4.94.0의 `ai-gateway/src/spend/window.rs` `may_have_expired`와 `restore.rs`. 그룹 합계는 langfuse/langfuse#21513부터, 4.94.0에 포함). gr08은 30일을 기다리지 않고 이 분기를 타려고 Postgres의 예산 행을 앞당깁니다. 다시 만든 카운터($0.0006)는 `executeGroupSpendQuery`가 준 platform 지출($0.001857, 그룹이 생기기 전 호출까지 포함한 alice의 모든 호출)보다 작습니다. 복원이 어떤 지출을 고르는지는 더 추적하지 않았습니다.
+
+단계 로그: [results/groups/steps.md](results/groups/steps.md), [results/groups-nolicence/steps.md](results/groups-nolicence/steps.md).
+
+**정리**(*권장*): 팀이 함께 쓰는 상한은 그룹 합계로, 팀원 한 명 한 명의 상한은 멤버 기본 예산으로 거세요. 사람에게 따로 주는 예산은 멤버 기본 예산을 대신할 때만 쓰세요. 그룹 합계를 넘게 해 주지는 않습니다. 게이트웨이 Redis는 이 실습처럼 AOF로 두세요. 30일이 안 된 예산의 카운터를 잃으면 0부터 다시 셉니다.
+
+### 셀프호스팅의 evaluator 미리보기(4.94.0, 2026-12-07)
+
+라이선스를 넣은 같은 스택에 admin으로 들어가 확인했고, 저장한 것도 모델 호출도 없습니다([results/eval-preview/steps.md](results/eval-preview/steps.md)). *Evaluators → New evaluator*에는 **LLM-as-a-judge**, **Code evaluator**, **Decision model**이 있습니다. 양식 아래 *Test with sample observations*가 observation을 거르고(Root spans, Generations, Experiments, Tools) 게이트웨이 generation 66건을 보여 줬습니다. 하나를 누르면 양식 옆 패널에 그 trace가 열리고 해당 observation이 선택됩니다. trace 단위 대상은 없습니다. trace 평가는 Langfuse Cloud에서만 열립니다(v4.94.0의 `web/src/features/evals/transcriptEvalsAccess.ts`).
+
+![New evaluator 양식 옆에 샘플 observation을 연 화면](results/eval-preview/screens/03-sample-selected.jpg)
+
 ### LiteLLM Proxy와 비교
 
 같은 질문, 같은 Anthropic 키, 같은 사람과 키 metadata, 같은 Langfuse 프로젝트입니다. LiteLLM은 `langfuse_otel`(OTel v2, `llm_only`, 메시지 내용 포함)로 generation을 보냅니다. 2026-11-05 측정.
@@ -730,7 +875,11 @@ LiteLLM의 모델 `haiku-via-gateway`가 Anthropic 경로를 게이트웨이로 
 - **키 metadata는 만들 때 정해집니다.** `team`이나 `cost_center`를 바꾸려면 새 키를 발급하고 옛 키를 폐기하세요.
 - Claude Code는 기본적으로 **모델 호출 하나가 trace 하나**입니다(s7: 호출 하나, trace 하나, 세션 `claude-code:<id>`). 세션이나 턴 묶기를 쓰세요.
 - **이름이 일반적입니다:** 모든 generation이 `anthropic.messages`입니다. 다른 이름이 필요하면 호출마다 `langfuse-trace-name`을 주세요.
+- **가드레일, 실행하지 않은 것**(2026-12-07): Amazon Bedrock, OpenAI Moderation, Lakera(각각 따로 계정이 필요), decision model(OpenAI나 Vercel 연결이 필요하고 Anthropic 연결은 거부됨), OpenAI 경로의 가드레일. Topics와 trace 단위 평가는 범위에서 뺐습니다([#134](https://github.com/litkhai/langfuse-hols/issues/134)). trace 단위 평가는 소스상 Cloud 전용입니다.
+- **BLOCK 하나로는 거부된 입력이 trace에 남습니다**(4.94.0). 같은 요청에 REDACT 가드레일이 함께 걸려야 입력이 빠집니다(`request.input_omitted = guardrail`). 가드레일 문서에는 이 내용이 없습니다.
+- **TOTAL 카운터를 잃으면 0부터 다시 셉니다.** 예산이 30일이 안 됐을 때입니다(4.94.0). 그룹 합계로 쟀고, 소스는 키와 사용자 합계에도 같은 규칙을 씁니다.
+- **셀프호스팅에서 그룹 관리에는 Enterprise 라이선스가 필요합니다**(`admin-api`). 라이선스가 없으면 그룹을 조회하거나 바꾸거나 새 예산과 가드레일에 쓸 수 없지만, 이미 있는 것은 계속 적용됩니다. SCIM 그룹 동기화는 돌리지 않았습니다.
 
 ### 출처(모두 2026-11-04 확인)
 
-위 English 절의 목록과 같습니다: Helm과 TLS 앞단(langfuse 차트 2.2.3, Traefik 차트 42.3.0, Ingress NGINX 퇴역 공지와 archive된 저장소, LiteLLM 헤더 전달 문서; 2026-11-05 확인), LiteLLM 문서(가상 키, 예산·rate limit, 최종 사용자, fallback, Claude Code, OpenTelemetry v2, 감사 로그, 이미지 보안, 2026-10-21 사고 보고, 보안 공지, 릴리스; 2026-11-05 확인), Langfuse AI Gateway 문서(개요, 개념, 관리자 설정, 첫 요청, 키, 모델 관리, tracing, REST API, Analytics, 알려진 한계, 셀프호스팅, Claude Code), 릴리스 v4.75.0과 `langfuse/ai-gateway` 이미지, v4.75.0 소스 파일.
+위 English 절의 목록과 같습니다: Helm과 TLS 앞단(langfuse 차트 2.2.3, Traefik 차트 42.3.0, Ingress NGINX 퇴역 공지와 archive된 저장소, LiteLLM 헤더 전달 문서; 2026-11-05 확인), LiteLLM 문서(가상 키, 예산·rate limit, 최종 사용자, fallback, Claude Code, OpenTelemetry v2, 감사 로그, 이미지 보안, 2026-10-21 사고 보고, 보안 공지, 릴리스; 2026-11-05 확인), Langfuse AI Gateway 문서(개요, 개념, 관리자 설정, 첫 요청, 키, 모델 관리, tracing, REST API, Analytics, 알려진 한계, 셀프호스팅, Claude Code), 릴리스 v4.75.0과 `langfuse/ai-gateway` 이미지, v4.75.0 소스 파일. 가드레일과 그룹(2026-12-07 확인): Guardrails와 Budgets 문서, changelog 2026-11-27·11-30·12-02·12-03, 릴리스 v4.89.0–v4.94.0과 langfuse/langfuse#21513, v4.94.0 소스 파일(English 절에 목록).

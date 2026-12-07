@@ -1,0 +1,62 @@
+{
+  "steps": {
+    "n01": {
+      "title": "web and worker without the Enterprise licence",
+      "time": "10:37:10 UTC",
+      "probes": {
+        "groups.list": {
+          "ok": false,
+          "status": 403,
+          "code": "FORBIDDEN",
+          "message": "Unauthorized, user does not have access to entitlement: admin-api"
+        },
+        "groups.create": {
+          "ok": false,
+          "status": 403,
+          "code": "FORBIDDEN",
+          "message": "Unauthorized, user does not have access to entitlement: admin-api"
+        },
+        "group budget": {
+          "ok": false,
+          "status": 403,
+          "code": "FORBIDDEN",
+          "message": "Unauthorized, user does not have access to entitlement: admin-api"
+        },
+        "group guardrail": {
+          "ok": false,
+          "status": 403,
+          "code": "FORBIDDEN",
+          "message": "Unauthorized, user does not have access to entitlement: admin-api"
+        },
+        "budget list": {
+          "ok": false,
+          "status": 403,
+          "code": "FORBIDDEN",
+          "message": "Unauthorized, user does not have access to entitlement: admin-api"
+        }
+      },
+      "alice": {
+        "headers_ms": 20,
+        "status": 429,
+        "trace_id": "1bf43649c4d2908db6f59f0410f976b6",
+        "observation_id": "b957d0faf61e3651",
+        "ms": 20,
+        "error": "rate_limit_error A group this user belongs to has spent $0.00 of its $0.00 total budget. An admin can raise or remove the budget."
+      },
+      "bob": {
+        "headers_ms": 33,
+        "status": 400,
+        "trace_id": "f37e08f5d6888314c42b99f98be3fe28",
+        "observation_id": "7441052376e56cac",
+        "ms": 33,
+        "error": "invalid_request_error Request blocked by guardrail \"data-korean-words\""
+      },
+      "screens": [
+        "001-n01-nolicence-admin-groups.jpg",
+        "002-n01-nolicence-admin-groupbudgets.jpg",
+        "003-n01-nolicence-admin-guardrails.jpg",
+        "004-n01-nolicence-alice-groupbudgets.jpg"
+      ]
+    }
+  }
+}

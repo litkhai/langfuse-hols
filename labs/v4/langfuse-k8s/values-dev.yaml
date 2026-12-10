@@ -1,0 +1,45 @@
+# values-dev.yaml — the smallest install for a functional-test (dev network) environment, layered last:
+#   AKS:  helm install … -f values-base.yaml -f values-aks.yaml -f values-dev.yaml
+#   kind: helm install … -f values-base.yaml -f values-kind.yaml -f values-dev.yaml   (08-dev-size.sh)
+# One web, one worker, one ClickHouse replica and one Keeper, all on the `app` pool (no ClickHouse pool).
+# ClickHouse stays in cluster mode (ReplicatedMergeTree, ON CLUSTER DDL) with one replica, so the schema and
+# the DDL path are the production ones. Not for load: no HA, no autoscaling. Growing this to 3 replicas
+# later is a new install, not an upgrade (base file: "hard to change later").
+#
+# Requests: web 1 CPU / 2 GiB, worker 1 / 2, ClickHouse 1 / 4, Keeper 0.25 / 0.5 = 3.25 CPU / 8.5 GiB.
+# AKS D4s_v5 allocates 3,860m CPU and 11.5 GiB, and its DaemonSets take ≈ 335m (langfuse-aks, 2026-12-03),
+# which leaves ≈ 3,525m: one 4 vCPU / 16 GiB node holds it, with little CPU to spare.
+langfuse:
+  web:
+    replicas: 1
+    resources:
+      requests: { cpu: "1", memory: 2Gi }
+      limits: { memory: 4Gi }
+    hpa: { enabled: false }
+    pdb: { create: false }
+  worker:
+    replicas: 1
+    resources:
+      requests: { cpu: "1", memory: 2Gi }
+      limits: { memory: 4Gi }
+    hpa: { enabled: false }
+    pdb: { create: false }
+
+clickhouse:
+  cluster:
+    replicas: 1
+    resources:
+      requests: { cpu: "1", memory: 4Gi }
+      limits: { memory: 6Gi }
+    storage:
+      size: 64Gi                       # functional tests only; production sizing is in the base file
+    nodeSelector:
+      workload: app
+    tolerations: []
+    affinity: null
+  keeper:
+    replicas: 1
+    resources:
+      requests: { cpu: 250m, memory: 512Mi }
+      limits: { memory: 1Gi }
+    affinity: null

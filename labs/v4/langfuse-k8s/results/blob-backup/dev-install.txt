@@ -1,0 +1,14 @@
+== install with values-dev.yaml ==
+keepercluster.clickhouse.com/langfuse condition met
+clickhousecluster.clickhouse.com/langfuse condition met
+clickhousecluster.clickhouse.com/langfuse condition met
+ClickHouse + Keeper ready after 52 s
+deployment "langfuse-web" successfully rolled out
+deployment "langfuse-worker" successfully rolled out
+install took 107 s
+langfuse-clickhouse-0-0-0 1/1 Running langfuse-k8s-worker
+langfuse-clickhouse-version-probe-310d4fe9-bpbzt 0/1 Completed langfuse-k8s-worker
+langfuse-keeper-0-0 1/1 Running langfuse-k8s-worker
+langfuse-web-6d68d49b69-bxgsp 1/1 Running langfuse-k8s-worker
+langfuse-worker-f8df68d95-ppm2b 1/1 Running langfuse-k8s-worker
+exit=0

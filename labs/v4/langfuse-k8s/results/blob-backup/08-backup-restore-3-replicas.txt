@@ -1,0 +1,42 @@
+════ 0. ClickHouse 26.8.36.3, cluster default: 3 replica(s) ════
+  rows now: 0
+════ 1. Container chbackup and named collection azbk (key kept out of the backup commands) ════
+  named_collections_storage.type	keeper_encrypted
+  azbk visible on 3 of 3 replica(s)
+════ 2. 1000 traces, then a full backup ════
+200 200 200 200 200 200 200 200 200 200 
+  494258e5-9ac4-4fa5-b85b-378d590b38ae	BACKUP_CREATED
+  took 2 s
+════ 3. 300 more traces, then an incremental backup on top of the full one ════
+200 200 200 
+  313e1765-8d02-4869-be17-36f2e5a84ebc	BACKUP_CREATED
+  took 1 s
+   ┌─name─────────────────────────────────────────────────────────────────┬─status─────────┬─num_files─┬─total_size─┐
+1. │ AzureBlobStorage(azbk, equals(blob_path, 'lf-20261210T054533-full')) │ BACKUP_CREATED │      1077 │    1814790 │ -- 1.81 million
+2. │ AzureBlobStorage(azbk, equals(blob_path, 'lf-20261210T054533-inc'))  │ BACKUP_CREATED │       693 │    1679466 │ -- 1.68 million
+   └──────────────────────────────────────────────────────────────────────┴────────────────┴───────────┴────────────┘
+  stored in Blob (the incremental holds only parts the full one lacks; merges after the full add new parts):
+  lf-20261210T054533-full: 164 blobs, 773404 bytes
+  lf-20261210T054533-inc: 54 blobs, 603506 bytes
+  rows at the incremental backup:
+  replica 0: events_full 1300, events_core 1300, schema_migrations 122, tables 25
+  replica 1: events_full 1300, events_core 1300, schema_migrations 122, tables 25
+  replica 2: events_full 1300, events_core 1300, schema_migrations 122, tables 25
+════ 4. Loss: web and worker stopped, database dropped on every replica ════
+./08-backup-restore.sh: line 108: 14966 Terminated: 15          $K -n $NS port-forward svc/langfuse-web $PORT:3000 > /dev/null 2>&1
+  replica 0 databases: ['INFORMATION_SCHEMA','information_schema','system']
+  replica 1 databases: ['INFORMATION_SCHEMA','information_schema','system']
+  replica 2 databases: ['INFORMATION_SCHEMA','information_schema','system']
+════ 5. RESTORE from the incremental backup (it reads the full one through base_backup) ════
+  91404a98-81cf-4378-b44e-14c86e11e788	RESTORED
+  took 4 s
+  replica 0: events_full 1300, events_core 1300, schema_migrations 122, tables 25
+  replica 1: events_full 1300, events_core 1300, schema_migrations 122, tables 25
+  replica 2: events_full 1300, events_core 1300, schema_migrations 122, tables 25
+════ 6. Langfuse back on the restored database ════
+Found 2 pods, using pod/langfuse-web-58d7f589-vfzqw
+  web log: No pending migrations to apply.
+  trace 49ff89aa… input: phaseA-1-0
+  trace c37ac580… input: phaseB-3-99
+
+✅ done. Next: ./03-checks.sh (new ingestion, replication and failover on the restored database)

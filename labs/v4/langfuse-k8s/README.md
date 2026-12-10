@@ -312,6 +312,44 @@ The config digest was unchanged on every docker path and on docker-archive. The 
 
 **Not run:** ACR itself, logging in to ACR with skopeo, splitting files, a Windows or Podman jump host, and the Enterprise licence (the UI showed `v4.88.0 OSS`; image delivery does not depend on it).
 
+### Backup and restore to Azure Blob (ClickHouse's own BACKUP)
+
+**Measured on kind on 2026-12-10**, chart langfuse 2.3.2 (Langfuse 4.88.0), ClickHouse 26.8.36.3, clickhouse-operator 0.0.8, Azurite 3.37.0 for Azure Blob; kind 0.33.0 on Docker 29.10.1 (12 CPU / 16 GiB). Run once on the production shape (1 shard × 3 replicas, values-base.yaml) and once on the dev shape (one replica, [values-dev.yaml](values-dev.yaml) below).
+
+It is built in: no extra tool, no pipeline. ClickHouse writes a backup straight to a Blob container with SQL, and an incremental backup is the same command with `base_backup`:
+
+```sql
+-- once; the operator keeps named collections in Keeper (named_collections_storage.type = keeper_encrypted),
+-- so it is created without ON CLUSTER and every replica sees it
+CREATE NAMED COLLECTION azbk AS connection_string = '<storage account connection string>', container = 'chbackup';
+
+BACKUP DATABASE default ON CLUSTER 'default' TO AzureBlobStorage(azbk, blob_path = 'lf-full');
+BACKUP DATABASE default ON CLUSTER 'default' TO AzureBlobStorage(azbk, blob_path = 'lf-inc')
+  SETTINGS base_backup = AzureBlobStorage(azbk, blob_path = 'lf-full');
+
+-- after a loss, with web and worker stopped
+RESTORE DATABASE default ON CLUSTER 'default' FROM AzureBlobStorage(azbk, blob_path = 'lf-inc');
+```
+
+[08-backup-restore.sh](08-backup-restore.sh) does this end to end: 1,000 traces, full backup, 300 more, incremental backup, web and worker scaled to 0, `DROP DATABASE default ON CLUSTER … SYNC`, restore from the incremental backup, web and worker back. Logs: [results/blob-backup/](results/blob-backup/).
+
+- **3 replicas:** after the restore every replica held 1,300 rows in `events_full` and `events_core` and all 25 tables, the same as at the incremental backup. Web logged `No pending migrations to apply` (schema_migrations is restored too), a trace from before the full backup and one from before the incremental were read back through the public API, and [03-checks.sh](03-checks.sh) then passed 19 of 19 (new ingestion, a row on all three replicas, replica and Keeper failover). Full backup 2 s, incremental 1 s, restore 4 s.
+- **Incremental size:** in Blob the full backup was 164 blobs / 773,404 bytes and the incremental 54 blobs / 603,506 bytes for 300 more traces after 1,000. An incremental backup stores the data parts the base lacks, and parts merged after the base are new parts, so it can be close to a full one on small, busy tables. Measure it on real volume.
+- **One replica (dev shape):** the same script, also restored to 1,300 rows; full 140 blobs / 470,058 bytes, incremental 34 / 193,274.
+- **The key:** ClickHouse 26.8 masks `AccountKey` in a literal connection string, as `[HIDDEN]` in `system.backups` and `system.query_log`. The named collection keeps it out of the commands as well.
+- **Restoring next to the live database does not work here:** `RESTORE DATABASE default AS restore_check ON CLUSTER …` failed with `REPLICA_ALREADY_EXISTS`. The database is `Replicated` (the operator creates it) and the copy would take the same Keeper path. Test a restore on another cluster instead.
+- **Private Endpoint (not run):** ClickHouse only needs the storage account's blob URL. Behind a Private Endpoint with its Private DNS zone that name resolves to a private IP, so nothing changes in ClickHouse. A backup container next to Langfuse's own, or in another account, works the same way.
+- **Not run:** a real storage account, Private Endpoint, managed identity instead of the key, large data, a schedule (ClickHouse OSS has none: a Kubernetes CronJob that runs the SQL is the usual way), restore onto a new cluster. Postgres (Flexible Server keeps its own backups) and Langfuse's Blob container (raw events) are outside this backup.
+
+### Smallest install for a dev network (values-dev.yaml)
+
+**Measured on kind on 2026-12-10** (same versions). [values-dev.yaml](values-dev.yaml), layered last (`-f values-base.yaml -f values-aks.yaml -f values-dev.yaml` on AKS): one web, one worker, one ClickHouse replica and one Keeper, no HPA, no PDB, everything on the `app` pool. ClickHouse stays in cluster mode with one replica, so the schema and the DDL are the production ones; Keeper is still needed (the chart's ClickHouseCluster requires a `keeperClusterRef` even for one replica).
+
+- From an empty ClickHouse and Postgres: ClickHouse and Keeper ready after 52 s, web and worker after 107 s, all five pods on one node.
+- Requests 3.25 CPU / 8.5 GiB. A D4s_v5 (4 vCPU / 16 GiB) allocates 3,860m CPU and 11.5 GiB and its DaemonSets take about 335m ([langfuse-aks](../langfuse-aks/README.md#app-pool-3--4-vcpu-is-too-small)), which leaves about 3,525m: it fits on one such node (computed; not installed on AKS in this shape).
+- Used, sampled every 10 s while 4,000 traces went in: memory about 3.6 GiB in all (web 1.29 GiB, worker 0.92, ClickHouse 1.19, Keeper 0.21), CPU under 0.1 per pod during the burst. Postgres 16 MB and 10 connections, Redis peak 7.9 MB. Details: [results/blob-backup/dev-usage.md](results/blob-backup/dev-usage.md).
+- Going from one replica to three later is a new install, not an upgrade. Install production with the production values.
+
 ### Files
 
 | File | What |
@@ -328,6 +366,8 @@ The config digest was unchanged on every docker path and on docker-archive. The 
 | `05`, `06` | private registry: registry, mirror, locked nodes, pull controls; checks that nothing came from elsewhere |
 | `07` · [private-registry-images-2.3.2.txt](private-registry-images-2.3.2.txt) | images delivered as files (2026-12-03): export five ways, receive on a jump host with no internet, digest comparison (`OFFLINE_FILES=1 ./05-private-registry.sh`); the chart 2.3.2 image list |
 | [results/offline-files/](results/offline-files/steps.md) | that run's step log, screenshots, logs and digest tables |
+| `08` · [values-dev.yaml](values-dev.yaml) | ClickHouse BACKUP / incremental / RESTORE to Azure Blob (2026-12-10); the smallest dev-network install |
+| [results/blob-backup/](results/blob-backup/) | those runs' logs and the dev usage samples |
 
 ---
 
@@ -639,6 +679,44 @@ config digest는 모든 docker 경로와 docker-archive에서 그대로였습니
 
 **실행하지 않은 것:** ACR 자체, skopeo로 ACR 로그인, 파일 나누기, Windows나 Podman 점프 호스트, Enterprise 라이선스(UI에 `v4.88.0 OSS`로 표시. 이미지 전달과는 관계없음).
 
+### Azure Blob으로 백업과 복구 (ClickHouse의 BACKUP)
+
+**2026-12-10 kind에서 측정**, chart langfuse 2.3.2(Langfuse 4.88.0), ClickHouse 26.8.36.3, clickhouse-operator 0.0.8, Azure Blob 대신 Azurite 3.37.0. kind 0.33.0, Docker 29.10.1(12 CPU / 16 GiB). 운영 구성(shard 1 × replica 3, values-base.yaml)과 개발 구성(replica 1, 아래 [values-dev.yaml](values-dev.yaml))에서 한 번씩 돌렸습니다.
+
+기본 기능입니다. 별도 도구나 파이프라인이 필요 없습니다. ClickHouse가 SQL로 Blob 컨테이너에 바로 백업하고, 증분 백업은 같은 명령에 `base_backup`만 붙입니다.
+
+```sql
+-- 한 번만. operator가 named collection을 Keeper에 두므로(named_collections_storage.type = keeper_encrypted)
+-- ON CLUSTER 없이 만들면 모든 replica에 보입니다
+CREATE NAMED COLLECTION azbk AS connection_string = '<스토리지 계정 연결 문자열>', container = 'chbackup';
+
+BACKUP DATABASE default ON CLUSTER 'default' TO AzureBlobStorage(azbk, blob_path = 'lf-full');
+BACKUP DATABASE default ON CLUSTER 'default' TO AzureBlobStorage(azbk, blob_path = 'lf-inc')
+  SETTINGS base_backup = AzureBlobStorage(azbk, blob_path = 'lf-full');
+
+-- 유실 뒤, web과 worker를 멈춘 상태에서
+RESTORE DATABASE default ON CLUSTER 'default' FROM AzureBlobStorage(azbk, blob_path = 'lf-inc');
+```
+
+[08-backup-restore.sh](08-backup-restore.sh)가 처음부터 끝까지 돌립니다. trace 1,000개, 전체 백업, trace 300개 더, 증분 백업, web·worker 0으로, `DROP DATABASE default ON CLUSTER … SYNC`, 증분 백업에서 복원, web·worker 다시 올림. 로그는 [results/blob-backup/](results/blob-backup/)에 있습니다.
+
+- **replica 3개:** 복원 뒤 replica마다 `events_full`·`events_core` 1,300행과 테이블 25개로, 증분 백업 시점과 같았습니다. web은 `No pending migrations to apply`를 남겼고(schema_migrations도 복원됨), 전체 백업 전 trace와 증분 백업 전 trace를 public API로 다시 읽었습니다. 이어서 [03-checks.sh](03-checks.sh)가 19개 모두 통과했습니다(새 수집, 세 replica에 행, replica·Keeper 장애). 전체 백업 2초, 증분 1초, 복원 4초.
+- **증분 크기:** Blob에 저장된 크기는 전체 164개 / 773,404 bytes, 증분(1,000개 뒤 300개 추가) 54개 / 603,506 bytes였습니다. 증분 백업은 기준 백업에 없는 data part를 담는데, 기준 백업 뒤에 머지된 part도 새 part라서 작고 자주 쓰는 테이블에서는 전체와 크기가 비슷할 수 있습니다. 실제 데이터 양으로 재 봐야 합니다.
+- **replica 1개(개발 구성):** 같은 스크립트로 1,300행까지 복원됐습니다. 전체 140개 / 470,058 bytes, 증분 34개 / 193,274 bytes.
+- **키:** ClickHouse 26.8은 연결 문자열을 그대로 넣어도 `AccountKey`를 `system.backups`와 `system.query_log`에서 `[HIDDEN]`으로 가립니다. named collection을 쓰면 명령에도 키가 나오지 않습니다.
+- **운영 DB 옆에 다른 이름으로 복원하는 것은 안 됐습니다:** `RESTORE DATABASE default AS restore_check ON CLUSTER …`가 `REPLICA_ALREADY_EXISTS`로 실패했습니다. DB 엔진이 `Replicated`(operator가 만듦)라 사본이 같은 Keeper 경로를 쓰려고 하기 때문입니다. 복원 시험은 다른 클러스터에서 하십시오.
+- **Private Endpoint(실행하지 않음):** ClickHouse는 스토리지 계정의 blob 주소로 접속할 뿐입니다. Private Endpoint와 Private DNS zone이 있으면 그 이름이 사설 IP로 풀리므로 ClickHouse 쪽은 바뀌는 것이 없습니다. 백업 컨테이너를 Langfuse 컨테이너 옆에 두든 다른 계정에 두든 같습니다.
+- **실행하지 않은 것:** 실제 스토리지 계정, Private Endpoint, 키 대신 managed identity, 큰 데이터, 주기 실행(ClickHouse OSS에는 스케줄러가 없어 보통 Kubernetes CronJob으로 SQL을 돌림), 새 클러스터로 복원. Postgres(Flexible Server 자체 백업)와 Langfuse의 Blob 컨테이너(원본 이벤트)는 이 백업에 들어가지 않습니다.
+
+### 개발망용 최소 설치 (values-dev.yaml)
+
+**2026-12-10 kind에서 측정**(버전 같음). [values-dev.yaml](values-dev.yaml)을 마지막에 겹칩니다(AKS에서는 `-f values-base.yaml -f values-aks.yaml -f values-dev.yaml`). web 1, worker 1, ClickHouse replica 1, Keeper 1, HPA·PDB 없음, 모두 `app` 풀에 둡니다. ClickHouse는 replica 하나로도 cluster 모드를 유지해 스키마와 DDL이 운영과 같습니다. Keeper는 여전히 필요합니다(chart의 ClickHouseCluster가 replica 하나여도 `keeperClusterRef`를 요구).
+
+- 빈 ClickHouse·Postgres에서 설치: ClickHouse·Keeper 준비 52초, web·worker 107초, pod 다섯 개가 노드 하나에 올라갔습니다.
+- 요청 합계 3.25 CPU / 8.5 GiB. D4s_v5(4 vCPU / 16 GiB)는 할당 가능 CPU 3,860m, 메모리 11.5 GiB이고 DaemonSet이 약 335m를 쓰므로([langfuse-aks](../langfuse-aks/README.md#app-pool-3--4-vcpu-is-too-small)) 약 3,525m가 남아 한 대에 들어갑니다(계산값, 이 구성으로 AKS에 설치하지는 않음).
+- 실제 사용(trace 4,000개를 보내는 동안 10초마다 측정): 메모리 합계 약 3.6 GiB(web 1.29 GiB, worker 0.92, ClickHouse 1.19, Keeper 0.21), CPU는 pod마다 0.1 미만. Postgres 16 MB·연결 10개, Redis 최대 7.9 MB. 자세한 것은 [results/blob-backup/dev-usage.md](results/blob-backup/dev-usage.md).
+- 나중에 replica를 1개에서 3개로 늘리는 것은 업그레이드가 아니라 새 설치입니다. 운영은 운영 값으로 따로 설치하십시오.
+
 ### 파일
 
 | 파일 | 내용 |
@@ -655,3 +733,5 @@ config digest는 모든 docker 경로와 docker-archive에서 그대로였습니
 | `05`, `06` | 사설 레지스트리: 레지스트리, 미러링, 잠근 노드, pull 대조 실험, 다른 곳에서 받은 것이 없는지 확인 |
 | `07` · [private-registry-images-2.3.2.txt](private-registry-images-2.3.2.txt) | 파일로 전달한 이미지(2026-12-03): 다섯 가지 방법으로 내보내기, 인터넷 없는 점프 호스트에서 받기, digest 비교(`OFFLINE_FILES=1 ./05-private-registry.sh`). 차트 2.3.2의 이미지 목록 |
 | [results/offline-files/](results/offline-files/steps.md) | 그 실행의 단계 기록, 스크린샷, 로그, digest 표 |
+| `08` · [values-dev.yaml](values-dev.yaml) | Azure Blob으로 ClickHouse BACKUP·증분·RESTORE(2026-12-10), 개발망 최소 설치 |
+| [results/blob-backup/](results/blob-backup/) | 그 실행의 로그와 개발 구성 사용량 |

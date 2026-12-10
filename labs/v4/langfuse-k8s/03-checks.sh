@@ -98,8 +98,24 @@ S1="aks-lab-$(openssl rand -hex 8)"; T1=$(send "$S1")
 echo "  trace $T1 (input $S1)"
 o=$(read_back "$T1" "$S1"); [ "$o" = ok ] && ok=1 || ok=0; row "trace through the public API" "read back" "$o" $ok
 o=$(wait_replicas "$T1"); [ "$o" = "1 1 1" ] && ok=1 || ok=0; row "its row on replica 0, 1, 2" "1 1 1" "$o" $ok
-n=$($S exec deploy/azurite -- sh -c "grep -rl '$S1' /data 2>/dev/null | wc -l" | tr -d ' ')
-[ "$n" -ge 1 ] && ok=1 || ok=0; row "raw event in the Blob stand-in (Azurite)" ">=1 file" "$n" $ok
+# Read through the Blob API (Azure SDK in the Langfuse image): the newest blobs of the last 10 minutes that
+# hold S1. Grepping Azurite's files on disk missed a blob the API returned (2026-12-10, after 08-backup-restore.sh).
+AZK=$($S get secret standins -o jsonpath='{.data.azurite-accounts}' | base64 -d | cut -d: -f2-)
+LFI=$($K get deploy langfuse-web -o jsonpath='{.spec.template.spec.containers[0].image}')
+SDK=/app/node_modules/.pnpm/@azure+storage-blob@12.26.0_supports-color@8.1.1/node_modules/@azure/storage-blob
+$S delete pod blob-find --ignore-not-found >/dev/null
+$S run blob-find --restart=Never --image="$LFI" --overrides='{"spec":{"nodeSelector":{"workload":"app"}}}' \
+  --env="AZKEY=$AZK" --env="NEEDLE=$S1" --command -- node -e "
+const {BlobServiceClient,StorageSharedKeyCredential}=require('$SDK');
+(async()=>{const c=new BlobServiceClient('http://azurite.standins.svc.cluster.local:10000/langfuselab',
+  new StorageSharedKeyCredential('langfuselab', process.env.AZKEY)).getContainerClient('langfuse');
+ let n=0; const since=Date.now()-600000;
+ for await (const b of c.listBlobsFlat({prefix:'events/'})) { if (b.properties.lastModified.getTime() < since) continue;
+   if ((await c.getBlobClient(b.name).downloadToBuffer()).toString().includes(process.env.NEEDLE)) n++; }
+ console.log(n);})();" >/dev/null
+$S wait --for=jsonpath='{.status.phase}'=Succeeded pod/blob-find --timeout=300s >/dev/null
+n=$($S logs blob-find | tr -d ' '); $S delete pod blob-find >/dev/null
+[ "${n:-0}" -ge 1 ] && ok=1 || ok=0; row "raw event in the Blob stand-in (Azurite, via the Blob API)" ">=1 blob" "$n" $ok
 o=$($S exec deploy/postgres -- psql -U langfuse -d langfuse -tAc "SELECT count(*) FROM projects WHERE id = 'kind-project'")
 [ "$o" = 1 ] && ok=1 || ok=0; row "project in the Postgres stand-in" 1 "$o" $ok
 

@@ -1,0 +1,43 @@
+════ 0. ClickHouse 26.8.36.3, cluster default: 2 replica(s) ════
+  rows now: 0
+════ 1. Container chbackup and named collection azbk (key kept out of the backup commands) ════
+  lf-full: 162 blobs, 718357 bytes
+  lf-inc1: 73 blobs, 556325 bytes
+  lf-inc2: 63 blobs, 536430 bytes
+  azbk on 1 of 2 replica(s)
+════ 2. 1000 traces, then a full backup ════
+200 200 200 200 200 200 200 200 200 200 
+  553c8cf9-971e-459c-a26b-28425bcf73af	BACKUP_CREATED
+  took 1 s
+════ 3. 300 more traces, then an incremental backup on top of the full one ════
+200 200 200 
+  87e85008-20db-4dc9-80c5-39080519ee29	BACKUP_CREATED
+  took 0 s
+   ┌─name─────────────────────────────────────────────────────────────────┬─status─────────┬─num_files─┬─total_size─┐
+1. │ AzureBlobStorage(azbk, equals(blob_path, 'lf-20261210T053956-full')) │ BACKUP_CREATED │       244 │     465257 │
+2. │ AzureBlobStorage(azbk, equals(blob_path, 'lf-20261210T053956-inc'))  │ BACKUP_CREATED │       334 │     622141 │
+   └──────────────────────────────────────────────────────────────────────┴────────────────┴───────────┴────────────┘
+  stored in Blob (the incremental holds only parts the full one lacks; merges after the full add new parts):
+  lf-20261210T053956-full: 140 blobs, 470058 bytes
+  lf-20261210T053956-inc: 34 blobs, 193274 bytes
+  rows at the incremental backup:
+  replica 0: events_full 1300, events_core 1300, schema_migrations 122, tables 25
+Error from server (NotFound): pods "langfuse-clickhouse-0-1-0" not found
+  replica 1: events_full , events_core , schema_migrations , tables 
+════ 4. Loss: web and worker stopped, database dropped on every replica ════
+./08-backup-restore.sh: line 103:  5313 Terminated: 15          $K -n $NS port-forward svc/langfuse-web $PORT:3000 > /dev/null 2>&1
+  replica 0 databases: ['INFORMATION_SCHEMA','information_schema','system']
+Error from server (NotFound): pods "langfuse-clickhouse-0-1-0" not found
+  replica 1 databases: 
+════ 5. RESTORE from the incremental backup (it reads the full one through base_backup) ════
+  17a85681-72a4-470d-99fa-716e42307cd5	RESTORED
+  took 2 s
+  replica 0: events_full 1300, events_core 1300, schema_migrations 122, tables 25
+Error from server (NotFound): pods "langfuse-clickhouse-0-1-0" not found
+  replica 1: events_full , events_core , schema_migrations , tables 
+════ 6. Langfuse back on the restored database ════
+  web log: No pending migrations to apply.
+  trace 6f395b2b… input: phaseA-1-0
+  trace a0ae6c71… input: phaseB-3-99
+
+✅ done. Next: ./03-checks.sh (new ingestion, replication and failover on the restored database)

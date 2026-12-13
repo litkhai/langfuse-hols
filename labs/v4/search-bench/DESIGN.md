@@ -275,3 +275,24 @@ labs/v4/search-bench/
 3. 반복 3회, 모델 `claude-haiku-4-5`
 4. 예산 약 $35–50 (추정, probe 후 재견적)
 5. 키: `EXA_API_KEY`, `BRAVE_SEARCH_API_KEY` 발급과 보관 위치
+
+## 13. v2 (#140) — 설계 보완 (2026-12-13, 실행 전 확정)
+
+v1 결과를 다시 읽고 찾은 약점과 v2에서 바꾼 것입니다. 결과는 [REPORT.md](REPORT.md)에 있습니다.
+
+| v1의 약점 | v2 변경 |
+|---|---|
+| 기준선 C1이 엔진과 통합 방식(클라이언트 도구 대 서버 도구)을 동시에 바꿈 | B1 Brave를 A1과 같은 클라이언트 루프로 실행. A1 대 B1 = 엔진만 다름. 클라이언트 arm 두 개(A1, B1)를 C1과 비교해 통합 방식의 영향을 가늠(B1 대 C1은 엔진도 다름) |
+| 질문을 Claude 웹 검색을 쓰는 Claude 에이전트가 작성 → 선택 편향, 천장 효과 | SimpleQA(OpenAI simple-evals, MIT) 300문항 추가, 시드 140, sha256 확인 다운로드 |
+| 갈린 문항 3 대 1, 검출력 부족 | 360문항 × 2회. "차이 없음"이 아니라 "차이를 검출하지 못함"으로 표기 |
+| C1이 `web_search_20250305`만 | C2 `web_search_20260318`(dynamic filtering) 추가 |
+| 비용 결론이 토큰 가격에 의존 | 모든 arm을 `claude-haiku-5-5`로 통일(dynamic filtering은 4.6 이상 필요), v1과 비용 구성 비교 |
+
+추가 규칙:
+
+- 벤치마크 정답 유출 방지: 모든 arm에서 `huggingface.co`, `kaggle.com`, `openaipublic.blob.core.windows.net` 차단
+  (Exa `excludeDomains`, Brave는 10건 받아 거른 뒤 5건, C1/C2 `blocked_domains`). 실행 뒤 근거에서 벤치마크 이름·미러를 검색.
+- 판정 규칙: 문항 단위 정답 = 2회 평균 `judge_correct` > 0.5 (`09-stats.py --majority mean`), 점수 평균에 대한 Wilcoxon을 함께 보고.
+- 설정은 `v2.env`(`SB_MODEL`, `SB_DATASET`, `SB_MAX_TOKENS` 4096, `SB_BLOCKED_DOMAINS`). haiku-5-5의 thinking이 짧은 `max_tokens`를
+  다 쓰지 않도록 grounded 채점은 `claude-haiku-4-5`로 유지(`SB_GROUNDED_MODEL`).
+- 견적(추정): 스모크 실행 기준 arm 약 $33 + 채점 약 $10. 실제: arm $29.88 + 채점 $5.07.

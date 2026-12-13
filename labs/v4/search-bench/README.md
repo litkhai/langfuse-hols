@@ -12,8 +12,41 @@ One agent workload, the same model, prompt and question set, run with different 
 records every run as a trace, prices both the LLM tokens and the search fees, and lines the engines up in its
 Experiments view. The question: **is Exa better than general web search on speed, accuracy and cost — all three?**
 
-**Answer (2026-12-13, conditions below): not all three.** Exa with highlights (A1) answered as accurately as Claude's
-built-in web search (C1) — 0.981 vs 0.953, not a significant difference — and cost **44% less per correct answer**
+### v2 (#140): four engines, 360 questions, a cheaper model
+
+> **Verified on the same stack**, 2026-12-13: run `v2`, 2,880 traces, 0 failed; grading, statistics, 38 Langfuse screens
+> and the Exa / Brave dashboards. Full write-up with every table: **[REPORT.md](REPORT.md)**.
+
+v2 fixes the weaknesses of v1 (below): Brave (B1) on the same client loop as Exa, so the engine can be isolated and two
+client-tool engines can be set against the server tool; 300 SimpleQA questions next to the 60 written for v1; 2 repetitions; Claude's newer web search tool
+(C2, `web_search_20260318`, dynamic filtering); every arm on `claude-haiku-5-5`.
+
+| Arm | Accuracy (95% CI) | Cost / question | Cost / correct | p50 / p95 latency | Search fee share |
+|---|---|---|---|---|---|
+| **A1** Exa highlights | **0.978** (0.964–0.986) | $0.00777 | $0.00795 | 3.4 s / 5.4 s | 92% |
+| **B1** Brave snippets | 0.948 (0.929–0.962) | **$0.00600** | **$0.00633** | **3.2 s** / 7.0 s | 93% |
+| **C1** web search 20250305 | 0.973 (0.958–0.982) | $0.01203 | $0.01236 | 3.6 s / 5.7 s | 84% |
+| **C2** web search 20260318 | 0.901 (0.877–0.920) | $0.01571 | $0.01744 | 4.9 s / 9.1 s | 81% |
+
+- **Engine (A1 vs B1, same loop):** Exa more accurate (+0.042, McNemar p = 0.0015); Brave cheaper (Exa 1.26× per correct
+  answer) and 0.23 s faster. Brave's misses are long-tail numbers and dates its snippets do not carry.
+- **Exa vs web search 20250305:** no accuracy difference detected (6 vs 4 discordant, p = 0.75); Exa 0.16 s faster and
+  36% cheaper per correct answer.
+- **Client vs server tool (B1 vs C1, engines differ too):** the client tool was 0.38 s faster and half the cost per correct answer, less accurate (p = 0.007).
+- **Tool version (C2 vs C1):** worse on all three here: −0.122 accuracy, +1.16 s, 1.41× cost; dynamic filtering ran in 26%
+  of runs, 34% of runs had a rejected empty-query call, input tokens went up (25,234 vs 15,669 per question).
+- **Model price moves the cost:** at $0.10 per million input tokens the per-search fee is 81–93% of the bill (v1 on
+  haiku-4-5: 44–60%), so price per 1,000 searches decides it.
+- **Checks:** Exa's own `costDollars` $5.166 = Langfuse $5.166; Brave dashboard 808 requests / $4.04 vs Langfuse 807 /
+  $4.035 (one untraced key check). A SimpleQA mirror reached Exa results on 2 questions; dropping them changes nothing.
+
+v1, the first run, follows. Its "same accuracy" wording is corrected: the test could not detect a difference that size.
+
+### v1 (#138)
+
+**v1 answer (2026-12-13, conditions below): not all three.** Between Exa with highlights (A1) and Claude's built-in web
+search (C1) no accuracy difference was detected — 0.981 vs 0.953, only 3 vs 1 discordant questions, too few to detect a gap
+of this size — and A1 cost **44% less per correct answer**
 (ratio 0.56, 95% CI 0.50–0.62, significant), but it was **0.26 s slower per question** (median of per-question
 differences, p = 0.021). The cost gap comes mostly from tokens: C1 put 13,891 input tokens per question into the model,
 A1 4,870. The latency gap comes from the agent loop: a client-side search tool needs a second LLM call (2.11 turns per
@@ -38,8 +71,8 @@ question), the server-side tool finishes in one.
   (answer ends with `ANSWER:` and `SOURCES:` lines). `anthropic` 1.12.1 has no `temperature` argument, so sampling is the
   API default; three repetitions average it out.
 - A1 and A2 give the model one client tool, `search(query)`; C1 is the vendor's server-side tool.
-- The design also had **B1/B2 (Brave Web Search, snippets / + page fetch)**. They are in the code but were not run: no
-  Brave key was available. Automating a browser against Google was ruled out (bot detection and CAPTCHAs, the terms of
+- The design also had **B1/B2 (Brave Web Search, snippets / + page fetch)**. v1 did not run them (no Brave key at the
+  time); **v2 runs B1**. Automating a browser against Google was ruled out (bot detection and CAPTCHAs, the terms of
   service, and browser rendering time would distort the latency comparison).
 - **Workload:** the Langfuse dataset `search-bench-v1`, 60 hand-written questions with sources, 15 per bucket —
   **F** single-hop long-tail facts, **M** two-hop, **R** facts published in 2026 (after the model's training), **K** Korean
@@ -99,7 +132,7 @@ What explains it:
 - **Where search arms missed**, most misses sit on questions whose sources disagree: Susten Pass elevation (2,260 m in the
   reference, 2,224 m on other pages), the number of Semmering viaducts (15 surviving vs 16), the year tardigrades were
   named (1776 vs 1777) and the birthplace of the first Paris–Roubaix winner. Without these 4 questions accuracy is
-  A1 0.994, A2 1.000, C1 0.979 — the A1–C1 accuracy difference stays not significant (1 vs 0 discordant).
+  A1 0.994, A2 1.000, C1 0.979 — still no A1–C1 accuracy difference detected (1 vs 0 discordant).
 - **Evidence quality** is similar: `grounded` A1 0.917, A2 0.867, C1 0.906; `citation_valid` 0.73–0.77 for all three
   (many cited pages answer the question in a different format than the reference string, so this is a lower bound).
 
@@ -177,18 +210,30 @@ PLAYWRIGHT=/path/to/playwright/index.mjs python 10-captures.py --run-id bench   
 python 99-cleanup.py                           # traces, dataset runs, fee models
 ```
 
+v2 (#140, ~$35 with grading; details in [REPORT.md](REPORT.md#14-reproduce)):
+
+```bash
+set -a; . ./v2.env; set +a                     # claude-haiku-5-5, dataset search-bench-v2, max_tokens 4096, blocked domains
+python 02-models.py && python 03b-dataset-v2.py   # fee models incl. Brave; v1's 60 + SimpleQA 300
+python 05-run.py --run-id v2 --arms A1,B1,C1,C2 --reps 2 --concurrency 4 --seed 140   # 2,880 traces, ~55 min
+python 06-evaluate.py --run-id v2 --concurrency 8
+python 09-stats.py --run-id v2 --exa A1 --baselines B1,C1,C2 --majority mean
+python 11-report.py --run-id v2                # results/report-v2.md + figures
+PLAYWRIGHT=/path/to/playwright/index.mjs python 10-captures.py --run-id v2 --variant v2   # captures/v2/
+```
+
 `05-run.py` resumes an interrupted run with the same `--run-id`. `results/raw/` (git-ignored) keeps the page text each
 run retrieved, for the `grounded` judge.
 
 ### What was not checked
 
-- **Brave (B1/B2) and any self-built search + crawl pipeline** — not run (no key). The general-search side of this result is
-  Claude's built-in web search only.
+- **Brave with page fetch (B2) and any self-built search + crawl pipeline** — not run; v2 ran Brave snippets (B1) only.
+  More v2 limits in [REPORT.md §13](REPORT.md#13-what-was-not-checked).
 - **Human grading.** No human sample; the judge was checked against the code evaluator only (98.3% agreement).
 - **One model, one day, one place.** `claude-haiku-4-5`, 2026-12-13, from Seoul. A larger model may search differently;
   absolute latency depends on the distance to each API.
-- **Other Exa modes** (`deep`, `/answer`, `/contents` for crawling) and other C1 versions (`web_search_20260209` with
-  dynamic filtering) — not run.
+- **Other Exa modes** (`deep`, `/answer`, `/contents` for crawling) and `web_search_20260209` — not run
+  (v2 ran `web_search_20260318`).
 - **Cost on the bill.** Fees are from public price pages and Exa's per-response cost, read 2026-12-13; the Exa runs fit
   the free credits, so no invoice was compared.
 - **C1's search latency** cannot be separated from its LLM call; C1's `grounded` score uses the cited text the API
@@ -203,6 +248,10 @@ run retrieved, for the `grounded` judge.
 | `01-up.sh` … `10-captures.py`, `99-cleanup.py` | the steps above |
 | [08-compare.sql](08-compare.sql) | the per-arm table straight from ClickHouse |
 | [questions.jsonl](questions.jsonl) | 60 questions, answers, aliases, sources, dates |
+| [REPORT.md](REPORT.md) | v2 full report (English and Korean) |
+| [03b-dataset-v2.py](03b-dataset-v2.py), [simpleqa-sample.json](simpleqa-sample.json), [v2.env](v2.env) | v2 dataset (v1's 60 + SimpleQA 300, sha256-checked download, seeded sample) and v2 settings |
+| [11-report.py](11-report.py) | v2 breakdown: cost parts, latency, buckets, topics, repeatability, C2 behaviour, leaks |
+| [captures/v2/](captures/v2/README.md) | 38 Langfuse screens of v2 and 9 Exa / Brave dashboard screens |
 | [results/](results/) | summary, per-trace CSV, cost × accuracy figure |
 | [captures/](captures/) | 24 Langfuse screens and their captions |
 
@@ -223,8 +272,40 @@ Read 2026-12-13: [Exa pricing](https://exa.ai/pricing), [Exa search API](https:/
 trace를 남기고, LLM 토큰과 검색 요금에 모두 가격을 매기고, Experiments 화면에서 엔진별 결과를 나란히 보여 줍니다. 질문은
 하나입니다. **Exa가 일반 웹 검색보다 속도, 정확도, 비용 세 가지 모두에서 나은가?**
 
-**답 (2026-12-13, 아래 조건 기준): 셋 다는 아닙니다.** Exa highlights(A1)는 Claude 내장 웹 검색(C1)과 정확도가 같았고(0.981 대
-0.953, 유의한 차이 없음), **정답 1건당 비용은 44% 낮았습니다**(비율 0.56, 95% CI 0.50–0.62, 유의). 하지만 **문항당 0.26초
+### v2 (#140): 엔진 넷, 질문 360개, 더 싼 모델
+
+> **같은 스택에서 검증**, 2026-12-13: 실행 `v2`, trace 2,880개, 실패 0건. 채점, 통계, Langfuse 화면 38장, Exa·Brave 대시보드까지
+> 확인했습니다. 표를 모두 담은 전체 보고서: **[REPORT.md](REPORT.md#한국어)**.
+
+v2는 아래 v1의 약점을 고친 실행입니다. Brave(B1)를 Exa와 같은 클라이언트 루프에 붙여 엔진만 다른 비교를 만들고 클라이언트 도구 두 개를 서버 도구와 견줄 수 있게 했고,
+v1용으로 쓴 60문항 옆에 SimpleQA 300문항을 더했고, 2회 반복했고, Claude의 새 웹 검색 도구(C2, `web_search_20260318`, dynamic
+filtering)를 넣었고, 모든 arm을 `claude-haiku-5-5`로 돌렸습니다.
+
+| Arm | 정확도(95% CI) | 문항당 비용 | 정답당 비용 | 지연 p50 / p95 | 검색 요금 비중 |
+|---|---|---|---|---|---|
+| **A1** Exa highlights | **0.978**(0.964–0.986) | $0.00777 | $0.00795 | 3.4 s / 5.4 s | 92% |
+| **B1** Brave 스니펫 | 0.948(0.929–0.962) | **$0.00600** | **$0.00633** | **3.2 s** / 7.0 s | 93% |
+| **C1** 웹 검색 20250305 | 0.973(0.958–0.982) | $0.01203 | $0.01236 | 3.6 s / 5.7 s | 84% |
+| **C2** 웹 검색 20260318 | 0.901(0.877–0.920) | $0.01571 | $0.01744 | 4.9 s / 9.1 s | 81% |
+
+- **엔진(A1 대 B1, 같은 루프):** 정확도는 Exa가 높았고(+0.042, McNemar p = 0.0015), Brave가 더 싸고(Exa의 정답당 비용 1.26배)
+  0.23초 빨랐습니다. Brave가 놓친 문항은 스니펫에 잘 안 나오는 롱테일 숫자와 날짜였습니다.
+- **Exa 대 웹 검색 20250305:** 정확도 차이는 검출하지 못했습니다(갈린 문항 6 대 4, p = 0.75). Exa가 0.16초 빠르고 정답당 비용이
+  36% 낮았습니다.
+- **클라이언트 대 서버 도구(B1 대 C1, 엔진도 다름):** 클라이언트 도구가 0.38초 빠르고 정답당 비용이 절반이었지만 정확도는 낮았습니다(p = 0.007).
+- **도구 버전(C2 대 C1):** 이 워크로드에서는 세 가지 모두 나빴습니다. 정확도 −0.122, 지연 +1.16초, 비용 1.41배. dynamic filtering은
+  실행의 26%에서만 돌았고, 34%에는 빈 질의로 거절된 호출이 있었으며, 입력 토큰은 오히려 늘었습니다(문항당 25,234 대 15,669).
+- **모델 가격이 비용 구성을 바꿉니다:** 입력 100만 토큰당 $0.10이면 검색 1회 요금이 비용의 81–93%입니다(v1의 haiku-4-5에서는
+  44–60%). 그래서 1,000회당 검색 요금이 비용을 정합니다.
+- **점검:** Exa가 응답마다 돌려준 `costDollars` 합계 $5.166 = Langfuse $5.166. Brave 대시보드 808건 / $4.04 대 Langfuse 807건 /
+  $4.035(trace 없는 키 확인 1건). SimpleQA 미러 페이지가 2문항에서 Exa 결과에 섞였고, 두 문항을 빼도 결론은 같습니다.
+
+아래는 첫 실행인 v1입니다. v1의 "정확도가 같았다"는 표현은 고쳤습니다. 그 크기의 차이는 검출할 수 없는 설계였습니다.
+
+### v1 (#138)
+
+**v1의 답 (2026-12-13, 아래 조건 기준): 셋 다는 아닙니다.** Exa highlights(A1)와 Claude 내장 웹 검색(C1) 사이의 정확도 차이는
+검출하지 못했습니다(0.981 대 0.953. 갈린 문항이 3 대 1뿐이라 이 크기의 차이는 검출할 수 없음). A1은 **정답 1건당 비용이 44% 낮았습니다**(비율 0.56, 95% CI 0.50–0.62, 유의). 하지만 **문항당 0.26초
 느렸습니다**(문항별 차이의 중앙값, p = 0.021). 비용 차이는 대부분 토큰에서 나옵니다. C1은 문항당 입력 토큰이 13,891개였고
 A1은 4,870개였습니다. 지연 차이는 에이전트 루프에서 나옵니다. 클라이언트 쪽 검색 tool은 검색 뒤에 LLM을 한 번 더
 불러야 하고(문항당 2.11턴), 서버 쪽 tool은 호출 한 번으로 끝납니다.
@@ -241,7 +322,7 @@ A1은 4,870개였습니다. 지연 차이는 에이전트 루프에서 나옵니
 - 모든 arm이 같습니다: `claude-haiku-4-5`, `max_tokens` 1024, 문항당 검색 최대 3회, 같은 시스템 프롬프트(답 마지막에
   `ANSWER:`·`SOURCES:` 줄). `anthropic` 1.12.1에는 `temperature` 인자가 없어 API 기본 샘플링을 썼고, 3회 반복으로 평균을 냈습니다.
 - A1·A2는 모델에 클라이언트 tool `search(query)` 하나를 주고, C1은 벤더의 서버 쪽 tool을 씁니다.
-- 설계에는 **B1/B2(Brave Web Search, 스니펫 / + 페이지 fetch)**도 있었습니다. 코드는 남겼지만 Brave 키가 없어 돌리지 않았습니다.
+- 설계에는 **B1/B2(Brave Web Search, 스니펫 / + 페이지 fetch)**도 있었습니다. v1에서는 Brave 키가 없어 돌리지 않았고, **v2에서 B1을 돌렸습니다**.
   브라우저로 구글을 자동 검색하는 방식은 쓰지 않았습니다(봇 차단·CAPTCHA, 이용약관, 브라우저 렌더링 시간이 지연 비교를 흐림).
 - **워크로드:** Langfuse 데이터셋 `search-bench-v1`. 출처가 붙은 직접 작성 문항 60개, bucket당 15개입니다 — **F** 한 페이지로 확인되는
   롱테일 사실, **M** 두 출처를 합쳐야 하는 문항, **R** 2026년에 공개된 사실(모델 학습 이후), **K** 한국어 출처의 한국어 질문.
@@ -296,7 +377,7 @@ A1과 각 기준선의 대응 비교(문항 단위, 판정 규칙은 실행 전�
 - **2026년 사실은 검색 없이는 못 맞힙니다.** 검색 없는 A0는 R 문항 15개를 하나도 못 맞혔고, 검색 arm은 모두 다 맞혔습니다.
 - **검색 arm이 틀린 문항**은 대부분 출처끼리 값이 다른 문항이었습니다. 수스텐 고개 고도(정답 2,260m, 다른 페이지 2,224m),
   제머링 철도 고가교 수(남은 것 15개 대 16개), 완보동물 이름이 붙은 해(1776 대 1777), 첫 파리–루베 우승자의 출생지입니다.
-  이 4문항을 빼면 정확도는 A1 0.994, A2 1.000, C1 0.979이고, A1과 C1의 정확도 차이는 여전히 유의하지 않습니다(불일치 1 대 0).
+  이 4문항을 빼면 정확도는 A1 0.994, A2 1.000, C1 0.979이고, A1과 C1의 정확도 차이는 여전히 검출되지 않습니다(불일치 1 대 0).
 - **근거 품질**은 비슷합니다. `grounded`는 A1 0.917, A2 0.867, C1 0.906이고, `citation_valid`는 세 arm 모두 0.73–0.77입니다.
   인용한 페이지가 정답을 다른 표기로 적은 경우가 많아서, 이 값은 하한으로 봐야 합니다.
 
@@ -356,18 +437,19 @@ Langfuse는 바뀐 가격을 그 뒤에 들어온 observation에만 적용합니
 ### 실행 방법
 
 준비: 공유 스택, Python 3.10+, `_base/.env`의 `ANTHROPIC_API_KEY`와 `EXA_API_KEY`(`BRAVE_SEARCH_API_KEY`는 B1/B2에만 필요).
-위 가격 기준으로 채점까지 전체 실행에 약 $15가 듭니다. 명령은 [English](#run-it) 절과 같습니다.
+위 가격 기준으로 채점까지 전체 실행에 약 $15가 듭니다(v2는 약 $35). 명령은 v1·v2 모두 [English](#run-it) 절과 같습니다.
 
 `05-run.py`는 같은 `--run-id`로 다시 실행하면 중단된 곳부터 이어 갑니다. `results/raw/`(git-ignore)에는 `grounded` 채점용으로
 실행마다 받은 페이지 본문이 남습니다.
 
 ### 확인하지 않은 것
 
-- **Brave(B1/B2)와 직접 만든 검색 + 크롤링 파이프라인** — 키가 없어 돌리지 않았습니다. 이 결과의 "일반 검색"은 Claude 내장 웹 검색뿐입니다.
+- **페이지를 가져오는 Brave(B2)와 직접 만든 검색 + 크롤링 파이프라인** — 돌리지 않았습니다. v2는 Brave 스니펫(B1)만 돌렸습니다.
+  v2의 다른 한계는 [REPORT.md 13절](REPORT.md#13-확인하지-않은-것)에 있습니다.
 - **사람 채점.** 사람 표본은 없습니다. judge는 코드 채점과만 대조했습니다(98.3% 일치).
 - **모델 하나, 하루, 한 장소.** `claude-haiku-4-5`, 2026-12-13, 서울. 큰 모델은 검색 방식이 다를 수 있고, 절대 지연은 각 API까지의
   거리에 좌우됩니다.
-- **Exa의 다른 모드**(`deep`, `/answer`, 크롤링용 `/contents`)와 **C1의 다른 버전**(동적 필터링이 있는 `web_search_20260209`) — 돌리지 않았습니다.
+- **Exa의 다른 모드**(`deep`, `/answer`, 크롤링용 `/contents`)와 `web_search_20260209` — 돌리지 않았습니다(v2는 `web_search_20260318`을 돌림).
 - **청구서 기준 비용.** 요금은 2026-12-13의 공개 가격표와 Exa 응답별 비용입니다. Exa 실행이 무료 크레딧 안에서 끝나 청구서와는 대조하지 않았습니다.
 - **C1의 검색 지연**은 LLM 호출과 분리할 수 없고, C1의 `grounded`는 전체 페이지가 아니라 API가 돌려준 인용문으로 채점했습니다.
 

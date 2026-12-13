@@ -1,0 +1,4 @@
+# search-bench extras, on top of _base/v4/requirements.txt (latest on PyPI, 2026-12-13).
+trafilatura==2.4.0   # B2: main-text extraction from fetched pages
+scipy==1.18.1        # 09-stats.py: McNemar (binomial) and Wilcoxon tests
+matplotlib==3.11.2   # 09-stats.py: cost x accuracy figure

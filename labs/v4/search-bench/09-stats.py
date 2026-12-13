@@ -12,6 +12,15 @@ Verdict rule (fixed in DESIGN.md before the run), for Exa (A1) against each base
   "better on all" = all three favour A1 with p < 0.05 (cost: both tests). Otherwise: trade-off.
 
   python 09-stats.py --run-id main
+  python 09-stats.py --run-id v2 --exa A1 --baselines B1,C1,C2 --majority mean      # v2 (#140)
+  python 09-stats.py --run-id v2 --exa C2 --baselines C1 --majority mean --tag -c2  # tool versions
+  python 09-stats.py --run-id v2 --exa A1 --baselines B1,C1,C2 --majority mean --buckets S --tag -S
+  python 09-stats.py --run-id v2 ... --exclude-qids S-086,S-252 --tag -noleak     # leak sensitivity
+
+--majority strict (v1): a question counts as correct when judge_correct = 1 in more than half
+of its repetitions. --majority mean (v2, 2 repetitions): when its mean judge_correct is above 0.5.
+The accuracy row also reports a Wilcoxon test on the per-question mean judge_correct, which needs
+no such cut.
 """
 import argparse
 import math
@@ -80,7 +89,12 @@ def main() -> None:
     ap.add_argument("--run-id", default="main")
     ap.add_argument("--exa", default="A1")
     ap.add_argument("--baselines", default="C1,A0")
+    ap.add_argument("--majority", choices=["strict", "mean"], default="strict")
+    ap.add_argument("--tag", default="", help="suffix for the output file names")
+    ap.add_argument("--buckets", default="", help="keep only these buckets, e.g. S or R,K,M,F")
+    ap.add_argument("--exclude-qids", default="", help="drop these questions, e.g. a leak sensitivity check")
     a = ap.parse_args()
+    out_id = a.run_id + a.tag
 
     rows = ch(PER_TRACE.format(run=a.run_id))
     sc = defaultdict(dict)
@@ -99,12 +113,18 @@ def main() -> None:
         r["cite"] = s.get("citation_valid")
         r["grounded"] = s.get("grounded")
     rows = [r for r in rows if r["judge"] is not None]
+    if a.buckets:
+        rows = [r for r in rows if r["bucket"] in a.buckets.split(",")]
+    if a.exclude_qids:
+        rows = [r for r in rows if r["qid"] not in a.exclude_qids.split(",")]
     arms = [x for x in ARMS if any(r["arm"] == x for r in rows)]
     by_arm = {x: [r for r in rows if r["arm"] == x] for x in arms}
 
     L = []
     w = L.append
     w(f"# search-bench results — run `{a.run_id}`\n")
+    if a.buckets or a.exclude_qids:
+        w(f"Subset: buckets {a.buckets or 'all'}; excluded questions {a.exclude_qids or 'none'}.\n")
     w(f"Generated {date.today().isoformat()} by `09-stats.py` from Langfuse's ClickHouse tables. "
       f"Answer model `{MODEL}`, judge `{JUDGE_MODEL}`. Accuracy = mean `judge_correct` (0 / 0.5 / 1) "
       "over runs; cost = Langfuse-priced LLM tokens + search fees (02-models.py prices).\n")
@@ -168,15 +188,19 @@ def main() -> None:
         return d
 
     w("\n## Paired tests and verdict\n")
-    w(f"Exa arm `{a.exa}` against each baseline; per-question pairs (questions present in both arms).\n")
-    w("| Baseline | Accuracy Δ (majority) | McNemar p | e2e Δ (median of per-q diff) | Wilcoxon p | Cost/q Δ | Wilcoxon p | Cost/correct ratio (95% CI) | Verdict |")
-    w("|---|---|---|---|---|---|---|---|---|")
+    w(f"Test arm `{a.exa}` against each baseline; per-question pairs (questions present in both arms); "
+      f"majority rule `{a.majority}`.\n")
+    w("| Baseline | Accuracy Δ (majority) | McNemar p | Score Δ (mean judge) | Wilcoxon p | e2e Δ (median of per-q diff) | Wilcoxon p | Cost/q Δ | Wilcoxon p | Cost/correct ratio (95% CI) | Verdict |")
+    w("|---|---|---|---|---|---|---|---|---|---|---|")
     verdicts = []
     ex = per_q(a.exa) if a.exa in by_arm else {}
     for b in [x for x in a.baselines.split(",") if x in by_arm and ex]:
         bq = per_q(b)
         qs = sorted(set(ex) & set(bq))
-        maj = lambda R: int(sum(1 for r in R if r["judge"] >= 1) * 2 > len(R))  # noqa: E731
+        if a.majority == "strict":
+            maj = lambda R: int(sum(1 for r in R if r["judge"] >= 1) * 2 > len(R))  # noqa: E731
+        else:
+            maj = lambda R: int(sum(r["judge"] for r in R) / len(R) > 0.5)  # noqa: E731
         ea, ba = [maj(ex[q]) for q in qs], [maj(bq[q]) for q in qs]
         b10 = sum(1 for e, f in zip(ea, ba) if e and not f)
         b01 = sum(1 for e, f in zip(ea, ba) if f and not e)
@@ -184,6 +208,8 @@ def main() -> None:
         mean = lambda R, k: sum(r[k] for r in R) / len(R)  # noqa: E731
         dl = [mean(ex[q], "e2e_ms") - mean(bq[q], "e2e_ms") for q in qs]
         dc = [mean(ex[q], "usd") - mean(bq[q], "usd") for q in qs]
+        dj = [mean(ex[q], "judge") - mean(bq[q], "judge") for q in qs]
+        p_judge = wilcoxon(dj).pvalue if any(dj) else 1.0
         p_lat = wilcoxon(dl).pvalue if any(dl) else 1.0
         p_cost = wilcoxon(dc).pvalue if any(dc) else 1.0
         # cost per correct: bootstrap over questions
@@ -208,6 +234,7 @@ def main() -> None:
                    + " (p < 0.05)")
         verdicts.append((b, verdict))
         w(f"| {b} {ARMS[b]} | {(sum(ea)-sum(ba))/len(qs):+.3f} ({b10} vs {b01} discordant) | {p_acc:.3g} | "
+          f"{sum(dj)/len(dj):+.3f} | {p_judge:.3g} | "
           f"{pct(dl, .5)/1000:+.2f} s | {p_lat:.3g} | {pct(dc, .5):+.5f} $ | {p_cost:.3g} | "
           f"{point:.2f} ({lo:.2f}–{hi:.2f}) | {verdict} |")
 
@@ -220,12 +247,12 @@ def main() -> None:
     cols = ["trace_id", "qid", "bucket", "arm", "rep", "judge", "code", "cite", "grounded", "e2e_ms",
             "llm_ms", "search_ms", "llm_usd", "search_usd", "usd", "in_tok", "out_tok",
             "billed_searches", "turns", "errors"]
-    with open(os.path.join(HERE, "results", f"runs-{a.run_id}.csv"), "w", newline="") as fh:
+    with open(os.path.join(HERE, "results", f"runs-{out_id}.csv"), "w", newline="") as fh:
         wr = csv.writer(fh)
         wr.writerow(cols)
         for r in sorted(rows, key=lambda r: (r["qid"], r["arm"], r["rep"])):
             wr.writerow([r[c] if not isinstance(r[c], float) else round(r[c], 6) for c in cols])
-    out = os.path.join(HERE, "results", f"summary-{a.run_id}.md")
+    out = os.path.join(HERE, "results", f"summary-{out_id}.md")
     with open(out, "w") as fh:
         fh.write("\n".join(L) + "\n")
     print("\n".join(L))
@@ -245,8 +272,8 @@ def main() -> None:
         ax.set_title(f"search-bench, run {a.run_id}: cost vs accuracy")
         ax.grid(alpha=.3)
         fig.tight_layout()
-        fig.savefig(os.path.join(HERE, "results", f"pareto-{a.run_id}.png"))
-        print("figure: results/pareto-%s.png" % a.run_id)
+        fig.savefig(os.path.join(HERE, "results", f"pareto-{out_id}.png"))
+        print("figure: results/pareto-%s.png" % out_id)
     except ImportError:
         pass
 

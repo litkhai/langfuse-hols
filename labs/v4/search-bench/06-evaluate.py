@@ -4,7 +4,7 @@
   correct         code    ANSWER line vs answer + aliases (numbers within tolerance)
   judge_correct   LLM     judge model sees question, reference answer, the answer; not the arm
   citation_valid  code    share of cited URLs that load (HTTP < 400) and contain the answer
-  grounded        LLM     is the answer supported by what this run's search returned (A1-C1)
+  grounded        LLM     is the answer supported by what this run's search returned (all search arms)
 
 Judge calls are traced too (trace name search-bench-judge, no arm tag), so evaluation cost is
 visible in Langfuse but stays out of the per-arm numbers. Results are cached in
@@ -19,11 +19,14 @@ import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
-from lablib import (HERE, JUDGE_MODEL, MODEL, anthropic_client, code_correct, fetch_extract,
+from lablib import (DATASET, HERE, JUDGE_MODEL, MODEL, anthropic_client, code_correct, fetch_extract,
                     langfuse, norm, _usage)
 
 RAW = os.path.join(HERE, "results", "raw")
 EVIDENCE_CHARS = 12000
+# The grounded judge stays claude-haiku-4-5 in v1 and v2 (v2 answers with claude-haiku-5-5, which
+# thinks by default and could spend the 150-token judge budget before writing the verdict).
+GROUNDED_MODEL = os.environ.get("SB_GROUNDED_MODEL", "claude-haiku-4-5")
 _lock = threading.Lock()
 _page_cache: dict = {}
 
@@ -91,7 +94,7 @@ def score_one(lf, rec: dict, exp: dict, question: str) -> dict:
         ev = "\n---\n".join(f"[{e['url']}]\n{e['content']}" for e in rec.get("evidence") or [])
         if ev.strip():
             out["grounded"], out["grounded_reason"] = ask(
-                lf, "grounded", MODEL, GROUNDED.format(ev=ev[:EVIDENCE_CHARS], ans=rec["answer"]), meta)
+                lf, "grounded", GROUNDED_MODEL, GROUNDED.format(ev=ev[:EVIDENCE_CHARS], ans=rec["answer"]), meta)
         else:
             out["grounded"], out["grounded_reason"] = 0.0, "no evidence retrieved"
     return out
@@ -103,7 +106,7 @@ def main() -> None:
     ap.add_argument("--concurrency", type=int, default=6)
     a = ap.parse_args()
     lf = langfuse()
-    items = {it.metadata["qid"]: it for it in lf.get_dataset("search-bench-v1").items}
+    items = {it.metadata["qid"]: it for it in lf.get_dataset(DATASET).items}
     runs = [json.loads(l) for l in open(os.path.join(RAW, f"{a.run_id}.jsonl"))]
     runs = [r for r in runs if not r.get("fatal")]
     sp = os.path.join(RAW, f"{a.run_id}.scores.jsonl")

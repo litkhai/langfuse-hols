@@ -21,9 +21,7 @@ import time
 from contextlib import nullcontext
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from lablib import ARMS, DEFAULT_ARMS, HERE, have_keys, langfuse, run_agent
-
-DATASET = "search-bench-v1"
+from lablib import ARMS, DATASET, DEFAULT_ARMS, HERE, MODEL, have_keys, langfuse, run_agent
 RAW = os.path.join(HERE, "results", "raw")
 _lock = threading.Lock()
 
@@ -133,7 +131,7 @@ def one(lf, it, arm: str, rep: int, run_id: str) -> dict:
     run_name = f"sb-{run_id}-{arm}-r{rep}"
     with propagate_attributes(tags=tags, trace_name="search-bench",
                               metadata={"qid": qid, "arm": arm, "engine": ARMS[arm],
-                                        "rep": str(rep), "run_id": run_id}):
+                                        "rep": str(rep), "run_id": run_id, "model": MODEL}):
         with lf.start_as_current_observation(name="search-bench", as_type="agent",
                                              input={"question": it.input["question"]}) as root:
             rec["trace_id"], rec["observation_id"] = root.trace_id, root.id

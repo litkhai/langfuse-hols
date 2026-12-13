@@ -216,6 +216,15 @@ def main() -> None:
         w(f"- `{a.exa}` ({ARMS[a.exa]}) vs `{b}` ({ARMS[b]}): **{v}**.")
 
     os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
+    import csv
+    cols = ["trace_id", "qid", "bucket", "arm", "rep", "judge", "code", "cite", "grounded", "e2e_ms",
+            "llm_ms", "search_ms", "llm_usd", "search_usd", "usd", "in_tok", "out_tok",
+            "billed_searches", "turns", "errors"]
+    with open(os.path.join(HERE, "results", f"runs-{a.run_id}.csv"), "w", newline="") as fh:
+        wr = csv.writer(fh)
+        wr.writerow(cols)
+        for r in sorted(rows, key=lambda r: (r["qid"], r["arm"], r["rep"])):
+            wr.writerow([r[c] if not isinstance(r[c], float) else round(r[c], 6) for c in cols])
     out = os.path.join(HERE, "results", f"summary-{a.run_id}.md")
     with open(out, "w") as fh:
         fh.write("\n".join(L) + "\n")

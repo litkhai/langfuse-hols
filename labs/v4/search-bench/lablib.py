@@ -70,8 +70,10 @@ ENGINE_KEY = {"A1": "EXA_API_KEY", "A2": "EXA_API_KEY", "B1": "BRAVE_SEARCH_API_
 # Fee models registered by 02-models.py. Prices: public pricing pages, read 2026-12-13
 # (README "Sources"). usage key -> USD per unit.
 FEE_MODELS = {
-    # Exa /search auto/fast: $7 / 1k requests (up to 10 results); contents $1 / 1k pages per content type
-    "exa-search-auto": {"requests": 0.007, "pages": 0.001},
+    # Exa /search auto: $7 / 1k requests (up to 10 results). The pricing page lists contents at
+    # $1 / 1k pages, but /search with 5 results + highlights or text reported costDollars.total
+    # 0.007 ({"search": {"neural": 0.007}}) in the probe (2026-12-13), so pages are counted, not priced.
+    "exa-search-auto": {"requests": 0.007},
     # Brave Search plan: $5.00 per 1,000 requests
     "brave-web-search": {"requests": 0.005},
     # Anthropic web search: $10 per 1,000 searches (result tokens are billed as input tokens)

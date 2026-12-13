@@ -15,7 +15,7 @@ import time
 
 from lablib import ARMS, have_keys, langfuse, lf_api, ch, run_agent
 
-Q = "Search the web: how many years passed between the initial release of htop and the initial release of the Mosh mobile shell?"
+Q = "In which year was the Museum of Bad Art (MOBA) in Massachusetts officially founded? Search the web."
 
 
 def part1() -> None:

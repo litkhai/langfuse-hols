@@ -206,7 +206,7 @@ labs/v4/search-bench/
 ├── 04-probe.py            # arm별 1회 실행 → 비용이 trace에 잡히는 방식 확정(§5.3), 응답 필드 기록
 ├── 05-run.py              # --arms A0,A1,... --reps 3 --concurrency 2, 무작위 교차 실행
 ├── 06-evaluate.py         # correct / citation_valid (code) + judge_correct / grounded (LLM)
-├── 07-annotate.py         # 10% 표본을 annotation queue에 넣기
+├── 07-annotate.py         # 10% 표본을 annotation queue에 넣기 — (구현) 만들지 않음: 사람 채점 없이 judge를 코드 채점과 대조(98.3% 일치)
 ├── 08-compare.sql         # §6의 요약 쿼리들
 ├── 09-stats.py            # paired 검정, 부트스트랩, Pareto 그림 → results/summary.md
 ├── 10-captures.mjs        # Langfuse 화면 캡처 (dataset run 비교, 대시보드, trace)

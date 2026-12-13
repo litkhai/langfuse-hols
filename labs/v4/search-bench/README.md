@@ -113,7 +113,7 @@ What explains it:
   metadata). Summed over the run: A1 $1.652 reported by Exa = $1.652 priced by Langfuse; A2 $1.631 = $1.631.
   C1's fee is `usage.server_tool_use.web_search_requests` × $0.01 (209 billed searches, $2.09).
 - **What the whole lab spent** (Langfuse-priced, 2026-12-13): the 720-trace run $11.44, its scoring $2.42; with the probes,
-  the smoke test and a stopped first attempt the project total was $15.32 (screen 01).
+  the smoke test and a stopped first attempt the project total was $15.31 (screen 01).
 - All tables come from Langfuse's ClickHouse tables (`events_core`, `scores`) through [08-compare.sql](08-compare.sql) and
   [09-stats.py](09-stats.py), so every number can be followed back to observations in the UI.
 
@@ -310,7 +310,7 @@ A1과 각 기준선의 대응 비교(문항 단위, 판정 규칙은 실행 전�
   실행 전체 합계: A1은 Exa 보고 $1.652 = Langfuse 계산 $1.652, A2는 $1.631 = $1.631. C1 요금은
   `usage.server_tool_use.web_search_requests` × $0.01입니다(과금 검색 209회, $2.09).
 - **랩 전체가 쓴 비용**(Langfuse 계산, 2026-12-13): trace 720개 실행 $11.44, 그 채점 $2.42. probe, 스모크 테스트, 중간에 멈춘 첫 시도까지
-  합친 프로젝트 합계는 $15.32입니다(화면 01).
+  합친 프로젝트 합계는 $15.31입니다(화면 01).
 - 표는 모두 Langfuse의 ClickHouse 테이블(`events_core`, `scores`)에서 [08-compare.sql](08-compare.sql)과 [09-stats.py](09-stats.py)로 뽑았습니다.
   그래서 숫자 하나하나를 UI의 observation까지 따라갈 수 있습니다.
 

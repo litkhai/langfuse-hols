@@ -9,7 +9,7 @@ arms up question by question.
 Local record: results/raw/<run_id>.jsonl (git-ignored: it holds page text from the web). A
 re-run with the same --run-id skips jobs already recorded, so an interrupted run resumes.
 
-  python 05-run.py --run-id main --arms A0,A1,A2,B1,B2,C1 --reps 3 --concurrency 3
+  python 05-run.py --run-id main --reps 3 --concurrency 3      # arms A0,A1,A2,C1
   python 05-run.py --run-id warmup --limit 5 --reps 1      # warm-up, excluded from analysis
 """
 import argparse
@@ -20,7 +20,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from lablib import ARMS, HERE, have_keys, langfuse, run_agent
+from lablib import ARMS, DEFAULT_ARMS, HERE, have_keys, langfuse, run_agent
 
 DATASET = "search-bench-v1"
 RAW = os.path.join(HERE, "results", "raw")
@@ -30,7 +30,7 @@ _lock = threading.Lock()
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-id", required=True)
-    ap.add_argument("--arms", default=",".join(ARMS))
+    ap.add_argument("--arms", default=",".join(DEFAULT_ARMS))
     ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--concurrency", type=int, default=3)
     ap.add_argument("--limit", type=int, default=0, help="first N questions only")

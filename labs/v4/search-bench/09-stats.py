@@ -4,7 +4,8 @@
 Reads Langfuse's ClickHouse tables (the 08-compare.sql per-trace query + scores), so every
 number in results/summary.md can be traced back to observations in Langfuse.
 
-Verdict rule (fixed in DESIGN.md before the run), for Exa (A1) against each baseline (B2, C1):
+Verdict rule (fixed in DESIGN.md before the run), for Exa (A1) against each baseline
+(C1 general web search; A0 closed-book for what search adds; B2 only if it was run):
   accuracy  question-level majority correct (judge_correct = 1 in >= 2 of 3 reps), exact McNemar
   latency   per-question mean e2e ms, Wilcoxon signed-rank
   cost      per-question mean USD, Wilcoxon signed-rank; cost per correct answer, bootstrap 95% CI
@@ -78,7 +79,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-id", default="main")
     ap.add_argument("--exa", default="A1")
-    ap.add_argument("--baselines", default="B2,C1")
+    ap.add_argument("--baselines", default="C1,A0")
     a = ap.parse_args()
 
     rows = ch(PER_TRACE.format(run=a.run_id))

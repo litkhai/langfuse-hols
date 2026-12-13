@@ -61,6 +61,9 @@ ARMS = {
     "B2": "brave-fetch",
     "C1": "claude-web",
 }
+# Arms of the measured run (2026-12-13): no Brave key, so B1/B2 stay in the code but are not
+# run; C1 is the general-web-search baseline (README "Why no B arms").
+DEFAULT_ARMS = ["A0", "A1", "A2", "C1"]
 ENGINE_KEY = {"A1": "EXA_API_KEY", "A2": "EXA_API_KEY", "B1": "BRAVE_SEARCH_API_KEY",
               "B2": "BRAVE_SEARCH_API_KEY"}
 

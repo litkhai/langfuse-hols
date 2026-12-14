@@ -6,7 +6,8 @@
 # versions the langfuse 2.2.1 chart README lists. Secrets are generated here and never printed; the
 # Enterprise licence key is copied from _base/.env when present (EE features on, as on the AKS values).
 #
-# CHART_VERSION=2.3.2 (default 2.2.1): the blob-init pod uses that chart's Langfuse image (4.88.0; 2.2.1 → 4.70.1).
+# CHART_VERSION=2.3.2 or 2.4.0 (default 2.2.1): the blob-init pod uses that chart's Langfuse image
+# (2.2.1 → 4.70.1, 2.3.2 → 4.88.0, 2.4.0 → 4.94.0).
 #
 # PRIVATE_REGISTRY=1 (after 05-private-registry.sh): both charts, their images, the stand-ins and the
 # blob-init pod come from the private registry, with its pull Secret; nothing from a public registry.
@@ -16,7 +17,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 for c in kind kubectl helm openssl; do command -v "$c" >/dev/null || { echo "✗ please install $c"; exit 1; }; done
 K="kubectl --context kind-langfuse-k8s"
 CHART_VERSION="${CHART_VERSION:-2.2.1}"
-case "$CHART_VERSION" in 2.2.1) LF_TAG=4.70.1 ;; 2.3.2) LF_TAG=4.88.0 ;; *) LF_TAG="${LANGFUSE_TAG:?set LANGFUSE_TAG to the chart appVersion}" ;; esac
+case "$CHART_VERSION" in 2.2.1) LF_TAG=4.70.1 ;; 2.3.2) LF_TAG=4.88.0 ;; 2.4.0) LF_TAG=4.94.0 ;; *) LF_TAG="${LANGFUSE_TAG:?set LANGFUSE_TAG to the chart appVersion}" ;; esac
 LF_TAG="${LANGFUSE_TAG:-$LF_TAG}"
 CM_CHART=oci://quay.io/jetstack/charts/cert-manager; OP_CHART=oci://ghcr.io/clickhouse/clickhouse-operator-helm
 CM_SET=(); OP_SET=(); PFX=""

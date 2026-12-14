@@ -1,0 +1,40 @@
+════ 1. kind cluster (control plane, 1 app worker, 3 tainted clickhouse workers) ════
+Creating cluster "langfuse-k8s" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦 📦 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 📦 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 13s 💚
+Set kubectl context to "kind-langfuse-k8s"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-langfuse-k8s
+
+Have a nice day! 👋
+  langfuse-k8s-control-plane -
+  langfuse-k8s-worker app
+  langfuse-k8s-worker2 clickhouse
+  langfuse-k8s-worker3 clickhouse
+  langfuse-k8s-worker4 clickhouse
+════ 2. cert-manager v1.20.2 and clickhouse-operator 0.0.8 ════
+  CRDs established
+════ 3. Stand-ins for Azure Postgres, Redis and Blob (namespace standins) ════
+  postgres, redis, azurite ready
+  container langfuse created: true (false = it already existed)
+════ 4. The `langfuse` Secret (the keys values-base.yaml reads) ════
+  secret langfuse: azure-storage-key clickhouse-password encryption-key init-public-key init-secret-key init-user-password license-key nextauth-secret postgresql-password redis-password salt
+
+✅ cluster ready. Next: ./02-install.sh
+CHART_VERSION=2.4.0 ./01-kind-up.sh  6.46s user 5.37s system 6% cpu 3:00.04 total

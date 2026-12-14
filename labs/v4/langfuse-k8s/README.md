@@ -10,6 +10,8 @@
 
 **2026-12-03:** chart **langfuse 2.3.2** (Langfuse 4.88.0) installed the same way, with every image delivered as a file and pushed from a jump host with no internet. 03-checks.sh passed 19, 06-private-registry-checks.sh 7. Digests survive `docker save`/`load` only when both Dockers use the containerd image store, and skopeo `oci-archive` keeps them only with `--preserve-digests` ([Images delivered as files](#images-delivered-as-files)).
 
+**2026-12-14:** chart **langfuse 2.4.0** (Langfuse 4.94.0) installed from the public registries with the same values and pins (ClickHouse 26.8.36.3, clickhouse-operator 0.0.8, cert-manager v1.20.2; kind 0.33.0, Kubernetes v1.37.0, Docker 29.10.1 with 12 CPU / 16 GiB, arm64 nodes). The staged first install took 3 min 28 s. 03-checks.sh passed 19, [08-backup-restore.sh](08-backup-restore.sh) restored 1,303 rows on all 3 replicas, and 03-checks.sh passed 19 again on the restored database. Against 2.3.2 the render differs only in the Langfuse tag and in `automountServiceAccountToken: false` on web, worker and their service account. **Not run on 2.4.0:** the private registry (05, 06), images delivered as files (07), the dev-size install and AKS ([results/chart-2.4.0/](results/chart-2.4.0/run.md)).
+
 **Run on AKS on 2026-12-03** (later, chart 2.3.2): `values-base.yaml` + `values-aks.yaml` on a private AKS cluster with Azure Database for PostgreSQL, Azure Managed Redis and Blob over private endpoints, every image from ACR after a delivery as files; 29 of 29 checks. It changed the app pool to 3 × 8 vCPU and the first-install wait ([langfuse-aks](../langfuse-aks/README.md)). EKS and GKE remain render-only.
 
 AKS, EKS and GKE differ only in a few places: the storage class, the ingress, the managed Postgres, Redis and object storage, and how pods get cloud credentials. So the sizing lives in one file and each cloud adds a short one:
@@ -366,6 +368,7 @@ RESTORE DATABASE default ON CLUSTER 'default' FROM AzureBlobStorage(azbk, blob_p
 | `05`, `06` | private registry: registry, mirror, locked nodes, pull controls; checks that nothing came from elsewhere |
 | `07` · [private-registry-images-2.3.2.txt](private-registry-images-2.3.2.txt) | images delivered as files (2026-12-03): export five ways, receive on a jump host with no internet, digest comparison (`OFFLINE_FILES=1 ./05-private-registry.sh`); the chart 2.3.2 image list |
 | [results/offline-files/](results/offline-files/steps.md) | that run's step log, screenshots, logs and digest tables |
+| [private-registry-images-2.4.0.txt](private-registry-images-2.4.0.txt) · [results/chart-2.4.0/](results/chart-2.4.0/run.md) | the chart 2.4.0 image list (rendered; not mirrored or delivered as files) and the 2026-12-14 install, checks and backup run on 2.4.0 |
 | `08` · [values-dev.yaml](values-dev.yaml) | ClickHouse BACKUP / incremental / RESTORE to Azure Blob (2026-12-10); the smallest dev-network install |
 | [results/blob-backup/](results/blob-backup/) | those runs' logs and the dev usage samples |
 
@@ -376,6 +379,8 @@ RESTORE DATABASE default ON CLUSTER 'default' FROM AzureBlobStorage(azbk, blob_p
 **2026-11-04에 처음부터 끝까지 검증**했습니다. 공식 차트 **langfuse 2.2.1**(Langfuse 4.70.1, ClickHouse 26.8.36.3), clickhouse-operator 0.0.8, cert-manager v1.20.2 기준입니다. kind 클러스터를 지우고 첫 설치를 단계로 나눠 진행했습니다(kind 0.33.0, Kubernetes v1.37.0, Docker 29.9.2에 12 CPU / 16 GiB). [03-checks.sh](03-checks.sh)는 `values-base.yaml` + kind overlay로 확인 19개, [04-render-clouds.sh](04-render-clouds.sh)는 `values-base.yaml` + 클라우드 파일마다 14개씩 모두 42개를 통과했습니다. 2026-11-03에는 일부러 넣은 결함(ClickHouse replica 3 → 2)을 렌더 검사가 잡았습니다. **AKS, EKS, GKE와 그 관리형 서비스에서는 실행하지 않았습니다**(비용 없음). 클라우드 파일마다 렌더링해서 실제 Kubernetes API로 검증했습니다. 같은 날, 로그인이 필요한 사설 레지스트리에서만 받고 노드는 공개 레지스트리에 닿지 못하게 한 설치도 진행했습니다([아래](#사설-레지스트리에서-설치-aks--acr을-쓰는-규제-업종-고객)).
 
 **2026-12-03:** 차트 **langfuse 2.3.2**(Langfuse 4.88.0)를 같은 방식으로 설치했습니다. 이번에는 모든 이미지를 파일로 전달해 인터넷이 없는 점프 호스트에서 push했습니다. 03-checks.sh는 19개, 06-private-registry-checks.sh는 7개를 통과했습니다. `docker save`/`load`는 양쪽 Docker가 모두 containerd image store를 쓸 때만 digest가 유지되고, skopeo `oci-archive`는 `--preserve-digests`를 줄 때만 유지됩니다([파일로 전달한 이미지](#파일로-전달한-이미지)).
+
+**2026-12-14:** 차트 **langfuse 2.4.0**(Langfuse 4.94.0)을 같은 값과 같은 버전 고정으로 공개 레지스트리에서 설치했습니다(ClickHouse 26.8.36.3, clickhouse-operator 0.0.8, cert-manager v1.20.2, kind 0.33.0, Kubernetes v1.37.0, Docker 29.10.1에 12 CPU / 16 GiB, arm64 노드). 단계로 나눈 첫 설치는 3분 28초 걸렸습니다. 03-checks.sh는 19개를 통과했고, [08-backup-restore.sh](08-backup-restore.sh)는 replica 3개 모두에 1,303건을 복원했으며, 복원한 데이터베이스에서 03-checks.sh가 다시 19개를 통과했습니다. 2.3.2와 비교하면 렌더링 결과는 Langfuse tag와, web·worker 및 그 service account의 `automountServiceAccountToken: false`만 다릅니다. **2.4.0으로 실행하지 않은 것:** 사설 레지스트리(05, 06), 파일로 전달한 이미지(07), 개발망 크기 설치, AKS([results/chart-2.4.0/](results/chart-2.4.0/run.md)).
 
 **2026-12-03에 AKS에서 실행**했습니다(이후, 차트 2.3.2). 사설 AKS 클러스터에 `values-base.yaml` + `values-aks.yaml`을 쓰고, Azure Database for PostgreSQL, Azure Managed Redis, Blob은 private endpoint로 연결했습니다. 이미지는 모두 파일로 반입해 ACR에서 받았고, 확인 29개를 통과했습니다. 이 실행으로 app 풀을 8 vCPU × 3대로 바꾸고 첫 설치의 대기 조건을 고쳤습니다([langfuse-aks](../langfuse-aks/README.md)). EKS와 GKE는 여전히 렌더 검증만 했습니다.
 
@@ -733,5 +738,6 @@ RESTORE DATABASE default ON CLUSTER 'default' FROM AzureBlobStorage(azbk, blob_p
 | `05`, `06` | 사설 레지스트리: 레지스트리, 미러링, 잠근 노드, pull 대조 실험, 다른 곳에서 받은 것이 없는지 확인 |
 | `07` · [private-registry-images-2.3.2.txt](private-registry-images-2.3.2.txt) | 파일로 전달한 이미지(2026-12-03): 다섯 가지 방법으로 내보내기, 인터넷 없는 점프 호스트에서 받기, digest 비교(`OFFLINE_FILES=1 ./05-private-registry.sh`). 차트 2.3.2의 이미지 목록 |
 | [results/offline-files/](results/offline-files/steps.md) | 그 실행의 단계 기록, 스크린샷, 로그, digest 표 |
+| [private-registry-images-2.4.0.txt](private-registry-images-2.4.0.txt) · [results/chart-2.4.0/](results/chart-2.4.0/run.md) | 차트 2.4.0의 이미지 목록(렌더링 기준, 미러링·파일 전달은 하지 않음)과 2026-12-14의 2.4.0 설치·확인·백업 실행 |
 | `08` · [values-dev.yaml](values-dev.yaml) | Azure Blob으로 ClickHouse BACKUP·증분·RESTORE(2026-12-10), 개발망 최소 설치 |
 | [results/blob-backup/](results/blob-backup/) | 그 실행의 로그와 개발 구성 사용량 |

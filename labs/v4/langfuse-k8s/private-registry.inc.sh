@@ -10,6 +10,6 @@ PR_NAMESPACES="cert-manager clickhouse-operator standins langfuse pull-controls"
 STATE="$HERE/.private-registry"       # CA, server cert, htpasswd, docker config, mirror log (gitignored)
 CA_FILE="$STATE/ca/ca.crt"
 export HELM_REGISTRY_CONFIG="$STATE/helm-registry.json"
-CHART_VERSION="${CHART_VERSION:-2.2.1}"  # langfuse chart: 2.2.1 measured 2026-11-04 (crane), 2.3.2 2026-12-03 (files, 07)
+CHART_VERSION="${CHART_VERSION:-2.2.1}"  # langfuse chart: 2.2.1 measured 2026-11-04 (crane), 2.3.2 2026-12-03 (files, 07); 2.4.0 list only, not mirrored
 # the images and charts of that chart version (private-registry-images.txt is the 2.2.1 list)
 IMAGES="${IMAGES:-$HERE/private-registry-images$([ "$CHART_VERSION" = 2.2.1 ] || echo "-$CHART_VERSION").txt}"

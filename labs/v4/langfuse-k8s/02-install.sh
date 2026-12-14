@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 02-install.sh — install the langfuse chart (2.2.1; CHART_VERSION=2.3.2 for 2.3.2) with values-base.yaml and the kind overlay.
+# 02-install.sh — install the langfuse chart (2.2.1 by default; CHART_VERSION=2.3.2 or 2.4.0) with values-base.yaml and the kind overlay.
 #
 # A FIRST install is staged; the same three steps apply on AKS, EKS and GKE:
 #   1. data stores only (web and worker at 0): wait until KeeperCluster and ClickHouseCluster are Ready

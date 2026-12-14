@@ -1,0 +1,29 @@
+# private-registry-images-2.4.0.txt — every image this lab pulls with chart langfuse 2.4.0, and the charts.
+# Picked by CHART_VERSION=2.4.0 (private-registry.inc.sh). The 2.3.2 and 2.2.1 lists are kept as measured.
+#
+# How the list was made (2026-12-14): `helm template` of langfuse 2.4.0 (values-base.yaml + values-kind.yaml,
+# --set clickhouse.crdCheck=false), diffed against the 2.3.2 render: only the Langfuse tag moves
+# (4.88.0 → 4.94.0, the chart's appVersion) and automountServiceAccountToken turns false on the web and
+# worker pods and their service account. Still no hooks and no init containers; the AI gateway is off by
+# default and not listed. cert-manager v1.20.2 and clickhouse-operator-helm 0.0.8 are unchanged (the pins
+# of 01-kind-up.sh). The public-registry install with this list's Langfuse images ran on 2026-12-14
+# (results/chart-2.4.0); the private-registry and file-delivery paths were NOT run with this list.
+#
+# kind   source reference                                              used by
+image    docker.langfuse.com/langfuse/langfuse:4.94.0                  langfuse-web (chart); blob-init pod (01-kind-up.sh)
+image    docker.langfuse.com/langfuse/langfuse-worker:4.94.0           langfuse-worker (chart)
+image    docker.io/clickhouse/clickhouse-server:26.8.36.3              ClickHouseCluster CR (chart) → operator → StatefulSets
+image    docker.io/clickhouse/clickhouse-keeper:26.8.36.3              KeeperCluster CR (chart) → operator → StatefulSets
+image    ghcr.io/clickhouse/clickhouse-operator:v0.0.8                 clickhouse-operator chart
+image    quay.io/jetstack/cert-manager-controller:v1.20.2              cert-manager chart
+image    quay.io/jetstack/cert-manager-webhook:v1.20.2                 cert-manager chart
+image    quay.io/jetstack/cert-manager-cainjector:v1.20.2              cert-manager chart
+image    quay.io/jetstack/cert-manager-startupapicheck:v1.20.2         cert-manager chart, post-install hook Job
+image    quay.io/jetstack/cert-manager-acmesolver:v1.20.2              cert-manager controller argument (pulled only for ACME HTTP-01)
+image    docker.io/postgres:17.11                                      stand-in (standins.yaml)
+image    docker.io/redis:7.2.16                                        stand-in (standins.yaml)
+image    mcr.microsoft.com/azure-storage/azurite:3.37.0                stand-in (standins.yaml)
+image    docker.io/library/busybox:1.37.0                              pull controls in 05-private-registry.sh only
+chart    oci://quay.io/jetstack/charts/cert-manager:v1.20.2            01-kind-up.sh
+chart    oci://ghcr.io/clickhouse/clickhouse-operator-helm:0.0.8       01-kind-up.sh
+chart    https://langfuse.github.io/langfuse-k8s langfuse:2.4.0        02-install.sh (helm repo → pushed as oci://<registry>/charts/langfuse)

@@ -1,0 +1,19 @@
+════ first install, step 1/3: ClickHouse and Keeper only ════
+  KeeperCluster and ClickHouseCluster: 3 of 3 ready, schema in sync
+════ first install, step 2/3: one web pod runs the migrations ════
+  web ready (migrations applied)
+════ first install, step 3/3: full values ════
+langfuse-clickhouse-0-0-0                          Running     langfuse-k8s-worker3
+langfuse-clickhouse-0-1-0                          Running     langfuse-k8s-worker2
+langfuse-clickhouse-0-2-0                          Running     langfuse-k8s-worker4
+langfuse-clickhouse-version-probe-310d4fe9-lpkr7   Succeeded   langfuse-k8s-worker2
+langfuse-keeper-0-0                                Running     langfuse-k8s-worker
+langfuse-keeper-1-0                                Running     langfuse-k8s-worker
+langfuse-keeper-2-0                                Running     langfuse-k8s-worker
+langfuse-web-585df7c48f-4xdgm                      Running     langfuse-k8s-worker
+langfuse-web-585df7c48f-t5rxp                      Running     langfuse-k8s-worker
+langfuse-worker-645c47d5cc-927l4                   Running     langfuse-k8s-worker
+langfuse-worker-645c47d5cc-fcqgw                   Running     langfuse-k8s-worker
+
+✅ installed. Next: ./03-checks.sh
+CHART_VERSION=2.4.0 ./02-install.sh  1.33s user 0.90s system 1% cpu 3:28.20 total

@@ -29,6 +29,7 @@ Eight gap tests for a self-hosted Langfuse v4 review (context: a regulated finan
 | An OpenTelemetry Collector with a disk queue in front? | **For web outages and Collector restarts, yes; for blob-storage outages, no.** Web down 20 s: 0 lost. Collector SIGKILLed with a non-empty `file_storage` queue: 0 of what it had acknowledged lost (clients lost 1,456 while it was down). MinIO down: web answers 500, which the `otlphttp` exporter treats as permanent and drops — 1,788 lost; no setting changes that. |
 | ClickHouse resources per tier? | (07, one node, 10 traces/POST, 0.1 reads/trace) 1,000 / 2,000 / 4,000 traces/min: **0.52 / 0.65 / 0.89 CPU** (0.21 of it idle), peak anon memory 1.9 / 1.7 / 2.2 GiB, ~1 INSERT and 1.9 new parts per second at every rate, **~2.0 KB disk per observation = 10.6 / 21.7 / 43.1 GiB per day per replica**. The proposed 2 CPU / 8 GiB and 4 CPU / 16 GiB hold with headroom; their 128 / 256 GiB disks hold ~8 days. |
 | ClickHouse 1 shard × 3 replicas? | **Works** with `CLICKHOUSE_CLUSTER_ENABLED=true` and `CLICKHOUSE_CLUSTER_NAME`: Replicated tables on all three. Langfuse talks to **one** host (`CLICKHOUSE_URL`): killing another replica lost 0 (caught up within 4 s); killing that host lost 1,604 of 12,000 (reconciled to 12,000), as on one node. HAProxy over the three as `CLICKHOUSE_URL`: 0 lost. |
+| Exports on v4.95.0+ (10) | **ClickHouse now writes the events export file.** 1M observations (1.09 GB CSV, 1.47 GB JSONL) on 4.101.0: **3.4–4.0 s CSV, 4.0–5.5 s JSONL** against 16.4–17.6 s and 15.3–17.2 s on the old path (`LANGFUSE_BATCH_EXPORT_CLICKHOUSE_FORMAT_DISABLED_PROJECT_IDS='*'`); worker peak memory the same (541–625 MiB). Organization audit logs download as CSV / JSON / JSONL, and the download is itself an audit event. |
 
 ### Files
 
@@ -44,6 +45,7 @@ Eight gap tests for a self-hosted Langfuse v4 review (context: a regulated finan
 | [04-db-separation.sh](04-db-separation.sh) | Test 04: instances A and B on one ClickHouse, one database and one user each |
 | [05-audit-log.sh](05-audit-log.sh) | Test 05: CRUD and reads on the latest v4 with EE, then Postgres and ClickHouse audit tables |
 | [09-read-audit.sh](09-read-audit.sh), [09b-seed-experiment.py](09b-seed-experiment.py), [09c-captures.mjs](09c-captures.mjs), [docker-compose.read-audit.yml](docker-compose.read-audit.yml) | Test 09: read-access audit on v4.82.0 + EE (steps `up`, `seed`, `api`, `uiapi`, `denied`, `failclosed`, `ip`, `report`, `down`), its seed data, its Playwright captures, its overlay |
+| [10-export.sh](10-export.sh), [docker-compose.export.yml](docker-compose.export.yml) | Test 10: exports on v4.95.0+ (steps `up`, `seed`, `run`, `path`, `orgaudit`, `down`) on its own project `langfuse-hols-v4export` (web :23000), and its overlay |
 | [06-mitigations.sh](06-mitigations.sh) | Test 06: two webs behind HAProxy (with and without retries), a 30 s client deadline, the SDK itself, an OTel Collector with a file-backed queue — each under 03's outage |
 | [06b-sdk-outage.py](06b-sdk-outage.py) | Test 06: the Langfuse Python SDK as the client, one process, counting the spans it drops and why |
 | [07-clickhouse-tiers.sh](07-clickhouse-tiers.sh) | Test 07: ClickHouse CPU-seconds, memory, inserts, parts, merges, disk growth at 1,000 / 2,000 / 4,000 traces/min |
@@ -364,6 +366,25 @@ A first attempt at **a** (14:38 UTC, no `timeout check`, so 1 s; no warm-up; no 
 
 - Not covered: experiments with rows (the SDK run of [09b-seed-experiment.py](09b-seed-experiment.py) did not show in the experiments API or UI), organization API keys, SSO users, a Helm deployment, the extra load of recording, the `disabled` mode, an upgrade from v3. The first `denied` attempt in the log failed at sign-up (password rules) and recorded nothing.
 
+### 10 — Exports on Langfuse v4.101.0: ClickHouse writes the events file, organization audit export
+
+**Version.** v4.95.0 (GitHub release 2026-12-08) ships *feat(worker): let ClickHouse write events batch export files* (langfuse/langfuse#21442) and *feat(audit-logs): download organization audit logs as CSV, JSON or JSONL* (#21418); read 2026-12-20. Source at v4.101.0: events exports (`tableName: events`, the v4 observations table) ask ClickHouse for the finished file (`CSVWithNames` / `JSONEachRow`) and stream the bytes to the upload, unless the project is listed in `LANGFUSE_BATCH_EXPORT_CLICKHOUSE_FORMAT_DISABLED_PROJECT_IDS` (`*` = every project). Traces, sessions, scores, dataset and audit-log exports keep the JS path. The PR lists the differences from the JS file: no `comments` column, CSV quotes strings only, JSON writes one row per line.
+
+**Run.** 2026-12-20 04:47–04:53 UTC. Langfuse 4.101.0 + EE, ClickHouse 26.8.22.13, own compose project `langfuse-hols-v4export` on fresh volumes ([`docker-compose.export.yml`](docker-compose.export.yml): batch export on, worker capped at 2 GiB), removed at the end; the shared v4 stack on :3000 kept running. Docker 29.10.2 (Desktop VM 12 CPUs, 16 GiB), Compose 5.8.1. Data: 1,000,000 observations written straight into `events_full` by SQL (333,334 traces × 3, ~1 KB of input and output each; 11 s). Each export: tRPC `batchExport.create` with the init user's session (`tableName: events`, no filter, `startTime DESC`), duration = Postgres `batch_exports.finished_at − created_at`, worker memory and CPU from `docker stats` every second, the file fetched through its download link. The path is switched by recreating the worker with the variable empty or `*`. Log: [results/10-export.txt](results/10-export.txt), table: [results/10-export.tsv](results/10-export.tsv).
+
+| Path | Format | Run 1 | Run 2 | Worker peak memory | File |
+|---|---|---|---|---|---|
+| ClickHouse (default) | CSV | **4.0 s** | **3.4 s** | 541 / 614 MiB | 1,092,720,313 bytes, 1,000,001 lines |
+| ClickHouse (default) | JSONL | **5.5 s** | **4.0 s** | 562 / 586 MiB | 1,471,053,266 bytes, 1,000,000 lines |
+| JS (`'*'`) | CSV | 17.6 s | 16.4 s | 605 / 620 MiB | 1,107,720,324 bytes, 1,000,001 lines |
+| JS (`'*'`) | JSONL | 15.3 s | 17.2 s | 614 / 625 MiB | 1,485,053,266 bytes, 1,000,000 lines |
+
+- **3–5× faster on the same data, same row count.** Both paths wrote every row (1,000,000 data lines). The ClickHouse files are 15 MB (CSV) and 14 MB (JSONL) smaller: no `comments` column, unquoted numbers.
+- **Worker memory did not change** (541–625 MiB peak on both paths, the worker's idle footprint included): the worker streams bytes either way. Worker CPU peaked higher on the ClickHouse path (263–306 % against 172–192 %) because the same work finishes in a quarter of the time.
+- Each export created a project-level audit event (`create batchExport`), which the organization export does not include.
+- **Organization audit export.** Organization settings → Audit logs → Export, route `GET /api/organization/<org>/audit-logs/download?format=CSV|JSON|JSONL` (upper case; lower case → 400 with the allowed values). After two projects were created in the UI it returned the organization-level rows only (`projectId` empty): the two `create project` events and **`downloadAuditLogs` events for the earlier downloads**, so a download of the audit log is itself recorded. Fields are those of 09's project export (`eventKind`, `outcome`, `actorName`, `actorEmail`, `route`, `params`, `resultCount`, `before`, …). Without a session: 401.
+- Not covered: exports above the 1.5M default `BATCH_EXPORT_ROW_LIMIT`, filtered exports, S3 instead of MinIO, more than one worker, the organization export with thousands of rows, the 185 s ClickHouse read timeout that motivated the change (1M rows stayed far below it on both paths).
+
 ### Not done, and why
 
 - Test 02 was run while containers of other projects used the same Docker VM; see the per-step `foreign_cpu_pct`. The first attempt (`results/02-sizing-contended.*`) ran under ~6 CPUs of foreign load and was discarded.
@@ -399,6 +420,7 @@ A first attempt at **a** (14:38 UTC, no `timeout check`, so 1 s; no warm-up; no 
 | 앞단에 디스크 큐를 둔 OpenTelemetry Collector? | **web 중단과 Collector 재시작에는 됩니다. blob storage 중단에는 안 됩니다.** web 20초 중단: 0 손실. 큐(`file_storage`)가 찬 상태로 Collector를 SIGKILL: 확인해 준 것 중 0 손실(Collector가 멈춘 동안 클라이언트가 1,456 잃음). MinIO 중단: web이 500으로 답하고 `otlphttp` exporter는 이를 영구 오류로 보고 버림 — 1,788 손실, 바꿀 설정 없음. |
 | 티어별 ClickHouse 자원? | (07, 노드 1개, POST당 trace 10개, trace당 조회 0.1) 분당 1,000 / 2,000 / 4,000 trace: **0.52 / 0.65 / 0.89 CPU**(그중 0.21은 idle), 최대 anon 메모리 1.9 / 1.7 / 2.2 GiB, 모든 부하에서 초당 약 1 INSERT와 1.9개의 새 part, **관측치당 디스크 약 2.0 KB = 복제본당 하루 10.6 / 21.7 / 43.1 GiB**. 제안한 2 CPU / 8 GiB와 4 CPU / 16 GiB는 여유 있게 맞고, 128 / 256 GiB 디스크는 약 8일 분입니다. |
 | ClickHouse 1 shard × 3 replica? | `CLICKHOUSE_CLUSTER_ENABLED=true`와 `CLICKHOUSE_CLUSTER_NAME`으로 **됩니다**: 셋 모두 Replicated 테이블. Langfuse는 호스트 **하나**(`CLICKHOUSE_URL`)에 연결합니다. 다른 복제본을 kill하면 0 손실(4초 안에 따라잡음), 그 호스트를 kill하면 12,000건 중 1,604 손실(대조로 12,000) — 단일 노드와 같습니다. 셋 앞의 HAProxy를 `CLICKHOUSE_URL`로: 0 손실. |
+| v4.95.0 이후의 내보내기(10) | **events 내보내기 파일을 이제 ClickHouse가 씁니다.** 4.101.0에서 observation 100만 건(CSV 1.09 GB, JSONL 1.47 GB): **CSV 3.4–4.0초, JSONL 4.0–5.5초**, 예전 경로(`LANGFUSE_BATCH_EXPORT_CLICKHOUSE_FORMAT_DISABLED_PROJECT_IDS='*'`)는 16.4–17.6초와 15.3–17.2초. worker 최대 메모리는 같았습니다(541–625 MiB). 조직 감사 로그는 CSV / JSON / JSONL로 내려받을 수 있고, 내려받기 자체가 감사 이벤트로 남습니다. |
 
 ### 파일
 
@@ -414,6 +436,7 @@ A first attempt at **a** (14:38 UTC, no `timeout check`, so 1 s; no warm-up; no 
 | [04-db-separation.sh](04-db-separation.sh) | 04: ClickHouse 하나에 DB·사용자를 하나씩 가진 인스턴스 A, B |
 | [05-audit-log.sh](05-audit-log.sh) | 05: 최신 v4 + EE에서 CRUD와 조회, 이어서 Postgres와 ClickHouse 감사 테이블 확인 |
 | [09-read-audit.sh](09-read-audit.sh), [09b-seed-experiment.py](09b-seed-experiment.py), [09c-captures.mjs](09c-captures.mjs), [docker-compose.read-audit.yml](docker-compose.read-audit.yml) | 09: v4.82.0 + EE의 조회 감사(단계 `up`, `seed`, `api`, `uiapi`, `denied`, `failclosed`, `ip`, `report`, `down`), 시드 데이터, Playwright 캡처, 오버레이 |
+| [10-export.sh](10-export.sh), [docker-compose.export.yml](docker-compose.export.yml) | 10: v4.95.0 이후의 내보내기(단계 `up`, `seed`, `run`, `path`, `orgaudit`, `down`), 별도 프로젝트 `langfuse-hols-v4export`(web :23000), 오버레이 |
 | [06-mitigations.sh](06-mitigations.sh) | 06: HAProxy 뒤의 web 2개(재시도 있음·없음), 클라이언트 기한 30초, SDK 자체, 파일 큐 OTel Collector — 각각 03의 중단 아래 |
 | [06b-sdk-outage.py](06b-sdk-outage.py) | 06: Langfuse Python SDK를 클라이언트로, 프로세스 하나, 버린 span과 이유를 셈 |
 | [07-clickhouse-tiers.sh](07-clickhouse-tiers.sh) | 07: 분당 1,000 / 2,000 / 4,000 trace에서 ClickHouse CPU-초, 메모리, insert, part, merge, 디스크 증가 |
@@ -733,6 +756,25 @@ HPA 목표 50 %에서 2 CPU web pod 두 개는 확장 전에 약 2 CPU의 일을
 ![enforced 모드의 조직 감사 로그, 스위치 숨김](captures/09-org-audit-log-enforced.png)
 
 - 하지 않은 것: 행이 있는 experiments([09b-seed-experiment.py](09b-seed-experiment.py)의 SDK 실행이 experiments API와 화면에 나오지 않음), 조직 API 키, SSO 사용자, Helm 배포, 기록에 따른 추가 부하, `disabled` 모드, v3에서의 업그레이드. 로그의 첫 `denied` 시도는 가입 단계에서 실패해(비밀번호 규칙) 아무것도 기록되지 않았습니다.
+
+### 10 — Langfuse v4.101.0의 내보내기: events 파일을 ClickHouse가 씀, 조직 감사 로그 내보내기
+
+**버전.** v4.95.0(GitHub release 2026-12-08)에 *feat(worker): let ClickHouse write events batch export files*(langfuse/langfuse#21442)와 *feat(audit-logs): download organization audit logs as CSV, JSON or JSONL*(#21418)이 들어 있습니다(2026-12-20 확인). v4.101.0 소스 기준으로, events 내보내기(`tableName: events`, v4 observation 테이블)는 완성된 파일(`CSVWithNames` / `JSONEachRow`)을 ClickHouse에 요청해 그 바이트를 업로드로 흘려보냅니다. 프로젝트가 `LANGFUSE_BATCH_EXPORT_CLICKHOUSE_FORMAT_DISABLED_PROJECT_IDS`에 있으면 예외입니다(`*` = 모든 프로젝트). trace, session, score, dataset, 감사 로그 내보내기는 JS 경로 그대로입니다. PR에 적힌 JS 파일과의 차이: `comments` 열 없음, CSV는 문자열만 따옴표, JSON은 한 줄에 한 행.
+
+**실행.** 2026-12-20 04:47–04:53 UTC. Langfuse 4.101.0 + EE, ClickHouse 26.8.22.13, 새 볼륨 위의 별도 compose 프로젝트 `langfuse-hols-v4export`([`docker-compose.export.yml`](docker-compose.export.yml): batch export 켬, worker 2 GiB 제한), 끝나고 삭제. :3000의 공용 v4 스택은 그대로 둠. Docker 29.10.2(Desktop VM 12 CPU, 16 GiB), Compose 5.8.1. 데이터: SQL로 `events_full`에 직접 넣은 observation 1,000,000건(trace 333,334개 × 3, 입력·출력 합쳐 약 1 KB씩, 11초). 내보내기마다: init 사용자 세션으로 tRPC `batchExport.create`(`tableName: events`, 필터 없음, `startTime DESC`), 소요 시간 = Postgres `batch_exports.finished_at − created_at`, worker 메모리·CPU는 1초마다 `docker stats`, 파일은 다운로드 링크로 받음. 경로는 변수를 비우거나 `*`로 두고 worker를 다시 만들어 바꿨습니다. 로그: [results/10-export.txt](results/10-export.txt), 표: [results/10-export.tsv](results/10-export.tsv).
+
+| 경로 | 형식 | 1회 | 2회 | worker 최대 메모리 | 파일 |
+|---|---|---|---|---|---|
+| ClickHouse(기본) | CSV | **4.0초** | **3.4초** | 541 / 614 MiB | 1,092,720,313 바이트, 1,000,001줄 |
+| ClickHouse(기본) | JSONL | **5.5초** | **4.0초** | 562 / 586 MiB | 1,471,053,266 바이트, 1,000,000줄 |
+| JS(`'*'`) | CSV | 17.6초 | 16.4초 | 605 / 620 MiB | 1,107,720,324 바이트, 1,000,001줄 |
+| JS(`'*'`) | JSONL | 15.3초 | 17.2초 | 614 / 625 MiB | 1,485,053,266 바이트, 1,000,000줄 |
+
+- **같은 데이터, 같은 행 수에서 3–5배 빠릅니다.** 두 경로 모두 모든 행(데이터 1,000,000줄)을 썼습니다. ClickHouse 쪽 파일이 CSV 15 MB, JSONL 14 MB 작습니다. `comments` 열이 없고 숫자에 따옴표가 없기 때문입니다.
+- **worker 메모리는 달라지지 않았습니다**(두 경로 모두 최대 541–625 MiB, worker의 평소 사용량 포함). 어느 경로든 worker는 바이트를 흘려보낼 뿐입니다. worker CPU 최고치는 ClickHouse 경로가 더 높았습니다(263–306 % 대 172–192 %). 같은 일을 4분의 1 시간에 끝내기 때문입니다.
+- 내보내기마다 프로젝트 단위 감사 이벤트(`create batchExport`)가 하나씩 생겼고, 조직 내보내기에는 들어가지 않습니다.
+- **조직 감사 로그 내보내기.** Organization settings → Audit logs → Export, 경로 `GET /api/organization/<org>/audit-logs/download?format=CSV|JSON|JSONL`(대문자. 소문자면 허용값과 함께 400). UI에서 프로젝트 두 개를 만든 뒤 조직 단위 행(`projectId` 비어 있음)만 돌려줬습니다: `create project` 두 건과 **앞선 내려받기의 `downloadAuditLogs` 이벤트**. 감사 로그를 내려받는 일 자체가 기록됩니다. 필드는 09의 프로젝트 내보내기와 같습니다(`eventKind`, `outcome`, `actorName`, `actorEmail`, `route`, `params`, `resultCount`, `before` …). 세션 없이: 401.
+- 다루지 않은 것: 기본 `BATCH_EXPORT_ROW_LIMIT` 150만 건을 넘는 내보내기, 필터를 건 내보내기, MinIO 대신 S3, worker 여러 개, 수천 행짜리 조직 내보내기, 이번 변경의 계기였던 185초 ClickHouse 읽기 timeout(100만 건은 두 경로 모두 한참 못 미침).
 
 ### 하지 못한 것과 이유
 

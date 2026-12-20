@@ -1,0 +1,57 @@
+== 10 up — 2026-12-20 04:47:27 UTC, Langfuse 4.101.0 + EE, project langfuse-hols-v4export
+  health: {"status":"OK","version":"4.101.0"} · worker path: clickhouse · ClickHouse 26.8.22.13
+== 10 seed — 2026-12-20 04:48:51 UTC, 1000000 observations into events_full
+  inserted 250000
+  inserted 500000
+  inserted 750000
+  inserted 1000000
+  events_full rows for the project: 1000000
+== 10 run r1 — 2026-12-20 04:49:05 UTC, worker path clickhouse, 1000000 rows in events_full
+  create CSV → [{"result":{"data":{"json":null,"meta":{"values":["undefined"]}}}}]
+  head: "id","traceId","traceName","type","name","startTime","endTime","completionStartTime","environment","version","userId","sessionId","level","statusMessage","promptName","promptId","promptVersion","modelId","providedModelName","modelParameters","usageDetails","costDetails","totalCost","input","output",
+  CSV → COMPLETED in 4.0 s · worker peak 541 MiB, CPU peak 263.43 % · file 1092720313 bytes, 1000001 lines
+== 10 run r1 — 2026-12-20 04:49:20 UTC, worker path clickhouse, 1000000 rows in events_full
+  create JSONL → [{"result":{"data":{"json":null,"meta":{"values":["undefined"]}}}}]
+  head: {"id":"db140f640d86c340","traceId":"163669df17252f3d8981c2a211e77419","traceName":"rag-answer","type":"GENERATION","name":"generate","startTime":"2026-12-20 04:48:58.901000","endTime":"2026-12-20 04:48:59.407000","completionStartTime":null,"environment":"default","version":"","userId":"user-206","se
+  JSONL → COMPLETED in 5.5 s · worker peak 562 MiB, CPU peak 271.80 % · file 1471053266 bytes, 1000000 lines
+== 10 path js — 2026-12-20 04:49:33 UTC (LANGFUSE_BATCH_EXPORT_CLICKHOUSE_FORMAT_DISABLED_PROJECT_IDS='*')
+  worker path now: js
+== 10 run r1 — 2026-12-20 04:49:43 UTC, worker path js, 1000000 rows in events_full
+  create CSV → [{"result":{"data":{"json":null,"meta":{"values":["undefined"]}}}}]
+  head: "id","traceId","traceName","type","name","startTime","endTime","completionStartTime","environment","version","userId","sessionId","level","statusMessage","promptName","promptId","promptVersion","modelId","providedModelName","modelParameters","usageDetails","costDetails","totalCost","input","output",
+  CSV → COMPLETED in 17.6 s · worker peak 605 MiB, CPU peak 173.85 % · file 1107720324 bytes, 1000001 lines
+  create JSONL → [{"result":{"data":{"json":null,"meta":{"values":["undefined"]}}}}]
+  head: {"id":"db140f640d86c340","traceId":"163669df17252f3d8981c2a211e77419","traceName":"rag-answer","type":"GENERATION","name":"generate","startTime":"2026-12-20 04:48:58.901000","endTime":"2026-12-20 04:48:59.407000","completionStartTime":null,"environment":"default","version":"","userId":"user-206","se
+  JSONL → COMPLETED in 15.3 s · worker peak 614 MiB, CPU peak 191.98 % · file 1485053266 bytes, 1000000 lines
+== 10 run r2 — 2026-12-20 04:50:39 UTC, worker path js, 1000000 rows in events_full
+  create CSV → [{"result":{"data":{"json":null,"meta":{"values":["undefined"]}}}}]
+  head: "id","traceId","traceName","type","name","startTime","endTime","completionStartTime","environment","version","userId","sessionId","level","statusMessage","promptName","promptId","promptVersion","modelId","providedModelName","modelParameters","usageDetails","costDetails","totalCost","input","output",
+  CSV → COMPLETED in 16.4 s · worker peak 620 MiB, CPU peak 179.09 % · file 1107720324 bytes, 1000001 lines
+  create JSONL → [{"result":{"data":{"json":null,"meta":{"values":["undefined"]}}}}]
+  head: {"id":"db140f640d86c340","traceId":"163669df17252f3d8981c2a211e77419","traceName":"rag-answer","type":"GENERATION","name":"generate","startTime":"2026-12-20 04:48:58.901000","endTime":"2026-12-20 04:48:59.407000","completionStartTime":null,"environment":"default","version":"","userId":"user-206","se
+  JSONL → COMPLETED in 17.2 s · worker peak 625 MiB, CPU peak 172.44 % · file 1485053266 bytes, 1000000 lines
+== 10 path clickhouse — 2026-12-20 04:51:27 UTC (LANGFUSE_BATCH_EXPORT_CLICKHOUSE_FORMAT_DISABLED_PROJECT_IDS='')
+  worker path now: clickhouse
+== 10 run r2 — 2026-12-20 04:51:38 UTC, worker path clickhouse, 1000000 rows in events_full
+  create CSV → [{"result":{"data":{"json":null,"meta":{"values":["undefined"]}}}}]
+  head: "id","traceId","traceName","type","name","startTime","endTime","completionStartTime","environment","version","userId","sessionId","level","statusMessage","promptName","promptId","promptVersion","modelId","providedModelName","modelParameters","usageDetails","costDetails","totalCost","input","output",
+  CSV → COMPLETED in 3.4 s · worker peak 614 MiB, CPU peak 306.01 % · file 1092720313 bytes, 1000001 lines
+  create JSONL → [{"result":{"data":{"json":null,"meta":{"values":["undefined"]}}}}]
+  head: {"id":"db140f640d86c340","traceId":"163669df17252f3d8981c2a211e77419","traceName":"rag-answer","type":"GENERATION","name":"generate","startTime":"2026-12-20 04:48:58.901000","endTime":"2026-12-20 04:48:59.407000","completionStartTime":null,"environment":"default","version":"","userId":"user-206","se
+  JSONL → COMPLETED in 4.0 s · worker peak 586 MiB, CPU peak 293.29 % · file 1471053266 bytes, 1000000 lines
+== 10 orgaudit — 2026-12-20 04:51:58 UTC
+  project create (an organization-level change) → [{"result":{"data":{"json":{"id":"cmxvdcz070010ph0778kg8ik0","name":"audit-export-10-1797742318","role":"OWNER"}}}}]
+  download csv → 400, 305 bytes, 0 lines; head: {"message":"[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"JSON\",\n      \"CSV\",\n      \"JSONL\"\n    ],\n    \"path\": [\n      \"format\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"JSON\\\"|\\\"CSV\\\"|\\\"JSONL\
+  download json → 400, 305 bytes, 0 lines; head: {"message":"[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"JSON\",\n      \"CSV\",\n      \"JSONL\"\n    ],\n    \"path\": [\n      \"format\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"JSON\\\"|\\\"CSV\\\"|\\\"JSONL\
+  download jsonl → 400, 305 bytes, 0 lines; head: {"message":"[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"JSON\",\n      \"CSV\",\n      \"JSONL\"\n    ],\n    \"path\": [\n      \"format\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"JSON\\\"|\\\"CSV\\\"|\\\"JSONL\
+  same download without a session → 401
+  audit_logs rows with an empty project id (organization level): 1
+== 10 orgaudit — 2026-12-20 04:52:19 UTC
+  project create (an organization-level change) → [{"result":{"data":{"json":{"id":"cmxvddfat0015ph07kbkx1dey","name":"audit-export-10-1797742339","role":"OWNER"}}}}]
+  download CSV → 200, 1405 bytes, 3 lines; head: "id","createdAt","eventKind","outcome","outcomeReason","type","apiKeyId","userId","actorName","actorEmail","orgId","userOrgRole","projectId","userProjectRole","resourceType","resourceId","resourceRefs","action","surface","route","params","resultCount","before"
+  download JSON → 200, 1695 bytes, 0 lines; head: [{"id":"01a291cb-27be-7c52-92f7-84a044f55a5b","createdAt":"2026-12-20T04:52:20.030Z","eventKind":"change","outcome":"success","outcomeReason":null,"type":"USER","apiKeyId":null,"userId":"cmxvd8t2a0000ph07pygo9rat","actorName":"Workshop Admin","actorEmail":"adm
+  download JSONL → 200, 2806 bytes, 4 lines; head: {"id":"01a291cb-636b-778c-afc3-1b387f5220dc","createdAt":"2026-12-20T04:52:35.307Z","eventKind":"change","outcome":"success","outcomeReason":null,"type":"USER","apiKeyId":null,"userId":"cmxvd8t2a0000ph07pygo9rat","actorName":"Workshop Admin","actorEmail":"admi
+  same download without a session → 401
+  audit_logs rows with an empty project id (organization level): 4
+== 10 down — 2026-12-20 04:52:53 UTC
+  removed langfuse-hols-v4export and its volumes

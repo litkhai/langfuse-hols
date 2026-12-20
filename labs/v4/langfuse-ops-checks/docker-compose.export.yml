@@ -1,0 +1,41 @@
+# Overlay for test 10 (exports on Langfuse >= 4.95.0), used with docker-compose.ee.yml under its own compose
+# project, langfuse-hols-v4export, so the shared langfuse-hols-v4 stack on :3000 keeps running.
+# Host ports, all on 127.0.0.1: web 23000, worker 23030, ClickHouse HTTP 23123, MinIO 23090 (download links).
+#
+#   LANGFUSE_BATCH_EXPORT_CLICKHOUSE_FORMAT_DISABLED_PROJECT_IDS   worker, 4.95.0 (langfuse/langfuse#21442):
+#       empty (default)  events exports: ClickHouse writes the file (CSVWithNames / JSONEachRow)
+#       *                every project keeps the JS path (the worker builds each row)
+#   LF10_WORKER_MEM      memory limit of the worker container (default 2g), so both paths run under the same cap
+x-export-env: &export-env
+  NEXTAUTH_URL: http://localhost:23000
+  LANGFUSE_S3_BATCH_EXPORT_ENABLED: "true"
+  LANGFUSE_S3_BATCH_EXPORT_EXTERNAL_ENDPOINT: http://localhost:23090
+
+services:
+  langfuse-web:
+    ports: !override
+      - 127.0.0.1:23000:3000
+    environment:
+      <<: *export-env
+
+  langfuse-worker:
+    ports: !override
+      - 127.0.0.1:23030:3030
+    mem_limit: ${LF10_WORKER_MEM:-2g}
+    environment:
+      <<: *export-env
+      LANGFUSE_BATCH_EXPORT_CLICKHOUSE_FORMAT_DISABLED_PROJECT_IDS: ${LF10_DISABLED:-}
+
+  clickhouse:
+    ports: !override
+      - 127.0.0.1:23123:8123
+
+  minio:
+    ports: !override
+      - 127.0.0.1:23090:9000
+
+  redis:
+    ports: !reset []
+
+  postgres:
+    ports: !reset []

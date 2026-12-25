@@ -163,7 +163,7 @@ bob's calls went through in clear each time, and alice's calls without a match w
 | image data, resource link in a result | pass | yes |
 | a question from the server, the user's answer | pass; a result that repeats the answer is blocked | yes |
 | `error.message` with HTTP 200 | blocked | yes |
-| **`error.message` with HTTP 400** | **passes** | no; the table says `error.message` is checked |
+| **`error.message` with HTTP 400** | **passes** | no, the table says `error.message` is checked; the limitation is in [#22744](https://github.com/langfuse/langfuse/pull/22744): response guardrails run on 2xx responses only |
 | tool descriptions in `tools/list` | pass | no |
 | a value split over two arguments, or over two text parts | passes | no |
 | arguments above 1 MiB | refused, `guardrail_input_too_large` | yes, as a setting |
@@ -342,7 +342,7 @@ bob의 호출은 매번 원문 그대로 통과했고, alice의 호출도 걸리
 | 결과의 이미지 데이터, 리소스 링크 | 통과 | 예 |
 | 서버의 질문, 사용자의 답 | 통과. 그 답을 되풀이한 결과는 차단 | 예 |
 | HTTP 200일 때의 `error.message` | 차단 | 예 |
-| **HTTP 400일 때의 `error.message`** | **통과** | 아니오. 표에는 `error.message`를 검사한다고 되어 있음 |
+| **HTTP 400일 때의 `error.message`** | **통과** | 아니오. 표에는 `error.message`를 검사한다고만 되어 있음. 응답 가드레일은 2xx 응답에만 실행된다는 제한은 [#22744](https://github.com/langfuse/langfuse/pull/22744)에 있음 |
 | `tools/list`의 도구 설명 | 통과 | 아니오 |
 | 인자 두 개나 텍스트 두 조각으로 나뉜 값 | 통과 | 아니오 |
 | 1 MiB를 넘는 인자 | 거부, `guardrail_input_too_large` | 예(설정값) |

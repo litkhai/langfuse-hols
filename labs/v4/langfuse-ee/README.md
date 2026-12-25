@@ -480,6 +480,8 @@ Not run: the server-side fallback for *large* base64 that the multi-modality doc
 | | Note |
 |---|---|
 | **Two databases, two jobs** | Postgres = OLTP (users, orgs, prompts, **audit log**). ClickHouse = OLAP (**events_full / events_core, scores**). Don't look for traces in Postgres — and on v4 not in the `traces` table either. |
+| **Rejected `ANTHROPIC_API_KEY`** | A key that answers 401 breaks the seed. Put `ANTHROPIC_API_KEY=""` in front of the seed command to take the offline path (seen 2026-11-22 and 2026-12-20). |
+| **More captures later** | Stop the stack without removing its volumes; `_base/bin/up.sh v4` brings the same data back. The 2026-11-22 screens were taken at 1440×900, scale 1, cropped, then `cwebp -resize 960 -q 82`. |
 | **UTC everywhere** | ClickHouse **and** Postgres must run in UTC, or queries return wrong/empty results. The compose file sets this. |
 | **`flush()` in scripts** | The SDK ships data asynchronously. A short script that exits without `lf.flush()` loses its traces. |
 | **Cost is derived** | You send `usage_details` (tokens); Langfuse computes cost from its model price table — but only when the usage keys match the model's price keys. Send `input` / `output`, and use model names it has a definition for (`gpt-4o`, `claude-haiku-4-5`). |
@@ -1081,6 +1083,8 @@ object lock과 기본 GOVERNANCE 보존 1일을 건 MinIO 버킷을 반출 대�
 | | 노트 |
 |---|---|
 | **두 DB, 두 역할** | Postgres = OLTP(사용자·조직·프롬프트·**감사 로그**). ClickHouse = OLAP(**events_full / events_core, scores**). Postgres에서 trace를 찾지 말 것 — v4에서는 `traces` 테이블에서도 찾을 수 없음. |
+| **거부되는 `ANTHROPIC_API_KEY`** | 401이 나는 키가 있으면 seed가 실패함. seed 명령 앞에 `ANTHROPIC_API_KEY=""`를 붙여 오프라인 경로로 돌림(2026-11-22, 2026-12-20). |
+| **나중에 화면을 더 찍을 때** | 볼륨을 지우지 않고 멈추면 `_base/bin/up.sh v4`로 같은 데이터를 이어 씀. 2026-11-22 화면은 1440×900, 배율 1로 찍어 잘라낸 뒤 `cwebp -resize 960 -q 82`. |
 | **모든 곳에서 UTC** | ClickHouse **와** Postgres 모두 UTC여야 함. 아니면 쿼리가 틀리거나 빈 결과를 반환. compose가 설정함. |
 | **스크립트에서 `flush()`** | SDK는 비동기 전송. `lf.flush()` 없이 종료하는 짧은 스크립트는 trace를 잃음. |
 | **비용은 파생값** | `usage_details`(토큰)를 보내면 Langfuse가 모델 가격표로 비용 계산 — 단, usage 키가 모델 가격표의 키와 일치할 때만. `input` / `output`을 보내고, 정의가 있는 모델명을 사용(`gpt-4o`, `claude-haiku-4-5`). |

@@ -168,6 +168,8 @@ pip install -r _base/v3/requirements.txt     # langfuse 3.15.0, which brings `op
 
 This is the name the lab SQL instructions use, e.g. `docker exec -i langfuse-hols-v4-clickhouse-1 clickhouse-client …`. Scripts that source `lib/env.sh` use `${LF_PROJECT}-clickhouse-1`.
 
+**Running a second stack next to this one:** `export COMPOSE_PROJECT_NAME=<other name>` for the whole shell, not only for `up.sh`. `05-ee-activate.sh` calls compose itself; without the variable it recreates the original `langfuse-hols-v4` containers.
+
 **Existing data is not carried over.**
 
 - **Before #33** the stack ran as project `langfuse-hols`, with volumes `langfuse-hols_langfuse_*`.
@@ -346,6 +348,8 @@ pip install -r _base/v3/requirements.txt     # langfuse 3.15.0. `openai`는 lang
 `langfuse-hols-<track>-langfuse-web-1` · `-langfuse-worker-1` · `-postgres-1` · `-clickhouse-1` · `-redis-1` · `-minio-1` · `-masking-1`
 
 랩 SQL 안내가 쓰는 이름이 이것입니다. 예: `docker exec -i langfuse-hols-v4-clickhouse-1 clickhouse-client …`. `lib/env.sh`를 source 하는 스크립트는 `${LF_PROJECT}-clickhouse-1`을 씁니다.
+
+**이 스택 옆에 두 번째 스택을 띄울 때:** `up.sh`에만 붙이지 말고 셸 전체에 `export COMPOSE_PROJECT_NAME=<다른 이름>`을 합니다. `05-ee-activate.sh`가 compose를 직접 부르기 때문에, 이 변수가 없으면 원래 `langfuse-hols-v4` 컨테이너를 다시 만듭니다.
 
 **기존 데이터는 이어지지 않습니다.**
 

@@ -1,0 +1,47 @@
+== 06-windows four export windows — 2026-12-25 13:27:41 UTC
+  last event of step 05 stored by 13:27:41; the first scheduler tick that covers it is 14:00
+  … waiting until 13:40:20 UTC: window 1 ends 20 min before that tick; what follows belongs to window 2
+  PASS  planted rows are in audit_logs | expected: {'b119dc03-addc-45d9-af11-3c1a13e2a15d', 'a83ffffa-4257-4e22-ba2c-289b4d639290', '9642d1df-63ed-4dff-95b1-15a7c7ca02ab'} | measured: {'b119dc03-addc-45d9-af11-3c1a13e2a15d', 'a83ffffa-4257-4e22-ba2c-289b4d639290', '9642d1df-63ed-4dff-95b1-15a7c7ca02ab'}
+  rows stored for the one inserted twice: 2
+  events for window-2: change.prompt.create, access.observation.list
+  events for window-3: change.prompt.create, access.observation.list
+  PASS  window 3's events are stored before the tick | expected: True | measured: True
+  … waiting until 14:00:00 UTC: scheduler tick
+  PASS  window 1: at least one new manifest | expected: True | measured: True
+  window 1: [2026-12-25T13:23:58.141Z, 2026-12-25T13:40:00.065Z) → langfuse/audit-lab-org/audit_logs/2026-12-25T13-40-00.parquet (16626 B, 24 columns, extra: ['before', 'after', 'params', 'resource_refs', 'result_count'])
+  PASS  window 1: ids in the file = ids in audit_logs for the window, manifest rowCount | expected: (32, 0, 0, 32) | measured: (32, 0, 0, 32)
+    file rows 32, table rows 32, core columns complete: True
+  API: syncStatus=up_to_date lastSyncAt=2026-12-25T13:40:00.065Z nextSyncAt=2026-12-25T14:20:00.000Z
+  PASS  window 1 ends 20 min before the run (s) | expected: 1200 | measured: 1200
+  stored: one row with inserted_at toDateTime64('2026-12-25 13:38:00.065', 3), and event 01a2ad60-734f-736a-86ee-17ea8382d7d6 once more
+  UI 14:00:07 owner: open the export after the first scheduled run — opened: “Data exported up to 12/25/2026, 1:40:00 PM · Next export scheduled 12/25/2026, 2:20:00 PM · Scheduled audit log export Active” → 029-owner-after-window-1-opened.jpg
+  UI 14:00:09 owner: open the export after the first scheduled run — reloaded: “Data exported up to 12/25/2026, 1:40:00 PM · Next export scheduled 12/25/2026, 2:20:00 PM · Scheduled audit log export Active” → 030-owner-after-window-1-reloaded.jpg
+  UI 14:00:12 admin: untick Change snapshots and Query details, Save — unticked: “Data exported up to 12/25/2026, 1:40:00 PM · Next export scheduled 12/25/2026, 2:20:00 PM · Scheduled audit log export Active” → 031-admin-field-groups-off-unticked.jpg
+  UI 14:00:14 admin: untick Change snapshots and Query details, Save — after: “Data exported up to 12/25/2026, 1:40:00 PM · Next export scheduled 12/25/2026, 2:20:00 PM · Scheduled audit log export Active” → 032-admin-field-groups-off-after.jpg
+  UI 14:00:16 admin: untick Change snapshots and Query details, Save — reloaded: “Data exported up to 12/25/2026, 1:40:00 PM · Next export scheduled 12/25/2026, 2:20:00 PM · Scheduled audit log export Active” → 033-admin-field-groups-off-reloaded.jpg
+  PASS  field groups after the save | expected: [] | measured: []
+  … waiting until 14:00:59 UTC: window 2's events are 20 min old
+  UI 14:01:03 admin: Run now — after: “confirm: Are you sure you want to run the audit log export now? This will export all audit logs since the last export. · Data exported up to 12/25/2026, 1:40:00 PM · Next export scheduled 12/25/2026, 2:20:00 PM · Scheduled audit log export Running” → 034-admin-run-now-window-2-after.jpg
+  UI 14:01:05 admin: Run now — reloaded: “Data exported up to 12/25/2026, 1:41:01 PM · Next export scheduled 12/25/2026, 2:20:00 PM · Scheduled audit log export Active” → 035-admin-run-now-window-2-reloaded.jpg
+  PASS  window 2: at least one new manifest | expected: True | measured: True
+  window 2: [2026-12-25T13:40:00.065Z, 2026-12-25T13:41:01.533Z) → langfuse/audit-lab-org/audit_logs/2026-12-25T13-41-01.parquet (7092 B, 19 columns, extra: [])
+  PASS  window 2: ids in the file = ids in audit_logs for the window, manifest rowCount | expected: (4, 0, 0, 4) | measured: (4, 0, 0, 4)
+    file rows 4, table rows 4, core columns complete: True
+  UI 14:01:07 owner: open the export after Run now — opened: “Data exported up to 12/25/2026, 1:41:01 PM · Next export scheduled 12/25/2026, 2:20:00 PM · Scheduled audit log export Active” → 036-owner-after-window-2-opened.jpg
+  UI 14:01:09 owner: open the export after Run now — reloaded: “Data exported up to 12/25/2026, 1:41:01 PM · Next export scheduled 12/25/2026, 2:20:00 PM · Scheduled audit log export Active” → 037-owner-after-window-2-reloaded.jpg
+  PASS  PUT {'fileType': 'JSONL', 'compressed': True, 'exportFieldGroups': ['audit_query_details']} | expected: 200 | measured: 200
+  PASS  next scheduled run | expected: 2026-12-25T14:20:00.000Z | measured: 2026-12-25T14:20:00.000Z
+  … waiting until 14:20:00 UTC: scheduler tick
+  PASS  window 3: at least one new manifest | expected: True | measured: True
+  window 3: [2026-12-25T13:41:01.533Z, 2026-12-25T14:00:00.046Z) → langfuse/audit-lab-org/audit_logs/2026-12-25T14-00-00.jsonl.gz (514 B, 22 columns, extra: ['params', 'resource_refs', 'result_count'])
+  PASS  window 3: ids in the file = ids in audit_logs for the window, manifest rowCount | expected: (2, 0, 0, 2) | measured: (2, 0, 0, 2)
+    file rows 2, table rows 2, core columns complete: True
+  PASS  PUT {'fileType': 'PARQUET', 'exportFieldGroups': ['audit_snapshots', 'audit_query_details']} | expected: 200 | measured: 200
+  … waiting until 14:20:33 UTC: the repeated event is 20 min old
+  UI 14:20:37 admin: Run now — after: “confirm: Are you sure you want to run the audit log export now? This will export all audit logs since the last export. · Data exported up to 12/25/2026, 2:00:00 PM · Next export scheduled 12/25/2026, 2:40:00 PM · Scheduled audit log export Running” → 038-admin-run-now-window-4-after.jpg
+  UI 14:20:39 admin: Run now — reloaded: “Data exported up to 12/25/2026, 2:00:36 PM · Next export scheduled 12/25/2026, 2:40:00 PM · Scheduled audit log export Active” → 039-admin-run-now-window-4-reloaded.jpg
+  PASS  window 4: at least one new manifest | expected: True | measured: True
+  window 4: [2026-12-25T14:00:00.046Z, 2026-12-25T14:00:36.384Z) → langfuse/audit-lab-org/audit_logs/2026-12-25T14-00-36.parquet (18289 B, 24 columns, extra: ['before', 'after', 'params', 'resource_refs', 'result_count'])
+  PASS  window 4: ids in the file = ids in audit_logs for the window, manifest rowCount | expected: (2, 0, 0, 2) | measured: (2, 0, 0, 2)
+    file rows 2, table rows 2, core columns complete: True
+== 06-windows done 14:20:40 UTC — 0 failed checks

@@ -1,0 +1,139 @@
+utc	step	check	expected	measured	result
+13:23:53	02-setup	sign up admin	200	200	PASS
+13:23:53	02-setup	sign up member	200	200	PASS
+13:23:53	02-setup	sign up outsider	200	200	PASS
+13:23:53	02-setup	organization API key (admin API)	201	201	PASS
+13:23:54	02-setup	admin joins the organization as ADMIN	200	200	PASS
+13:23:54	02-setup	member joins the organization as MEMBER	200	200	PASS
+13:23:54	02-setup	second organization (admin API)	201	201	PASS
+13:23:54	02-setup	two spans over OTLP	200	200	PASS
+13:23:54	02-setup	one score	200	200	PASS
+13:23:57	02-setup	spans in ClickHouse	2	2	PASS
+13:23:58	03-public-api	GET before setup	HTTP 404 Audit log export is not configured for this organization	HTTP 404 Audit log export is not configured for this organization	PASS
+13:23:58	03-public-api	PUT with an organization key	200	200	PASS
+13:23:58	03-public-api	field groups when the body names none	['audit_snapshots', 'audit_query_details']	['audit_snapshots', 'audit_query_details']	PASS
+13:23:58	03-public-api	the response holds the secret access key	False	False	PASS
+13:23:58	03-public-api	GET after the PUT: status, enabled, syncStatus	(200, True, 'idle')	(200, True, 'idle')	PASS
+13:23:58	03-public-api	PUT with a prefix that lacks the trailing slash	400	400	PASS
+13:23:58	03-public-api	PUT with a project export's field `exportSource`	400	400	PASS
+13:23:58	03-public-api	GET with project key	403	403	PASS
+13:23:58	03-public-api	PUT with project key	403	403	PASS
+13:23:58	03-public-api	DELETE with project key	403	403	PASS
+13:23:58	03-public-api	GET with no key	401	401	PASS
+13:23:58	03-public-api	PUT with no key	401	401	PASS
+13:23:58	03-public-api	DELETE with no key	401	401	PASS
+13:23:58	03-public-api	bucket after the refused PUTs	audit-archive	audit-archive	PASS
+13:23:58	03-public-api	DELETE	HTTP 200 Audit log export successfully deleted	HTTP 200 Audit log export successfully deleted	PASS
+13:23:58	03-public-api	DELETE when there is none	404	404	PASS
+13:23:58	03-public-api	objects written to the bucket so far	0	0	PASS
+13:24:23	04-ui	the API returns what the UI saved	('every_20_minutes', 'PARQUET', 'FULL_HISTORY', True)	('every_20_minutes', 'PARQUET', 'FULL_HISTORY', True)	PASS
+13:24:23	04-ui	field groups of a new export in the UI	['audit_snapshots', 'audit_query_details']	['audit_snapshots', 'audit_query_details']	PASS
+13:24:29	04-ui	Validate says it succeeded	True	True	PASS
+13:24:29	04-ui	objects in the bucket after Validate (the test file is deleted again)	0	0	PASS
+13:24:43	04-ui	manifests after that Run now	0	0	PASS
+13:24:44	04-ui	member calls auditLogExport.get	403	403	PASS
+13:24:44	04-ui	member calls auditLogExport.update	403	403	PASS
+13:24:44	04-ui	member calls auditLogExport.runNow	403	403	PASS
+13:24:44	04-ui	member calls auditLogExport.validate	403	403	PASS
+13:24:44	04-ui	member calls auditLogExport.delete	403	403	PASS
+13:24:44	04-ui	bucket after the member's calls	audit-archive	audit-archive	PASS
+13:24:58	05-events	[changes] organization key: create project `billing` (HTTP 201)	['change.project.create']	['change.project.create']	PASS
+13:25:09	05-events	[changes] organization key: rename project `billing` to `invoicing` (HTTP 200)	['change.project.update']	['change.project.update']	PASS
+13:25:19	05-events	[changes] project key: create prompt `greeting` (HTTP 201)	['change.prompt.create']	['change.prompt.create']	PASS
+13:25:28	05-events	[changes] project key: delete prompt `greeting` (HTTP 204)	['change.prompt.delete']	['change.prompt.delete']	PASS
+13:25:31	05-events	[reads, logging off] owner: open the tracing table (page)	[]	[]	PASS
+13:25:34	05-events	[reads, logging off] owner: open the trace (page)	[]	[]	PASS
+13:25:35	05-events	[reads, logging off] project key: GET /api/public/v2/observations (HTTP 200)	[]	[]	PASS
+13:25:41	05-events	[changes] owner: turn on Access Logging (page)	['change.organization.update']	['change.organization.update']	PASS
+13:25:48	05-events	[reads, logging on] owner: open the tracing table (page)	['access.observation.list', 'access.observation.read']	['access.observation.list', 'access.observation.read']	PASS
+13:25:59	05-events	[reads, logging on] owner: open the trace (page)	['access.observation.read', 'access.score.list', 'access.trace.read']	['access.observation.read', 'access.score.list', 'access.trace.read']	PASS
+13:26:08	05-events	[reads, logging on] project key: GET /api/public/v2/observations (HTTP 200)	['access.observation.list']	['access.observation.list']	PASS
+13:26:18	05-events	[reads, logging on] project key: GET /api/public/v3/scores (HTTP 200)	['access.score.list']	['access.score.list']	PASS
+13:26:29	05-events	[reads, logging on] project key: GET /api/public/experiments (HTTP 200)	['access.experiment.list']	['access.experiment.list']	PASS
+13:26:38	05-events	[reads, logging on] project key: MCP tool listObservations (HTTP 200)	['access.observation.list']	['access.observation.list']	PASS
+13:26:49	05-events	[reads, logging on] owner: download the trace as JSON (HTTP 200)	['access.trace.download']	['access.trace.download']	PASS
+13:26:59	05-events	[reads, logging on] outsider: read the trace without access (HTTP 401 UNAUTHORIZED: User is not a member of this project and this trace is not public)	['access.trace.read']	['access.trace.read']	PASS
+13:27:09	05-events	[exports] owner: start a batch export of the tracing table (HTTP 200)	['access.batchExport.export', 'change.batchExport.create']	['access.batchExport.export', 'change.batchExport.create']	PASS
+13:27:18	05-events	[exports] owner: download the file of that batch export (HTTP 200)	['change.batchExport.download']	['change.batchExport.download']	PASS
+13:27:29	05-events	[exports] owner: download the organization audit log (HTTP 200)	['change.organization.downloadAuditLogs']	['change.organization.downloadAuditLogs']	PASS
+13:27:31	05-events	[not recorded] owner: open the organization audit log (page)	[]	[]	PASS
+13:27:34	05-events	[not recorded] owner: open the project audit log (page)	[]	[]	PASS
+13:27:37	05-events	[not recorded] owner: open Prompts (page)	[]	[]	PASS
+13:27:37	05-events	[not recorded] organization key: GET the audit log export (HTTP 200)	[]	[]	PASS
+13:27:38	05-events	[not recorded] organization key: GET /api/public/organizations/memberships (HTTP 200)	[]	[]	PASS
+13:27:39	05-events	[not recorded] project key: GET /api/public/v2/prompts (HTTP 200)	[]	[]	PASS
+13:27:39	05-events	[not recorded] project key: GET /api/public/v2/datasets (HTTP 200)	[]	[]	PASS
+13:27:40	05-events	[not recorded] project key: GET /api/public/v2/metrics (HTTP 200)	[]	[]	PASS
+13:27:41	05-events	[not recorded] wrong key: GET /api/public/v2/observations (HTTP 401)	[]	[]	PASS
+13:40:20	06-windows	planted rows are in audit_logs	{'b119dc03-addc-45d9-af11-3c1a13e2a15d', 'a83ffffa-4257-4e22-ba2c-289b4d639290', '9642d1df-63ed-4dff-95b1-15a7c7ca02ab'}	{'b119dc03-addc-45d9-af11-3c1a13e2a15d', 'a83ffffa-4257-4e22-ba2c-289b4d639290', '9642d1df-63ed-4dff-95b1-15a7c7ca02ab'}	PASS
+13:41:50	06-windows	window 3's events are stored before the tick	True	True	PASS
+14:00:03	06-windows	window 1: at least one new manifest	True	True	PASS
+14:00:03	06-windows	window 1: ids in the file = ids in audit_logs for the window, manifest rowCount	(32, 0, 0, 32)	(32, 0, 0, 32)	PASS
+14:00:03	06-windows	window 1 ends 20 min before the run (s)	1200	1200	PASS
+14:00:16	06-windows	field groups after the save	[]	[]	PASS
+14:01:05	06-windows	window 2: at least one new manifest	True	True	PASS
+14:01:05	06-windows	window 2: ids in the file = ids in audit_logs for the window, manifest rowCount	(4, 0, 0, 4)	(4, 0, 0, 4)	PASS
+14:01:09	06-windows	PUT {'fileType': 'JSONL', 'compressed': True, 'exportFieldGroups': ['audit_query_details']}	200	200	PASS
+14:01:09	06-windows	next scheduled run	2026-12-25T14:20:00.000Z	2026-12-25T14:20:00.000Z	PASS
+14:20:03	06-windows	window 3: at least one new manifest	True	True	PASS
+14:20:03	06-windows	window 3: ids in the file = ids in audit_logs for the window, manifest rowCount	(2, 0, 0, 2)	(2, 0, 0, 2)	PASS
+14:20:03	06-windows	PUT {'fileType': 'PARQUET', 'exportFieldGroups': ['audit_snapshots', 'audit_query_details']}	200	200	PASS
+14:20:40	06-windows	window 4: at least one new manifest	True	True	PASS
+14:20:40	06-windows	window 4: ids in the file = ids in audit_logs for the window, manifest rowCount	(2, 0, 0, 2)	(2, 0, 0, 2)	PASS
+14:20:40	07-files	windowColumn, exportSource, orgId of every manifest	[('inserted_at', 'AUDIT_LOGS', 'audit-lab-org')]	[('inserted_at', 'AUDIT_LOGS', 'audit-lab-org')]	PASS
+14:20:40	07-files	one file per manifest	[1]	[1]	PASS
+14:20:40	07-files	file and manifest are named after the window end, to the second	True	True	PASS
+14:20:40	07-files	each window starts where the one before it ended	True	True	PASS
+14:20:40	07-files	window 1: columns after the 19 core columns	['before', 'after', 'params', 'resource_refs', 'result_count']	['before', 'after', 'params', 'resource_refs', 'result_count']	PASS
+14:20:40	07-files	window 1: core columns complete	True	True	PASS
+14:20:40	07-files	window 2: columns after the 19 core columns	[]	[]	PASS
+14:20:40	07-files	window 2: core columns complete	True	True	PASS
+14:20:40	07-files	window 3: columns after the 19 core columns	['params', 'resource_refs', 'result_count']	['params', 'resource_refs', 'result_count']	PASS
+14:20:40	07-files	window 3: core columns complete	True	True	PASS
+14:20:40	07-files	window 4: columns after the 19 core columns	['before', 'after', 'params', 'resource_refs', 'result_count']	['before', 'after', 'params', 'resource_refs', 'result_count']	PASS
+14:20:40	07-files	window 4: core columns complete	True	True	PASS
+14:20:40	07-files	columns of audit_logs that no field group exports	['support_access', 'ip', 'user_agent', 'request_id', 'inserted_at']	['support_access', 'ip', 'user_agent', 'request_id', 'inserted_at']	PASS
+14:20:41	07-files	events of step 05 found in window 1, each once	(22, 22)	(22, 22)	PASS
+14:20:41	07-files	events of step 05 found in windows 2 and 3 (control: they belong to window 1)	0	0	PASS
+14:20:41	07-files	rows of window 1 whose values differ from audit_logs, over all 24 columns	0	0	PASS
+14:20:41	07-files	organizations in window 1 (the second organization has an event of its own)	['audit-lab-org']	['audit-lab-org']	PASS
+14:20:41	07-files	projects in window 1: organization level, app, invoicing	['', 'audit-lab-app', 'cmy30vq9o0013s507yj6xjeuw']	['', 'audit-lab-app', 'cmy30vq9o0013s507yj6xjeuw']	PASS
+14:20:41	07-files	events of the second organization in the table (control)	True	True	PASS
+14:20:41	07-files	rows with the deleted prompt's text in a snapshot (create and delete)	2	2	PASS
+14:20:41	07-files	rows with the bucket secret, a project secret key, an organization secret key	(0, 0, 0)	(0, 0, 0)	PASS
+14:20:41	07-files	rows with the input text of the trace that was read	0	0	PASS
+14:20:41	07-files	the member's refused calls in the file: action, outcome column, outcome and error inside `after`	[('runNow', 'success', 'failure', 'FORBIDDEN'), ('validate', 'success', 'failure', 'FORBIDDEN')]	[('runNow', 'success', 'failure', 'FORBIDDEN'), ('validate', 'success', 'failure', 'FORBIDDEN')]	PASS
+14:20:41	07-files	late row (event time 5 days ago) is in the window of its insert	{'window 2': 1}	{'window 2': 1}	PASS
+14:20:41	07-files	row inserted twice within one window is in the file once	{'window 2': 1}	{'window 2': 1}	PASS
+14:20:41	07-files	support-access row is in no file	{}	{}	PASS
+14:20:42	07-files	support-access row is in the table (control)	1	1	PASS
+14:20:42	07-files	event inserted again after window 1 is in two files	{'window 1': 1, 'window 4': 1}	{'window 1': 1, 'window 4': 1}	PASS
+14:20:42	07-files	row stored behind the exported window is in no file	{}	{}	PASS
+14:20:42	07-files	row stored behind the exported window is in the table (control)	1	1	PASS
+14:20:42	07-files	ids stored before the end of window 4 that no file has: the support-access row and the row behind the window	['aee67b4d-99f7-4a52-a47c-d99336e639f7', 'b119dc03-addc-45d9-af11-3c1a13e2a15d']	['aee67b4d-99f7-4a52-a47c-d99336e639f7', 'b119dc03-addc-45d9-af11-3c1a13e2a15d']	PASS
+14:20:42	07-files	rows in all files minus distinct ids	1	1	PASS
+14:20:42	08-clickhouse	reading `before` from the file written without the group	True	True	PASS
+14:20:42	08-clickhouse	rows of all Parquet files with the structure given	38	38	PASS
+14:20:43	08-clickhouse	a glob over audit_logs/ reads the file without a manifest	1	1	PASS
+14:20:43	08-clickhouse	archive FINAL = distinct ids in the files	39	39	PASS
+14:20:43	08-clickhouse	rows from the file without a manifest	0	0	PASS
+14:20:43	08-clickhouse	FINAL after loading everything a second time	39	39	PASS
+14:20:43	08-clickhouse	count() without FINAL counts repeats until a merge removes them	True	True	PASS
+14:20:43	08-clickhouse	count() after OPTIMIZE … FINAL	39	39	PASS
+14:20:43	08-clickhouse	against audit_logs: events missing in the archive (support access, stored behind the window), events only in the archive	(2, 0)	(2, 0)	PASS
+14:20:43	08-clickhouse	the change of window 2 has its snapshot in the archive (the group was off)	0	0	PASS
+14:20:52	09-reset	GET after Reset	404	404	PASS
+14:20:52	09-reset	files in the bucket after Reset	8	8	PASS
+14:20:57	09-reset	rows of that event in audit_logs before the export (merges stopped)	2	2	PASS
+14:21:03	09-reset	one Run now catches up over several windows	True	True	PASS
+14:21:03	09-reset	rows of that event in audit_logs after the export	2	2	PASS
+14:21:03	09-reset	rows of that event in the new files: the export keeps one per id	1	1	PASS
+14:21:03	09-reset	events of the first four windows that were exported again	39	39	PASS
+14:21:03	09-reset	the row stored behind the window is in the new files	True	True	PASS
+14:21:03	09-reset	the support-access row is in the new files	False	False	PASS
+14:21:03	09-reset	archive after the load: one row per id	(40, 40)	(40, 40)	PASS
+14:21:03	09-reset	the change of window 2 now has its snapshot: the newest export wins	1	1	PASS
+14:21:45	10-empty-window	a window without events still gets a manifest	True	True	PASS
+14:21:45	10-empty-window	events stored in that window	0	0	PASS
+14:21:45	10-empty-window	its file exists	True	True	PASS
+14:21:45	10-empty-window	rows s3() reads from it	0	0	PASS

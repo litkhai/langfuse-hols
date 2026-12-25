@@ -1,5 +1,9 @@
 # STATUS.md
 
+**As of 2026-12-25** — new lab [`labs/v4/audit-log-export`](labs/v4/audit-log-export/README.md) ([#147](https://github.com/litkhai/langfuse-hols/issues/147)) on Langfuse 4.105.0 + EE / ClickHouse 26.8.22.13 (own project, empty volumes, removed): 138 of 138 checks. Four windows, 40 rows, 39 distinct events, ids equal to `audit_logs` in each; reads only with Access Logging on; the newest 20 minutes are never in a run; duplicates cross windows; refused `runNow` / `validate` calls are exported with `outcome = success`, the refusal only inside `after`. Not run: S3, Azure and GCS (MinIO only), failed runs, large volumes.
+
+**As of 2026-12-25** — new lab [`labs/v4/mcp-gateway`](labs/v4/mcp-gateway/README.md) ([#148](https://github.com/litkhai/langfuse-hols/issues/148)): MCP virtual servers, access policies, guardrails on `tools/call`, traces and audit log on Langfuse 4.105.0 web, worker and gateway / ClickHouse 26.8.22.13, run end to end from empty volumes (own project, removed): 110 PASS, 0 FAIL; 7 FAIL under `FAULT=1`. Not run: Bedrock, OpenAI Moderation, Lakera and Decision model guardrails, group policies, MCP servers with credentials.
+
 **As of 2026-12-20** — [`labs/v4/langfuse-ops-checks`](labs/v4/langfuse-ops-checks/README.md) test 10 on Langfuse 4.101.0 + EE / ClickHouse 26.8.22.13 (own project, fresh volumes, removed): events batch exports of 1M observations took 3.4–5.5 s with ClickHouse writing the file (default since 4.95.0) against 15.3–17.6 s on the old JS path, same rows, same worker memory; the organization audit-log export (CSV / JSON / JSONL) returned organization-level rows and records its own downloads. Not run: the AI Gateway virtual models of 4.96.0 (no valid provider key on 2026-12-20).
 
 **As of 2026-12-14** — [`labs/v4/langfuse-k8s`](labs/v4/langfuse-k8s/README.md) installed on kind with chart langfuse 2.4.0 (Langfuse 4.94.0) from the public registries: 19 of 19 checks, backup and restore to the Blob stand-in, 19 of 19 again ([#142](https://github.com/litkhai/langfuse-hols/issues/142)). Not run on 2.4.0: private registry, images as files, the dev-size install, AKS.
@@ -99,13 +103,12 @@ The v4 minimum versions and the v3 support end date come from Langfuse's
 
 ## Inventory
 
-9 labs (2 labs × 2 tracks; `langfuse-k8s`, `kong-gateway-otel`, `langfuse-ops-checks` and `ai-gateway` on v4 only; and the upgrade lab `langfuse-helm-v3-to-v4`) and 1 reading page in the README tables; 0 single-language.
+20 lab directories (16 in `labs/v4`, 2 in `labs/v3`, 2 in `labs/upgrade`; 2026-12-25) and 1 reading page in the README tables; 0 single-language.
 
 ## Open work
 
 Tracked as issues, not here: [all open](https://github.com/litkhai/langfuse-hols/issues) ·
 [needs a re-run](https://github.com/litkhai/langfuse-hols/issues?q=is%3Aopen+label%3Are-verify) (none open on 2026-10-10).
-Open on 2026-10-10: [#62](https://github.com/litkhai/langfuse-hols/issues/62) (bump `anthropic` 1.12.1 → 1.13.0 with the next pin bump), [#35](https://github.com/litkhai/langfuse-hols/issues/35) (remove the v3 track after 2027-01-31) and
-[#12](https://github.com/litkhai/langfuse-hols/issues/12) (revisit D7 past four labs). [#8](https://github.com/litkhai/langfuse-hols/issues/8) (roadmap) was closed as not planned on 2026-10-07.
+Open on 2026-10-10: [#62](https://github.com/litkhai/langfuse-hols/issues/62) (bump `anthropic` 1.12.1 → 1.13.0 with the next pin bump), [#35](https://github.com/litkhai/langfuse-hols/issues/35) (remove the v3 track after 2027-01-31). [#12](https://github.com/litkhai/langfuse-hols/issues/12) (a Pages site, D7) was closed as not planned on 2026-12-25: the notes site has the pages. [#8](https://github.com/litkhai/langfuse-hols/issues/8) (roadmap) was closed as not planned on 2026-10-07.
 
 On **2026-11-23**, `labs/v4/langfuse-ch-mv` was run end to end with `run.sh` (99, 01–04, 02, 04, 07, 08, 04, 05, 06) against the running v4 stack (Langfuse v4.56.0 / SDK 4.17.0 / ClickHouse 26.8.22.13, existing volumes, `events_only`, OSS) from an empty lab database, while other labs wrote to the same ClickHouse; 06 read the migrations of the local `langfuse/langfuse:4.83.0` image; no model calls; Docker 29.9.3 ([#114](https://github.com/litkhai/langfuse-hols/issues/114)). The rest of the table was not re-run.

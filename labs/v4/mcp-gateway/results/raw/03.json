@@ -1,0 +1,92 @@
+{
+  "step": "03",
+  "title": "Register two servers, bundle tools in a virtual server",
+  "finished": "2026-12-25 13:22:03 UTC",
+  "checks": [
+    {
+      "check": "a private address that is not exempt is refused",
+      "ok": true,
+      "detail": "BAD_REQUEST: Invalid MCP server URL: Blocked IP address detected"
+    },
+    {
+      "check": "both remote servers are registered",
+      "ok": true,
+      "detail": "['catalog', 'helpdesk']"
+    },
+    {
+      "check": "a member with the role AI_GATEWAY cannot register a server",
+      "ok": true,
+      "detail": "FORBIDDEN: Forbidden, user does not have access to this resource or action"
+    },
+    {
+      "check": "the virtual server exists",
+      "ok": true,
+      "detail": "['agent-tools', 'catalog', 'helpdesk']"
+    },
+    {
+      "check": "tools/list returns exactly the bundle, prefixed (2026-07-28)",
+      "ok": true,
+      "detail": "['catalog__delete_item', 'catalog__get_item', 'catalog__search', 'helpdesk__create_ticket', 'helpdesk__get_config', 'helpdesk__get_customer', 'helpdesk__read_page', 'helpdesk__search']"
+    },
+    {
+      "check": "the instructions reach the client (2026-07-28)",
+      "ok": true,
+      "detail": "Look up products and tickets. Ask before you delete anything."
+    },
+    {
+      "check": "a 2025-11-25 client loses the tools of the 2026-07-28-only server, without an error",
+      "ok": true,
+      "detail": "['helpdesk__create_ticket', 'helpdesk__get_config', 'helpdesk__get_customer', 'helpdesk__read_page', 'helpdesk__search']"
+    },
+    {
+      "check": "the instructions reach the client (2025-11-25)",
+      "ok": true,
+      "detail": "Look up products and tickets. Ask before you delete anything."
+    },
+    {
+      "check": "catalog__get_item answers, and the server received its own tool name",
+      "ok": true,
+      "detail": "HTTP 200 · item p-7: desk lamp, 39 USD"
+    },
+    {
+      "check": "helpdesk__search answers, and the server received its own tool name",
+      "ok": true,
+      "detail": "HTTP 200 · helpdesk: 1 result for 'printer'"
+    },
+    {
+      "check": "a 2025-11-25 client reaches the 2025-11-25 server",
+      "ok": true,
+      "detail": "HTTP 200 · helpdesk: 1 result for 'printer'"
+    },
+    {
+      "check": "a 2025-11-25 client is refused for the 2026-07-28-only server",
+      "ok": true,
+      "detail": "HTTP 502 · error upstream_protocol_error: Upstream MCP server does not support MCP 2025-11-25"
+    },
+    {
+      "check": "a tool left out is not callable through the bundle",
+      "ok": true,
+      "detail": "HTTP 200 · error -32602 (mcp_tool_not_found): Tool 'helpdesk__delete_ticket' is not available on virtual MCP server 'agent-tools'"
+    },
+    {
+      "check": "the server never received that call",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "a remote server's own endpoint does not translate: a 2026-07-28 client fails on a 2025-11-25 server",
+      "ok": true,
+      "detail": "HTTP 400 · error -32000: No valid session ID provided"
+    },
+    {
+      "check": "the same tool stays callable on the server's own endpoint: the bundle alone is not access control",
+      "ok": true,
+      "detail": "HTTP 200 · helpdesk: deleted T-2"
+    },
+    {
+      "check": "an unknown server name is refused",
+      "ok": true,
+      "detail": "HTTP 404 · error mcp_server_not_found: MCP server not found"
+    }
+  ]
+}

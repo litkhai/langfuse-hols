@@ -29,11 +29,14 @@ runs. **v4 is the current track**; Langfuse v3 gets security patches only until 
 | langfuse-ch-mv | [labs/v4/langfuse-ch-mv](labs/v4/langfuse-ch-mv/) | — | Incremental materialized views on `events_full`: hourly rollups per service and tag (AggregatingMergeTree), a copy of flagged traces, a backfill without gap or double count; raw vs views on 6M rows; what an exporter retry, a trace delete and a Langfuse migration (4.56.0 → 4.83.0, and RENAME/DROP/type changes on copies) do to the views |
 | langfuse-ch-dashboard | [labs/v4/langfuse-ch-dashboard](labs/v4/langfuse-ch-dashboard/) | — | SQL dashboards on Langfuse's ClickHouse tables in Grafana OSS (provisioned as code): KST days, model cost per team in KRW, failure rate and judge score per prompt version, slowest and costliest traces linking back to Langfuse; query cost per panel at 3.66 M traces and the fix for the two heaviest |
 | search-bench | [labs/v4/search-bench](labs/v4/search-bench/) | — | One agent workload with different search engines behind it, compared in Langfuse on speed, accuracy and cost: Exa `/search` (highlights, text) against Claude's built-in web search and closed-book, 60 questions × 3 repetitions; search fees priced as custom model definitions, dataset experiments compared side by side, tables from ClickHouse |
+| audit-log-export | [labs/v4/audit-log-export](labs/v4/audit-log-export/) | — | Organization audit logs exported to blob storage on a schedule (4.105.0, Enterprise): set-up through the public API and the UI, which reads are recorded and which are not, four export windows compared with `audit_logs`, late and repeated rows, and a load into ClickHouse by manifest with one row per event |
+| mcp-gateway | [labs/v4/mcp-gateway](labs/v4/mcp-gateway/) | — | MCP through the self-hosted Langfuse AI Gateway (4.105.0): two servers behind one endpoint, tool access per user, guardrails on tool-call arguments and results (REDACT, BLOCK, LOG), what traces and the audit log (EE) record, whether redacted values are stored, and the fields guardrails do not check. Local mock servers, no model calls |
 
 All of them run on the shared stack in [`_base/`](_base/). The track is the first argument of
 its scripts (`_base/bin/up.sh v4`), and its pins are in `_base/<track>/versions.env`.
 `ai-gateway` uses the same compose file as its own project (`lf-gateway-lab`, other ports), because
-the gateway needs Langfuse 4.75.0 and the v4 pin is older.
+the gateway needs Langfuse 4.75.0 and the v4 pin is older. `audit-log-export`
+(`lf-audit-export-lab`) and `mcp-gateway` (`lf-mcp-gateway-lab`) do the same with 4.105.0.
 
 To run the ClickHouse SQL of v4 `langfuse-ee` 03–04 and `langfuse-eval` 07 without bringing
 Langfuse up, use [usecase/langfuse-on-clickhouse](https://github.com/litkhai/clickhouse-hols/tree/main/usecase/langfuse-on-clickhouse) in clickhouse-hols. It is a
@@ -114,11 +117,14 @@ ClickHouse 위에서 Langfuse를 자체 호스팅(OSS·Enterprise 트랙)하고 
 | langfuse-ch-mv | [labs/v4/langfuse-ch-mv](labs/v4/langfuse-ch-mv/) | — | `events_full` 위의 증분 materialized view: 서비스·태그별 시간 단위 롤업(AggregatingMergeTree), 검토 대상 trace 복사본, 빈틈·중복 없는 백필, 600만 행에서 원본 대비, 내보내기 재시도·trace 삭제·Langfuse 마이그레이션(4.56.0 → 4.83.0, 사본에서 RENAME·DROP·타입 변경)이 MV에 하는 일 |
 | langfuse-ch-dashboard | [labs/v4/langfuse-ch-dashboard](labs/v4/langfuse-ch-dashboard/) | — | Langfuse의 ClickHouse 테이블 위에 Grafana OSS로 만든 SQL 대시보드(코드로 프로비저닝): KST 일 단위, 팀별 원화 모델 비용, 프롬프트 버전별 실패율과 judge 점수, Langfuse로 연결되는 느린·비싼 trace. trace 366만 개에서 패널별 쿼리 비용과 가장 무거운 두 패널의 해결 |
 | search-bench | [labs/v4/search-bench](labs/v4/search-bench/) | — | 같은 에이전트 워크로드를 검색 엔진만 바꿔 Langfuse에서 속도·정확도·비용 비교: Exa `/search`(highlights, 본문) 대 Claude 내장 웹 검색과 검색 없음, 60문항 × 3회. 검색 요금은 커스텀 모델 가격으로, 데이터셋 실험은 나란히 비교, 표는 ClickHouse에서 |
+| audit-log-export | [labs/v4/audit-log-export](labs/v4/audit-log-export/) | — | 조직 감사 로그를 blob storage로 예약 내보내기(4.105.0, Enterprise): 공개 API와 UI로 설정, 기록되는 조회와 기록되지 않는 조회, 내보내기 구간 네 개를 `audit_logs`와 비교, 늦게 들어온 행과 중복, 매니페스트 기준으로 ClickHouse에 이벤트당 한 행으로 적재 |
+| mcp-gateway | [labs/v4/mcp-gateway](labs/v4/mcp-gateway/) | — | 셀프호스팅 Langfuse AI Gateway(4.105.0)로 쓰는 MCP: 서버 두 개를 엔드포인트 하나로 묶기, 사용자별 도구 접근 정책, 도구 호출 인자와 결과의 가드레일(REDACT·BLOCK·LOG), 트레이스와 감사 로그(EE)에 남는 것, 가린 값의 저장 여부, 가드레일이 검사하지 않는 필드. 로컬 모의 서버 사용, 모델 호출 없음 |
 
 모든 실습이 [`_base/`](_base/)의 공유 스택 위에서 실행됩니다. 트랙은 스크립트의 첫 번째
 인자(`_base/bin/up.sh v4`)이고, 트랙별 버전 고정은 `_base/<track>/versions.env`에 있습니다.
 `ai-gateway`는 같은 compose 파일을 별도 프로젝트(`lf-gateway-lab`, 다른 포트)로 씁니다.
 게이트웨이에는 Langfuse 4.75.0이 필요한데 v4 고정 버전이 그보다 오래됐기 때문입니다.
+`audit-log-export`(`lf-audit-export-lab`)와 `mcp-gateway`(`lf-mcp-gateway-lab`)도 같은 방식으로 4.105.0을 씁니다.
 
 Langfuse를 띄우지 않고 v4 `langfuse-ee` 03–04와 `langfuse-eval` 07의 ClickHouse SQL을
 돌리려면 clickhouse-hols의 [usecase/langfuse-on-clickhouse](https://github.com/litkhai/clickhouse-hols/tree/main/usecase/langfuse-on-clickhouse)를 쓰세요. v4 실행의

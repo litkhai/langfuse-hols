@@ -1,0 +1,7 @@
+== 01 up — 2026-12-25 13:23:27 UTC, Langfuse 4.105.0
+  volumes: none, starting empty
+  health: {"status":"OK","version":"4.105.0"}
+  worker image: docker.io/langfuse/langfuse-worker:4.105.0
+  ClickHouse:   26.8.22.13
+  audit_logs:   ReplacingMergeTree ORDER BY org_id, project_id, toStartOfMinute(timestamp), id
+  audit_logs columns: id, timestamp, org_id, project_id, event_kind, outcome, outcome_reason, actor_type, user_id, api_key_id, actor_name, actor_email, user_org_role, user_project_role, support_access, resource_type, resource_id, resource_refs, action, surface, route, params, result_count, before, after, ip, user_agent, request_id, inserted_at

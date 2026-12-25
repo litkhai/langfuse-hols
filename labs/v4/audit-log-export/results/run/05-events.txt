@@ -1,0 +1,62 @@
+== 05-events known actions and the audit events they leave — 2026-12-25 13:24:44 UTC
+  PASS  [changes] organization key: create project `billing` (HTTP 201) | expected: ['change.project.create'] | measured: ['change.project.create']
+      (no route) · (no surface) · success  · rows 0, refs 0, before/after 0/302 B
+  PASS  [changes] organization key: rename project `billing` to `invoicing` (HTTP 200) | expected: ['change.project.update'] | measured: ['change.project.update']
+      (no route) · (no surface) · success  · rows 0, refs 0, before/after 302/304 B
+  PASS  [changes] project key: create prompt `greeting` (HTTP 201) | expected: ['change.prompt.create'] | measured: ['change.prompt.create']
+      (no route) · (no surface) · success  · rows 0, refs 0, before/after 0/345 B
+  PASS  [changes] project key: delete prompt `greeting` (HTTP 204) | expected: ['change.prompt.delete'] | measured: ['change.prompt.delete']
+      (no route) · (no surface) · success  · rows 0, refs 0, before/after 345/0 B
+  UI 13:25:31 owner: open `/project/audit-lab-app/traces` — opened: “Langfuse” → 019-owner-traces-logging-off-opened.jpg
+  PASS  [reads, logging off] owner: open the tracing table (page) | expected: [] | measured: []
+  UI 13:25:33 owner: open `/project/audit-lab-app/traces/f384cde6af213956e9e8a00b29a5115e` — opened: “Langfuse” → 020-owner-trace-logging-off-opened.jpg
+  PASS  [reads, logging off] owner: open the trace (page) | expected: [] | measured: []
+  PASS  [reads, logging off] project key: GET /api/public/v2/observations (HTTP 200) | expected: [] | measured: []
+  UI 13:25:37 owner: turn on Access Logging — off: “Settings / Access Logging / Organization Audit Logs” → 021-owner-access-logging-on-off.jpg
+  UI 13:25:38 owner: turn on Access Logging — after: “Settings / Access Logging / Organization Audit Logs” → 022-owner-access-logging-on-after.jpg
+  UI 13:25:40 owner: turn on Access Logging — reloaded: “Settings / Access Logging / Organization Audit Logs” → 023-owner-access-logging-on-reloaded.jpg
+  PASS  [changes] owner: turn on Access Logging (page) | expected: ['change.organization.update'] | measured: ['change.organization.update']
+      (no route) · (no surface) · success  · rows 0, refs 0, before/after 31/30 B
+  UI 13:25:43 owner: open `/project/audit-lab-app/traces` — opened: “Langfuse” → 024-owner-traces-logging-on-opened.jpg
+  PASS  [reads, logging on] owner: open the tracing table (page) | expected: ['access.observation.list', 'access.observation.read'] | measured: ['access.observation.list', 'access.observation.read']
+      events.all · trpc · success  · rows 2, refs 3, before/after 0/0 B
+      events.batchIO · trpc · success  · rows 2, refs 3, before/after 0/0 B
+  UI 13:25:51 owner: open `/project/audit-lab-app/traces/f384cde6af213956e9e8a00b29a5115e` — opened: “Langfuse” → 025-owner-trace-logging-on-opened.jpg
+  PASS  [reads, logging on] owner: open the trace (page) | expected: ['access.observation.read', 'access.score.list', 'access.trace.read'] | measured: ['access.observation.read', 'access.score.list', 'access.trace.read']
+      events.byTraceId · trpc · success  · rows 2, refs 3, before/after 0/0 B
+      events.scoresForTrace · trpc · success  · rows 1, refs 2, before/after 0/0 B
+      events.batchIO · trpc · success  · rows 1, refs 2, before/after 0/0 B
+      events.getAgentGraphData · trpc · success  · rows 2, refs 3, before/after 0/0 B
+      events.batchIO · trpc · success  · rows 1, refs 2, before/after 0/0 B
+  PASS  [reads, logging on] project key: GET /api/public/v2/observations (HTTP 200) | expected: ['access.observation.list'] | measured: ['access.observation.list']
+      GET /api/public/v2/observations · public-api · success  · rows 1, refs 2, before/after 0/0 B
+  PASS  [reads, logging on] project key: GET /api/public/v3/scores (HTTP 200) | expected: ['access.score.list'] | measured: ['access.score.list']
+      GET /api/public/v3/scores · public-api · success  · rows 1, refs 1, before/after 0/0 B
+  PASS  [reads, logging on] project key: GET /api/public/experiments (HTTP 200) | expected: ['access.experiment.list'] | measured: ['access.experiment.list']
+      GET /api/public/experiments · public-api · success  · rows 0, refs 0, before/after 0/0 B
+  PASS  [reads, logging on] project key: MCP tool listObservations (HTTP 200) | expected: ['access.observation.list'] | measured: ['access.observation.list']
+      listObservations · mcp · success  · rows 2, refs 3, before/after 0/0 B
+  PASS  [reads, logging on] owner: download the trace as JSON (HTTP 200) | expected: ['access.trace.download'] | measured: ['access.trace.download']
+      GET /api/traces/{traceId}/download · internal-api · success  · rows 3, refs 1, before/after 0/0 B
+  PASS  [reads, logging on] outsider: read the trace without access (HTTP 401 UNAUTHORIZED: User is not a member of this project and this trace is not public) | expected: ['access.trace.read'] | measured: ['access.trace.read']
+      traces.byId · trpc · denied UNAUTHORIZED · rows 0, refs 1, before/after 0/0 B
+  PASS  [exports] owner: start a batch export of the tracing table (HTTP 200) | expected: ['access.batchExport.export', 'change.batchExport.create'] | measured: ['access.batchExport.export', 'change.batchExport.create']
+      (no route) · (no surface) · success  · rows 0, refs 0, before/after 0/395 B
+      batchExport.create · trpc · success  · rows 0, refs 0, before/after 0/0 B
+  PASS  [exports] owner: download the file of that batch export (HTTP 200) | expected: ['change.batchExport.download'] | measured: ['change.batchExport.download']
+      (no route) · (no surface) · success  · rows 0, refs 0, before/after 0/0 B
+  PASS  [exports] owner: download the organization audit log (HTTP 200) | expected: ['change.organization.downloadAuditLogs'] | measured: ['change.organization.downloadAuditLogs']
+      (no route) · (no surface) · success  · rows 0, refs 0, before/after 0/0 B
+  UI 13:27:31 owner: open `/organization/audit-lab-org/settings/audit-logs` — opened: “Settings / Access Logging / Organization Audit Logs” → 026-owner-org-audit-log-opened.jpg
+  PASS  [not recorded] owner: open the organization audit log (page) | expected: [] | measured: []
+  UI 13:27:33 owner: open `/project/audit-lab-app/settings/audit-logs` — opened: “Langfuse” → 027-owner-project-audit-log-opened.jpg
+  PASS  [not recorded] owner: open the project audit log (page) | expected: [] | measured: []
+  UI 13:27:36 owner: open `/project/audit-lab-app/prompts` — opened: “Decoupled from code Deploy new prompts without application redeployment, making updates faster and easier · Edit in UI or programmatically Non-technical users can easily edit prompts in the UI. Developers can optionally update prompts programmatically via the API and SDKs · Performance optimized Cli” → 028-owner-prompts-opened.jpg
+  PASS  [not recorded] owner: open Prompts (page) | expected: [] | measured: []
+  PASS  [not recorded] organization key: GET the audit log export (HTTP 200) | expected: [] | measured: []
+  PASS  [not recorded] organization key: GET /api/public/organizations/memberships (HTTP 200) | expected: [] | measured: []
+  PASS  [not recorded] project key: GET /api/public/v2/prompts (HTTP 200) | expected: [] | measured: []
+  PASS  [not recorded] project key: GET /api/public/v2/datasets (HTTP 200) | expected: [] | measured: []
+  PASS  [not recorded] project key: GET /api/public/v2/metrics (HTTP 200) | expected: [] | measured: []
+  PASS  [not recorded] wrong key: GET /api/public/v2/observations (HTTP 401) | expected: [] | measured: []
+== 05-events done 13:27:41 UTC — 0 failed checks

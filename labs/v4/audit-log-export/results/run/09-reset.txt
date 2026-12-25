@@ -1,0 +1,22 @@
+== 09-reset reset, set up again, load again — 2026-12-25 14:20:44 UTC
+  UI 14:20:50 admin: Reset — after: “confirm: Are you sure you want to reset the audit log export for this organization? · Settings / Scheduled audit log export / Destination / Export settings” → 040-admin-reset-after.jpg
+  UI 14:20:52 admin: Reset — reloaded: “Settings / Scheduled audit log export / Destination / Export settings” → 041-admin-reset-reloaded.jpg
+  PASS  GET after Reset | expected: 404 | measured: 404
+  PASS  files in the bucket after Reset | expected: 8 | measured: 8
+  UI 14:20:54 owner: open Audit Logs after Reset — opened: “Settings / Access Logging / Organization Audit Logs” → 042-owner-audit-page-after-reset-opened.jpg
+  UI 14:20:56 owner: open Audit Logs after Reset — reloaded: “Settings / Access Logging / Organization Audit Logs” → 043-owner-audit-page-after-reset-reloaded.jpg
+  PASS  rows of that event in audit_logs before the export (merges stopped) | expected: 2 | measured: 2
+  UI 14:21:00 admin: Run now — after: “confirm: Are you sure you want to run the audit log export now? This will export all audit logs since the last export. · Data exported up to Never (pending) · Scheduled audit log export Running” → 044-admin-run-now-after-reset-after.jpg
+  UI 14:21:02 admin: Run now — reloaded: “Data exported up to 12/25/2026, 2:00:59 PM · Next export scheduled 12/25/2026, 2:40:00 PM · Scheduled audit log export Active” → 045-admin-run-now-after-reset-reloaded.jpg
+  one Run now, 2 new windows (20 min each, queued one after the other until the lag buffer):
+    2026-12-25T13:23:58.141Z – 2026-12-25T13:43:58.141Z  38 rows
+    2026-12-25T13:43:58.141Z – 2026-12-25T14:00:59.242Z  2 rows
+  PASS  one Run now catches up over several windows | expected: True | measured: True
+  PASS  rows of that event in audit_logs after the export | expected: 2 | measured: 2
+  PASS  rows of that event in the new files: the export keeps one per id | expected: 1 | measured: 1
+  PASS  events of the first four windows that were exported again | expected: 39 | measured: 39
+  PASS  the row stored behind the window is in the new files | expected: True | measured: True
+  PASS  the support-access row is in the new files | expected: False | measured: False
+  PASS  archive after the load: one row per id | expected: (40, 40) | measured: (40, 40)
+  PASS  the change of window 2 now has its snapshot: the newest export wins | expected: 1 | measured: 1
+== 09-reset done 14:21:03 UTC — 0 failed checks

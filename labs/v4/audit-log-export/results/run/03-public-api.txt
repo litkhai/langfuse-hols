@@ -1,0 +1,28 @@
+== 03-public-api set up through the public API — 2026-12-25 13:23:58 UTC
+  PASS  GET before setup | expected: HTTP 404 Audit log export is not configured for this organization | measured: HTTP 404 Audit log export is not configured for this organization
+  PASS  PUT with an organization key | expected: 200 | measured: 200
+  response: authType=ACCESS_KEYS, bucketName=audit-archive, compressed=True, createdAt=2026-12-25T13:23:58.672Z, crossAccountRoleArn=None, enabled=True, endpoint=http://minio:9000, exportFieldGroups=['audit_snapshots', 'audit_query_details'], exportFrequency=every_20_minutes, exportMode=FULL_HISTORY, exportStartDate=None, externalId=None, fileType=PARQUET, forcePathStyle=True, lastError=None, lastErrorAt=None, lastSyncAt=None, nextSyncAt=None, orgId=audit-lab-org, prefix=langfuse/, region=auto, roleArn=None, syncStatus=idle, type=S3_COMPATIBLE, updatedAt=2026-12-25T13:23:58.672Z
+  PASS  field groups when the body names none | expected: ['audit_snapshots', 'audit_query_details'] | measured: ['audit_snapshots', 'audit_query_details']
+  PASS  the response holds the secret access key | expected: False | measured: False
+  PASS  GET after the PUT: status, enabled, syncStatus | expected: (200, True, 'idle') | measured: (200, True, 'idle')
+  PASS  PUT with a prefix that lacks the trailing slash | expected: 400 | measured: 400
+    {'message': 'Invalid request data', 'error': [{'code': 'custom', 'path': ['prefix'], 'message': 'Prefix must be empty or end with a forward slash'}]}
+  PASS  PUT with a project export's field `exportSource` | expected: 400 | measured: 400
+    {'message': 'Invalid request data', 'error': [{'code': 'unrecognized_keys', 'keys': ['exportSource'], 'path': [], 'message': 'Unrecognized key: "exportSource"'}]}
+  PASS  GET with project key | expected: 403 | measured: 403
+    HTTP 403 Access denied. The "orgAuditLogExport:CRUD" permission is required to access this resource.
+  PASS  PUT with project key | expected: 403 | measured: 403
+    HTTP 403 Access denied. The "orgAuditLogExport:CRUD" permission is required to access this resource.
+  PASS  DELETE with project key | expected: 403 | measured: 403
+    HTTP 403 Access denied. The "orgAuditLogExport:CRUD" permission is required to access this resource.
+  PASS  GET with no key | expected: 401 | measured: 401
+    HTTP 401 Invalid credentials. Confirm that you've configured the correct host.
+  PASS  PUT with no key | expected: 401 | measured: 401
+    HTTP 401 Invalid credentials. Confirm that you've configured the correct host.
+  PASS  DELETE with no key | expected: 401 | measured: 401
+    HTTP 401 Invalid credentials. Confirm that you've configured the correct host.
+  PASS  bucket after the refused PUTs | expected: audit-archive | measured: audit-archive
+  PASS  DELETE | expected: HTTP 200 Audit log export successfully deleted | measured: HTTP 200 Audit log export successfully deleted
+  PASS  DELETE when there is none | expected: 404 | measured: 404
+  PASS  objects written to the bucket so far | expected: 0 | measured: 0
+== 03-public-api done 13:23:58 UTC — 0 failed checks

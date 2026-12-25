@@ -1,0 +1,173 @@
+{
+  "step": "08-ee",
+  "title": "Audit log, with an Enterprise licence",
+  "finished": "2026-12-25 13:26:10 UTC",
+  "checks": [
+    {
+      "check": "with the licence each change has a record with its author",
+      "ok": true,
+      "detail": "missing set()"
+    },
+    {
+      "check": "tool calls are not in the audit log, neither the allowed nor the refused one",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "alice's refused attempt to register a server is not in it either",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "the owner sees the records in Settings, alice has no such page",
+      "ok": true,
+      "detail": "ses.\n\nConfigure\nExport Docs ↗\nMCP gateway lab\nGo to...\n⌘\nK\nProjects\ngateway-traces\nAI Gateway\nOverview\nGateway keys\nConnections & Models\nMCP Gateway\nBudgets\nGuardrails\nTracing\nStar Langfuse\nSee the latest releases and help grow the community on GitHub\nSettings\nBook a call\nSupport\nO\nOwner\nv4.105.0 EE"
+    }
+  ],
+  "records": [
+    {
+      "store": "Postgres",
+      "type": "gatewayMcpServer",
+      "action": "create",
+      "id": "cmy30x42k000cmk071rqsttx9",
+      "user": "cmy30pbqo0000qg07m4yodr8a",
+      "after": "{\"id\":\"cmy30x42k000cmk071rqsttx9\",\"type\":\"REMOTE\",\"name\":\"audit-probe\",\"url\":\"http://catalog-mcp:8000/mcp\",\"authType\":\"NONE\",\"authHeaderName\":null,\"authHeaderPrefix\":null,\"oauthRegistrationMode\":null,\"oauthClientId\":null,\"oauthScopes\":null,\"oauthTokenUrl\":null,\"oauthHasClientSecret\":false,\"hasSharedCredential\":false,\"disabledCapabilities\":[],\"instructions\":null,\"virtualSources\":[]}"
+    },
+    {
+      "store": "Postgres",
+      "type": "gatewayMcpAccessPolicy",
+      "action": "create",
+      "id": "cmy30x43x000fmk07tfxn34kw",
+      "user": "cmy30pbqo0000qg07m4yodr8a",
+      "after": "{\"id\":\"cmy30x43x000fmk07tfxn34kw\",\"type\":\"MCP_ACCESS\",\"name\":\"audit-probe\",\"config\":{\"patterns\":[\"audit-probe:*\"]},\"assignments\":[{\"scope\":\"USER\",\"apiKeyId\":null,\"userId\":\"cmy30pev6000eqg07anoul7he\",\"groupId\":null}]}"
+    },
+    {
+      "store": "Postgres",
+      "type": "gatewayMcpAccessPolicy",
+      "action": "update",
+      "id": "cmy30x43x000fmk07tfxn34kw",
+      "user": "cmy30pbqo0000qg07m4yodr8a",
+      "after": "{\"id\":\"cmy30x43x000fmk07tfxn34kw\",\"type\":\"MCP_ACCESS\",\"name\":\"audit-probe\",\"config\":{\"patterns\":[\"audit-probe:search\"]},\"assignments\":[{\"scope\":\"USER\",\"apiKeyId\":null,\"userId\":\"cmy30pev6000eqg07anoul7he\",\"groupId\":null}]}"
+    },
+    {
+      "store": "Postgres",
+      "type": "gatewayGuardrail",
+      "action": "create",
+      "id": "cmy30x45t000mmk077bd3wvu0",
+      "user": "cmy30pbqo0000qg07m4yodr8a",
+      "after": "{\"id\":\"cmy30x45t000mmk077bd3wvu0\",\"organizationId\":\"mcp-lab-org\",\"name\":\"audit-probe\",\"type\":\"REGEX\",\"action\":\"LOG\",\"scope\":\"LAST_TURN\",\"targets\":[\"TOOL_CALL_RESULTS\"],\"redactionLabel\":null,\"config\":{\"presets\":[\"email\"]},\"createdBy\":\"cmy30pbqo0000qg07m4yodr8a\",\"createdAt\":\"2026-12-25T13:25:53.106Z\",\"updatedAt\":\"2026-12-25T13:25:53.106Z\",\"assignments\":[{\"id\":\"cmy30x45t000omk07fuxw5kiz\",\"scope\":\"USER\",\"apiKeyId\":null,\"userId\":\"cmy30pev6000eqg07anoul7he\",\"groupId\":null,\"apiKey\":null,\"user\":{\"id\":\"cmy30pev6000eqg07anoul7he\",\"name\":\"Bob\",\"email\":\"bob@example.com\"},\"group\":null}]}"
+    },
+    {
+      "store": "Postgres",
+      "type": "apiKey",
+      "action": "create",
+      "id": "cmy30x473000rmk07a240e299",
+      "user": "cmy30peh10009qg07r5o4hdyz",
+      "after": "{\"id\":\"cmy30x473000rmk07a240e299\",\"publicKey\":\"pk-lf-ebf2ced6-2c2f-413d-a43d-ebe62507101f\",\"displaySecretKey\":\"sk-lf-...88a0\",\"note\":\"audit-probe\",\"expiresAt\":null,\"issuedAs\":\"user\",\"allowedModels\":null}"
+    },
+    {
+      "store": "Postgres",
+      "type": "gatewayGuardrail",
+      "action": "delete",
+      "id": "cmy30x45t000mmk077bd3wvu0",
+      "user": "cmy30pbqo0000qg07m4yodr8a",
+      "after": null
+    },
+    {
+      "store": "Postgres",
+      "type": "gatewayMcpAccessPolicy",
+      "action": "delete",
+      "id": "cmy30x43x000fmk07tfxn34kw",
+      "user": "cmy30pbqo0000qg07m4yodr8a",
+      "after": null
+    },
+    {
+      "store": "Postgres",
+      "type": "gatewayMcpServer",
+      "action": "delete",
+      "id": "cmy30x42k000cmk071rqsttx9",
+      "user": "cmy30pbqo0000qg07m4yodr8a",
+      "after": null
+    },
+    {
+      "store": "Postgres",
+      "type": "apiKey",
+      "action": "delete",
+      "id": "cmy30x473000rmk07a240e299",
+      "user": "cmy30peh10009qg07r5o4hdyz",
+      "after": null
+    },
+    {
+      "store": "ClickHouse",
+      "type": "gatewayMcpServer",
+      "action": "create",
+      "id": "cmy30x42k000cmk071rqsttx9",
+      "user": "cmy30pbqo0000qg07m4yodr8a",
+      "after": "{\"id\":\"cmy30x42k000cmk071rqsttx9\",\"type\":\"REMOTE\",\"name\":\"audit-probe\",\"url\":\"http://catalog-mcp:8000/mcp\",\"authType\":\"NONE\",\"authHeaderName\":null,\"authHeaderPrefix\":null,\"oauthRegistrationMode\":null,\"oauthClientId\":null,\"oauthScopes\":null,\"oauthTokenUrl\":null,\"oauthHasClientSecret\":false,\"hasSharedCredential\":false,\"disabledCapabilities\":[],\"instructions\":null,\"virtualSources\":[]}"
+    },
+    {
+      "store": "ClickHouse",
+      "type": "gatewayMcpAccessPolicy",
+      "action": "create",
+      "id": "cmy30x43x000fmk07tfxn34kw",
+      "user": "cmy30pbqo0000qg07m4yodr8a",
+      "after": "{\"id\":\"cmy30x43x000fmk07tfxn34kw\",\"type\":\"MCP_ACCESS\",\"name\":\"audit-probe\",\"config\":{\"patterns\":[\"audit-probe:*\"]},\"assignments\":[{\"scope\":\"USER\",\"apiKeyId\":null,\"userId\":\"cmy30pev6000eqg07anoul7he\",\"groupId\":null}]}"
+    },
+    {
+      "store": "ClickHouse",
+      "type": "gatewayMcpAccessPolicy",
+      "action": "update",
+      "id": "cmy30x43x000fmk07tfxn34kw",
+      "user": "cmy30pbqo0000qg07m4yodr8a",
+      "after": "{\"id\":\"cmy30x43x000fmk07tfxn34kw\",\"type\":\"MCP_ACCESS\",\"name\":\"audit-probe\",\"config\":{\"patterns\":[\"audit-probe:search\"]},\"assignments\":[{\"scope\":\"USER\",\"apiKeyId\":null,\"userId\":\"cmy30pev6000eqg07anoul7he\",\"groupId\":null}]}"
+    },
+    {
+      "store": "ClickHouse",
+      "type": "gatewayGuardrail",
+      "action": "create",
+      "id": "cmy30x45t000mmk077bd3wvu0",
+      "user": "cmy30pbqo0000qg07m4yodr8a",
+      "after": "{\"id\":\"cmy30x45t000mmk077bd3wvu0\",\"organizationId\":\"mcp-lab-org\",\"name\":\"audit-probe\",\"type\":\"REGEX\",\"action\":\"LOG\",\"scope\":\"LAST_TURN\",\"targets\":[\"TOOL_CALL_RESULTS\"],\"redactionLabel\":null,\"config\":{\"presets\":[\"email\"]},\"createdBy\":\"cmy30pbqo0000qg07m4yodr8a\",\"createdAt\":\"2026-12-25T13:25:53.106Z\",\"updatedAt\":\"2026-12-25T13:25:53.106Z\",\"assignments\":[{\"id\":\"cmy30x45t000omk07fuxw5kiz\",\"scope\":\"USER\",\"apiKeyId\":null,\"userId\":\"cmy30pev6000eqg07anoul7he\",\"groupId\":null,\"apiKey\":null,\"user\":{\"id\":\"cmy30pev6000eqg07anoul7he\",\"name\":\"Bob\",\"email\":\"bob@example.com\"},\"group\":null}]}"
+    },
+    {
+      "store": "ClickHouse",
+      "type": "apiKey",
+      "action": "create",
+      "id": "cmy30x473000rmk07a240e299",
+      "user": "cmy30peh10009qg07r5o4hdyz",
+      "after": "{\"id\":\"cmy30x473000rmk07a240e299\",\"publicKey\":\"pk-lf-ebf2ced6-2c2f-413d-a43d-ebe62507101f\",\"displaySecretKey\":\"sk-lf-...88a0\",\"note\":\"audit-probe\",\"expiresAt\":null,\"issuedAs\":\"user\",\"allowedModels\":null}"
+    },
+    {
+      "store": "ClickHouse",
+      "type": "gatewayGuardrail",
+      "action": "delete",
+      "id": "cmy30x45t000mmk077bd3wvu0",
+      "user": "cmy30pbqo0000qg07m4yodr8a",
+      "after": ""
+    },
+    {
+      "store": "ClickHouse",
+      "type": "gatewayMcpAccessPolicy",
+      "action": "delete",
+      "id": "cmy30x43x000fmk07tfxn34kw",
+      "user": "cmy30pbqo0000qg07m4yodr8a",
+      "after": ""
+    },
+    {
+      "store": "ClickHouse",
+      "type": "gatewayMcpServer",
+      "action": "delete",
+      "id": "cmy30x42k000cmk071rqsttx9",
+      "user": "cmy30pbqo0000qg07m4yodr8a",
+      "after": ""
+    },
+    {
+      "store": "ClickHouse",
+      "type": "apiKey",
+      "action": "delete",
+      "id": "cmy30x473000rmk07a240e299",
+      "user": "cmy30peh10009qg07r5o4hdyz",
+      "after": ""
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+== 10-empty-window a window without events — 2026-12-25 14:21:25 UTC
+  2026-12-25T14:00:59.242Z – 2026-12-25T14:01:25.824Z  2 rows, 16806 B
+  2026-12-25T14:01:25.824Z – 2026-12-25T14:01:42.978Z  0 rows, 756 B
+  PASS  a window without events still gets a manifest | expected: True | measured: True
+  PASS  events stored in that window | expected: 0 | measured: 0
+  PASS  its file exists | expected: True | measured: True
+  PASS  rows s3() reads from it | expected: 0 | measured: 0
+== 10-empty-window done 14:21:45 UTC — 0 failed checks

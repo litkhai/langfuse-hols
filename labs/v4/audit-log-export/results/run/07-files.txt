@@ -1,0 +1,106 @@
+== 07-files files, manifests and contents — 2026-12-25 14:20:40 UTC
+  objects in the bucket:
+      16626 B  langfuse/audit-lab-org/audit_logs/2026-12-25T13-40-00.parquet
+       7092 B  langfuse/audit-lab-org/audit_logs/2026-12-25T13-41-01.parquet
+        514 B  langfuse/audit-lab-org/audit_logs/2026-12-25T14-00-00.jsonl.gz
+      18289 B  langfuse/audit-lab-org/audit_logs/2026-12-25T14-00-36.parquet
+        673 B  langfuse/audit-lab-org/manifests/2026-12-25T13-40-00.json
+        671 B  langfuse/audit-lab-org/manifests/2026-12-25T13-41-01.json
+        657 B  langfuse/audit-lab-org/manifests/2026-12-25T14-00-00.json
+        672 B  langfuse/audit-lab-org/manifests/2026-12-25T14-00-36.json
+  the first manifest:
+    {
+      "version": 1,
+      "orgId": "audit-lab-org",
+      "windowColumn": "inserted_at",
+      "exportSource": "AUDIT_LOGS",
+      "window": {
+        "minTimestamp": "2026-12-25T13:23:58.141Z",
+        "maxTimestamp": "2026-12-25T13:40:00.065Z"
+      },
+      "maxTimestamp": "2026-12-25T13:40:00.065Z",
+      "createdAt": "2026-12-25T14:00:00.103Z",
+      "tables": [
+        "audit_logs"
+      ],
+      "files": [
+        {
+          "key": "langfuse/audit-lab-org/audit_logs/2026-12-25T13-40-00.parquet",
+          "table": "audit_logs",
+          "fileType": "PARQUET",
+          "format": "parquet",
+          "compressed": false,
+          "contentType": "application/vnd.apache.parquet",
+          "sizeBytes": 16626,
+          "rowCount": 32
+        }
+      ]
+    }
+  PASS  windowColumn, exportSource, orgId of every manifest | expected: [('inserted_at', 'AUDIT_LOGS', 'audit-lab-org')] | measured: [('inserted_at', 'AUDIT_LOGS', 'audit-lab-org')]
+  PASS  one file per manifest | expected: [1] | measured: [1]
+  PASS  file and manifest are named after the window end, to the second | expected: True | measured: True
+  PASS  each window starts where the one before it ended | expected: True | measured: True
+  windows: 13:23:58–13:40:00 32 rows | 13:40:00–13:41:01 4 rows | 13:41:01–14:00:00 2 rows | 14:00:00–14:00:36 2 rows
+  PASS  window 1: columns after the 19 core columns | expected: ['before', 'after', 'params', 'resource_refs', 'result_count'] | measured: ['before', 'after', 'params', 'resource_refs', 'result_count']
+  PASS  window 1: core columns complete | expected: True | measured: True
+  PASS  window 2: columns after the 19 core columns | expected: [] | measured: []
+  PASS  window 2: core columns complete | expected: True | measured: True
+  PASS  window 3: columns after the 19 core columns | expected: ['params', 'resource_refs', 'result_count'] | measured: ['params', 'resource_refs', 'result_count']
+  PASS  window 3: core columns complete | expected: True | measured: True
+  PASS  window 4: columns after the 19 core columns | expected: ['before', 'after', 'params', 'resource_refs', 'result_count'] | measured: ['before', 'after', 'params', 'resource_refs', 'result_count']
+  PASS  window 4: core columns complete | expected: True | measured: True
+  PASS  columns of audit_logs that no field group exports | expected: ['support_access', 'ip', 'user_agent', 'request_id', 'inserted_at'] | measured: ['support_access', 'ip', 'user_agent', 'request_id', 'inserted_at']
+  rows where the table has them: {'ip': 11, 'user_agent': 27, 'request_id': 27, 'all': 44}
+  PASS  events of step 05 found in window 1, each once | expected: (22, 22) | measured: (22, 22)
+  PASS  events of step 05 found in windows 2 and 3 (control: they belong to window 1) | expected: 0 | measured: 0
+  events in window 1 by kind, resource and action:
+     1 × access batchExport.export trpc batchExport.create success
+     1 × access experiment.list public-api GET /api/public/experiments success
+     1 × access observation.list mcp listObservations success
+     1 × access observation.list public-api GET /api/public/v2/observations success
+     1 × access observation.list trpc events.all success
+     3 × access observation.read trpc events.batchIO success
+     1 × access score.list public-api GET /api/public/v3/scores success
+     1 × access score.list trpc events.scoresForTrace success
+     1 × access trace.download internal-api GET /api/traces/{traceId}/download success
+     1 × access trace.read trpc events.byTraceId success
+     1 × access trace.read trpc events.getAgentGraphData success
+     1 × access trace.read trpc traces.byId denied
+     1 × change apiKey.create   success
+     1 × change batchExport.create   success
+     1 × change batchExport.download   success
+     1 × change blobStorageIntegration.delete   success
+     2 × change blobStorageIntegration.runNow   success
+     2 × change blobStorageIntegration.update   success
+     2 × change blobStorageIntegration.validate   success
+     2 × change orgMembership.create   success
+     1 × change organization.downloadAuditLogs   success
+     1 × change organization.update   success
+     1 × change project.create   success
+     1 × change project.update   success
+     1 × change prompt.create   success
+     1 × change prompt.delete   success
+  PASS  rows of window 1 whose values differ from audit_logs, over all 24 columns | expected: 0 | measured: 0
+  PASS  organizations in window 1 (the second organization has an event of its own) | expected: ['audit-lab-org'] | measured: ['audit-lab-org']
+  PASS  projects in window 1: organization level, app, invoicing | expected: ['', 'audit-lab-app', 'cmy30vq9o0013s507yj6xjeuw'] | measured: ['', 'audit-lab-app', 'cmy30vq9o0013s507yj6xjeuw']
+  PASS  events of the second organization in the table (control) | expected: True | measured: True
+  PASS  rows with the deleted prompt's text in a snapshot (create and delete) | expected: 2 | measured: 2
+  PASS  rows with the bucket secret, a project secret key, an organization secret key | expected: (0, 0, 0) | measured: (0, 0, 0)
+  PASS  rows with the input text of the trace that was read | expected: 0 | measured: 0
+  rows with an actor email: 19
+  a change (prompt.create): {"params": null, "resource_refs": [], "result_count": 0, "before": null, "after": "{\"id\":\"506974b5-5455-44a7-badd-44a925e44d94\",\"createdAt\":\"2026-12-25T13:25:09.052Z\",\"updatedAt\":\"2026-12-25T13:25:09.052Z\",\"projectId\":\"audit-lab-app\",\"createdB"}
+  a read (GET v2/observations): {"params": "{\"fields\":null,\"expandMetadata\":null,\"limit\":10,\"name\":\"retrieve\"}", "resource_refs": ["observation:1e2225bc9344ea99", "trace:f384cde6af213956e9e8a00b29a5115e"], "result_count": 1, "before": null, "after": null}
+  PASS  the member's refused calls in the file: action, outcome column, outcome and error inside `after` | expected: [('runNow', 'success', 'failure', 'FORBIDDEN'), ('validate', 'success', 'failure', 'FORBIDDEN')] | measured: [('runNow', 'success', 'failure', 'FORBIDDEN'), ('validate', 'success', 'failure', 'FORBIDDEN')]
+  PASS  late row (event time 5 days ago) is in the window of its insert | expected: {'window 2': 1} | measured: {'window 2': 1}
+    its timestamp in the file: 2026-12-20 13:40:20.242; window 2 starts at 2026-12-25T13:40:00.065Z
+  rows of the event inserted twice that audit_logs still holds: 1 (1 = merged by ClickHouse; step 09 repeats this with merges stopped)
+  PASS  row inserted twice within one window is in the file once | expected: {'window 2': 1} | measured: {'window 2': 1}
+  PASS  support-access row is in no file | expected: {} | measured: {}
+  PASS  support-access row is in the table (control) | expected: 1 | measured: 1
+  PASS  event inserted again after window 1 is in two files | expected: {'window 1': 1, 'window 4': 1} | measured: {'window 1': 1, 'window 4': 1}
+  PASS  row stored behind the exported window is in no file | expected: {} | measured: {}
+  PASS  row stored behind the exported window is in the table (control) | expected: 1 | measured: 1
+  PASS  ids stored before the end of window 4 that no file has: the support-access row and the row behind the window | expected: ['aee67b4d-99f7-4a52-a47c-d99336e639f7', 'b119dc03-addc-45d9-af11-3c1a13e2a15d'] | measured: ['aee67b4d-99f7-4a52-a47c-d99336e639f7', 'b119dc03-addc-45d9-af11-3c1a13e2a15d']
+  PASS  rows in all files minus distinct ids | expected: 1 | measured: 1
+  40 rows, 39 distinct ids in 4 files
+== 07-files done 14:20:42 UTC — 0 failed checks

@@ -1,0 +1,17 @@
+{
+  "step": "02",
+  "title": "People, keys, recording",
+  "finished": "2026-12-25 13:20:27 UTC",
+  "checks": [
+    {
+      "check": "gateway records into the project in mode FULL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "three keys issued",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Publishing keys (tools/lab.schema.md). Not published: `web` is left out, publishing is the owner's decision (#148).
+title_ko: "Langfuse AI Gateway의 MCP: 묶음 서버, 접근 정책, 가드레일"
+summary_ko: "셀프호스팅 Langfuse 4.105.0의 AI Gateway로 MCP 서버 두 개를 엔드포인트 하나로 묶고, 사용자별 도구 접근 정책과 도구 호출 가드레일(REDACT·BLOCK·LOG)을 허용·거부 사례로 확인합니다. 트레이스와 감사 로그에 무엇이 남는지, 가린 값이 저장소 어디에도 없는지, 가드레일이 검사하지 않는 필드는 무엇인지 화면과 함께 측정합니다."
+title_en: "MCP through the Langfuse AI Gateway: bundles, access policies, guardrails"
+summary_en: "Two MCP servers behind one endpoint of the AI Gateway in self-hosted Langfuse 4.105.0: tool access per user, guardrails on tool calls (REDACT, BLOCK, LOG), each with an allowed and a refused case. Also measured, with screenshots: what traces and the audit log record, whether redacted values are stored anywhere, and which fields guardrails do not check."
+category: langfuse
+tags: [langfuse, ai-agents, security, llm]

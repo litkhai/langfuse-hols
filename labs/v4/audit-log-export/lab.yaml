@@ -1,0 +1,7 @@
+# Publishing keys (tools/lab.schema.md). No `web` key: whether the lab is published is the owner's choice (#147).
+title_ko: "Langfuse 조직 감사 로그를 blob storage로 내보내고 ClickHouse로 조회하기"
+summary_ko: "셀프호스팅 Langfuse 4.105.0(Enterprise)에서 조직 감사 로그의 예약 내보내기를 공개 API와 UI로 설정하고, 20분 단위 내보내기 구간 네 개를 audit_logs 테이블과 이벤트 단위로 비교합니다. 기록되는 조회와 기록되지 않는 조회, 필드 그룹, 늦게 들어온 행과 중복, 매니페스트를 기준으로 한 ClickHouse 적재까지 화면과 함께 측정합니다."
+title_en: "Langfuse organization audit logs: scheduled export to blob storage, read with ClickHouse"
+summary_en: "The scheduled audit log export of self-hosted Langfuse 4.105.0 (Enterprise), set up through the public API and the UI: four 20-minute windows compared event by event with the audit_logs table, which reads are recorded and which are not, field groups, late rows and duplicates, and a load into ClickHouse that follows the manifests and keeps one row per event."
+category: langfuse
+tags: [langfuse, security, data-lake, observability]

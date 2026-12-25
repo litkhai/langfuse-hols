@@ -1,0 +1,38 @@
+== 04-ui set up through the UI — 2026-12-25 13:23:58 UTC
+  UI 13:24:03 admin: open Audit Logs before setup — opened: “Settings / Access Logging / Organization Audit Logs” → 001-admin-audit-page-empty-opened.jpg
+  UI 13:24:05 admin: open Audit Logs before setup — reloaded: “Settings / Access Logging / Organization Audit Logs” → 002-admin-audit-page-empty-reloaded.jpg
+  UI 13:24:07 member: open Audit Logs — opened: “Access denied Contact your organization administrator to request access.” → 003-member-audit-page-opened.jpg
+  UI 13:24:09 member: open Audit Logs — reloaded: “Access denied Contact your organization administrator to request access.” → 004-member-audit-page-reloaded.jpg
+  UI 13:24:11 member: open Scheduled audit log export — opened: “Settings / Organization Name / Debug Information / AI Features” → 005-member-export-page-opened.jpg
+  UI 13:24:13 member: open Scheduled audit log export — reloaded: “Settings / Organization Name / Debug Information / AI Features” → 006-member-export-page-reloaded.jpg
+  UI 13:24:15 admin: fill in the form and Save — empty form: “Settings / Scheduled audit log export / Destination / Export settings” → 007-admin-export-save-empty-form.jpg
+  UI 13:24:19 admin: fill in the form and Save — filled in: “Settings / Scheduled audit log export / Destination / Export settings” → 008-admin-export-save-filled-in.jpg
+  UI 13:24:21 admin: fill in the form and Save — after: “Data exported up to Never (pending) · Scheduled audit log export Pending” → 009-admin-export-save-after.jpg
+  UI 13:24:23 admin: fill in the form and Save — reloaded: “Data exported up to Never (pending) · Scheduled audit log export Pending” → 010-admin-export-save-reloaded.jpg
+  PASS  the API returns what the UI saved | expected: ('every_20_minutes', 'PARQUET', 'FULL_HISTORY', True) | measured: ('every_20_minutes', 'PARQUET', 'FULL_HISTORY', True)
+  PASS  field groups of a new export in the UI | expected: ['audit_snapshots', 'audit_query_details'] | measured: ['audit_snapshots', 'audit_query_details']
+  UI 13:24:27 admin: Validate — after: “Validation succeeded. Uploaded the test file langfuse/langfuse-validation-test-2026-12-25T13-24-25-440Z.txt. · Data exported up to Never (pending) · Scheduled audit log export Pending” → 011-admin-export-validate-after.jpg
+  UI 13:24:29 admin: Validate — reloaded: “Data exported up to Never (pending) · Scheduled audit log export Pending” → 012-admin-export-validate-reloaded.jpg
+  PASS  Validate says it succeeded | expected: True | measured: True
+  PASS  objects in the bucket after Validate (the test file is deleted again) | expected: 0 | measured: 0
+  UI 13:24:33 admin: Run now, minutes after the first event — after: “confirm: Are you sure you want to run the audit log export now? This will export all audit logs since the last export. · Data exported up to Never (pending) · Next export scheduled 12/25/2026, 2:00:00 PM · Scheduled audit log export Pending” → 013-admin-export-run-now-early-after.jpg
+  UI 13:24:35 admin: Run now, minutes after the first event — reloaded: “Data exported up to Never (pending) · Next export scheduled 12/25/2026, 2:00:00 PM · Scheduled audit log export Pending” → 014-admin-export-run-now-early-reloaded.jpg
+  UI 13:24:37 owner: open Scheduled audit log export — opened: “Data exported up to Never (pending) · Next export scheduled 12/25/2026, 2:00:00 PM · Scheduled audit log export Pending” → 015-owner-export-page-opened.jpg
+  UI 13:24:39 owner: open Scheduled audit log export — reloaded: “Data exported up to Never (pending) · Next export scheduled 12/25/2026, 2:00:00 PM · Scheduled audit log export Pending” → 016-owner-export-page-reloaded.jpg
+  UI 13:24:41 owner: open Audit Logs with the export set up — opened: “Settings / Access Logging / Organization Audit Logs” → 017-owner-audit-page-opened.jpg
+  UI 13:24:43 owner: open Audit Logs with the export set up — reloaded: “Settings / Access Logging / Organization Audit Logs” → 018-owner-audit-page-reloaded.jpg
+  oldest audit event stored 0.8 min ago; the export leaves out the last 20 min
+  PASS  manifests after that Run now | expected: 0 | measured: 0
+  API: syncStatus=idle lastSyncAt=None nextSyncAt=2026-12-25T14:00:00.000Z lastError=None
+  PASS  member calls auditLogExport.get | expected: 403 | measured: 403
+    FORBIDDEN: Forbidden, user does not have access to this resource or action
+  PASS  member calls auditLogExport.update | expected: 403 | measured: 403
+    FORBIDDEN: Forbidden, user does not have access to this resource or action
+  PASS  member calls auditLogExport.runNow | expected: 403 | measured: 403
+    FORBIDDEN: Forbidden, user does not have access to this resource or action
+  PASS  member calls auditLogExport.validate | expected: 403 | measured: 403
+    FORBIDDEN: Forbidden, user does not have access to this resource or action
+  PASS  member calls auditLogExport.delete | expected: 403 | measured: 403
+    FORBIDDEN: Forbidden, user does not have access to this resource or action
+  PASS  bucket after the member's calls | expected: audit-archive | measured: audit-archive
+== 04-ui done 13:24:44 UTC — 0 failed checks

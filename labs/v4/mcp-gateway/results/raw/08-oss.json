@@ -1,0 +1,13 @@
+{
+  "step": "08-oss",
+  "title": "Audit log, without a licence",
+  "finished": "2026-12-25 13:25:43 UTC",
+  "checks": [
+    {
+      "check": "without a licence no record is written",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "records": []
+}

@@ -1,0 +1,49 @@
+# Overlay on _base/docker-compose.yml and docker-compose.ee.yml for this lab only (#147).
+#
+# 01-up.sh starts it as its own compose project, lf-audit-export-lab, with its own volumes, so the
+# shared langfuse-hols-v4-* stack is never touched. Host ports, all on 127.0.0.1:
+#   web 14300 · MinIO S3 API 14900. ClickHouse, Postgres and Redis publish nothing.
+#
+# MinIO holds two buckets: `langfuse` (the instance's own, from _base) and `audit-archive`, the
+# bucket the audit log export writes to.
+
+x-lab-env: &lab-env
+  NEXTAUTH_URL: http://localhost:14300
+  TELEMETRY_ENABLED: "false"
+  # The project-level batch export in step 05 (an export that leaves an audit event of its own).
+  LANGFUSE_S3_BATCH_EXPORT_ENABLED: "true"
+  LANGFUSE_S3_BATCH_EXPORT_EXTERNAL_ENDPOINT: http://localhost:14900
+  LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://localhost:14900
+
+services:
+  langfuse-worker:
+    ports: !reset []
+    environment:
+      <<: *lab-env
+
+  langfuse-web:
+    ports: !override
+      - 127.0.0.1:14300:3000
+    environment:
+      <<: *lab-env
+      # Synthetic owner, organization and project; nothing comes from _base/.env.
+      LANGFUSE_INIT_ORG_ID: audit-lab-org
+      LANGFUSE_INIT_ORG_NAME: Audit Lab
+      LANGFUSE_INIT_PROJECT_ID: audit-lab-app
+      LANGFUSE_INIT_PROJECT_NAME: app
+      LANGFUSE_INIT_USER_EMAIL: owner@example.com
+      LANGFUSE_INIT_USER_NAME: Olivia Owner
+
+  clickhouse:
+    ports: !reset []
+
+  minio:
+    command: -c 'mkdir -p /data/langfuse /data/audit-archive && minio server --address ":9000" --console-address ":9001" /data'
+    ports: !override
+      - 127.0.0.1:14900:9000
+
+  redis:
+    ports: !reset []
+
+  postgres:
+    ports: !reset []

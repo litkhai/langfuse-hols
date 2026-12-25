@@ -1,0 +1,17 @@
+== 02-setup accounts, keys, one trace — 2026-12-25 13:23:52 UTC
+  PASS  sign up admin | expected: 200 | measured: 200
+  PASS  sign up member | expected: 200 | measured: 200
+  PASS  sign up outsider | expected: 200 | measured: 200
+  PASS  organization API key (admin API) | expected: 201 | measured: 201
+  PASS  admin joins the organization as ADMIN | expected: 200 | measured: 200
+  PASS  member joins the organization as MEMBER | expected: 200 | measured: 200
+  PASS  second organization (admin API) | expected: 201 | measured: 201
+  PASS  two spans over OTLP | expected: 200 | measured: 200
+  PASS  one score | expected: 200 | measured: 200
+  PASS  spans in ClickHouse | expected: 2 | measured: 2
+  audit events so far:
+    audit-lab-org · change · apiKey.create · actor SYSTEM admin-api
+    audit-lab-org · change · orgMembership.create · actor API_KEY 
+    audit-lab-org · change · orgMembership.create · actor API_KEY 
+    cmy30ukul000ts507h5nrebee · change · organization.create · actor SYSTEM admin-api
+== 02-setup done 13:23:58 UTC — 0 failed checks

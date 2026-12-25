@@ -1,0 +1,63 @@
+== 08-clickhouse read and load with ClickHouse — 2026-12-25 14:20:42 UTC
+  rows per file, from s3():
+    2026-12-25T13-40-00.parquet  32 rows, 32 ids
+    2026-12-25T13-41-01.parquet  4 rows, 4 ids
+    2026-12-25T14-00-36.parquet  2 rows, 2 ids
+    2026-12-25T14-00-00.jsonl.gz  2 rows (JSONL, gunzipped by s3() from the file name)
+  PASS  reading `before` from the file written without the group | expected: True | measured: True
+    Code 47: Unknown expression or function identifier `before` in scope SELECT count(before) FROM s3('http://minio:9000/audit-archive/langfuse/audit-lab-org/audit_logs/2026-12-25T13-41-01.parquet', 'minio', '[HIDDEN]', 'Parquet'). (
+    all Parquet files, schema_inference_mode = default: {'n': 38, 'with_before': 5}
+    all Parquet files, schema_inference_mode = union: {'n': 38, 'with_before': 5}
+    all Parquet files, structure given: {'n': 38, 'with_before': 5}
+  PASS  rows of all Parquet files with the structure given | expected: 38 | measured: 38
+  PASS  a glob over audit_logs/ reads the file without a manifest | expected: 1 | measured: 1
+  first load: {'plain': 39, 'final': 39, 'ids': 39, 'orphans': 0}
+  PASS  archive FINAL = distinct ids in the files | expected: 39 | measured: 39
+  PASS  rows from the file without a manifest | expected: 0 | measured: 0
+  second load of the same files: {'plain': 78, 'final': 39, 'ids': 39, 'orphans': 0}
+  PASS  FINAL after loading everything a second time | expected: 39 | measured: 39
+  PASS  count() without FINAL counts repeats until a merge removes them | expected: True | measured: True
+  PASS  count() after OPTIMIZE … FINAL | expected: 39 | measured: 39
+  PASS  against audit_logs: events missing in the archive (support access, stored behind the window), events only in the archive | expected: (2, 0) | measured: (2, 0)
+  PASS  the change of window 2 has its snapshot in the archive (the group was off) | expected: 0 | measured: 0
+  sql/03-questions.sql:
+       ┌───────────────timestamp─┬─actor────────┬─resource_type──────────┬─action────────────┬─resource_id──────────────────────────┐
+    1. │ 2026-12-25 14:00:12.647 │ Adam Admin   │ blobStorageIntegration │ update            │ 19dba045-fe1d-4070-abec-41df0502c2de │
+    2. │ 2026-12-25 13:41:44.722 │ API_KEY      │ prompt                 │ create            │ 9faa782f-8c0c-4d7f-afdc-74af106b765d │
+    3. │ 2026-12-25 13:40:20.690 │ API_KEY      │ prompt                 │ create            │ 1da53aed-abb2-40d1-92ca-7d3c3430fb04 │
+    4. │ 2026-12-25 13:27:18.792 │ Olivia Owner │ organization           │ downloadAuditLogs │ audit-lab-org                        │
+    5. │ 2026-12-25 13:27:09.611 │ Olivia Owner │ batchExport            │ download          │ cmy30yj8a001cs5072ibu5qpx            │
+    6. │ 2026-12-25 13:26:59.292 │ Olivia Owner │ batchExport            │ create            │ cmy30yj8a001cs5072ibu5qpx            │
+    7. │ 2026-12-25 13:25:37.397 │ Olivia Owner │ organization           │ update            │ audit-lab-org                        │
+    8. │ 2026-12-25 13:25:19.322 │ API_KEY      │ prompt                 │ delete            │ 506974b5-5455-44a7-badd-44a925e44d94 │
+       └─────────────────────────┴──────────────┴────────────────────────┴───────────────────┴──────────────────────────────────────┘
+       ┌─actor──────────┬─surface──────┬─route──────────────────────────────┬─outcome─┬─events─┐
+    1. │ Olivia Owner   │ trpc         │ events.batchIO                     │ success │      3 │
+    2. │ API_KEY        │ public-api   │ GET /api/public/v2/observations    │ success │      2 │
+    3. │ API_KEY        │ mcp          │ listObservations                   │ success │      1 │
+    4. │ Olivia Owner   │ internal-api │ GET /api/traces/{traceId}/download │ success │      1 │
+    5. │ Olivia Owner   │ trpc         │ events.all                         │ success │      1 │
+    6. │ Olivia Owner   │ trpc         │ events.byTraceId                   │ success │      1 │
+    7. │ Olivia Owner   │ trpc         │ events.getAgentGraphData           │ success │      1 │
+    8. │ Olivia Owner   │ trpc         │ events.scoresForTrace              │ success │      1 │
+    9. │ Oscar Outsider │ trpc         │ traces.byId                        │ denied  │      1 │
+       └────────────────┴──────────────┴────────────────────────────────────┴─────────┴────────┘
+       ┌───────────────timestamp─┬─actor_name─────┬─route───────┬─outcome_reason─┐
+    1. │ 2026-12-25 13:26:49.059 │ Oscar Outsider │ traces.byId │ UNAUTHORIZED   │
+       └─────────────────────────┴────────────────┴─────────────┴────────────────┘
+       ┌───────────────timestamp─┬─actor_name─┬─resource_type──────────┬─action───┬─outcome─┬─outcome_in_after─┬─error─────┐
+    1. │ 2026-12-25 13:24:44.169 │ Mia Member │ blobStorageIntegration │ runNow   │ success │ failure          │ FORBIDDEN │
+    2. │ 2026-12-25 13:24:44.183 │ Mia Member │ blobStorageIntegration │ validate │ success │ failure          │ FORBIDDEN │
+       └─────────────────────────┴────────────┴────────────────────────┴──────────┴─────────┴──────────────────┴───────────┘
+       ┌───────────────timestamp─┬─actor────────┬─resource_type──────────┬─action───┐
+    1. │ 2026-12-25 13:23:58.675 │ API_KEY      │ blobStorageIntegration │ update   │
+    2. │ 2026-12-25 13:23:58.722 │ API_KEY      │ blobStorageIntegration │ delete   │
+    3. │ 2026-12-25 13:24:19.693 │ Adam Admin   │ blobStorageIntegration │ update   │
+    4. │ 2026-12-25 13:24:25.469 │ Adam Admin   │ blobStorageIntegration │ validate │
+    5. │ 2026-12-25 13:24:31.847 │ Adam Admin   │ blobStorageIntegration │ runNow   │
+    6. │ 2026-12-25 13:24:44.169 │ Mia Member   │ blobStorageIntegration │ runNow   │
+    7. │ 2026-12-25 13:24:44.183 │ Mia Member   │ blobStorageIntegration │ validate │
+    8. │ 2026-12-25 13:25:37.397 │ Olivia Owner │ organization           │ update   │
+    9. │ 2026-12-25 14:00:12.647 │ Adam Admin   │ blobStorageIntegration │ update   │
+       └─────────────────────────┴──────────────┴────────────────────────┴──────────┘
+== 08-clickhouse done 14:20:43 UTC — 0 failed checks

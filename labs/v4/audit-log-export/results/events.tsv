@@ -1,0 +1,35 @@
+group	account	action	event_kind	resource_type	event_action	outcome	surface	route	result_count	refs	project_id	id
+changes	organization key	create project `billing`	change	project	create	success			0	0	cmy30vq9o0013s507yj6xjeuw	01a2ad60-22c4-7985-be33-8bf87ae2a40a
+changes	organization key	rename project `billing` to `invoicing`	change	project	update	success			0	0	cmy30vq9o0013s507yj6xjeuw	01a2ad60-4aac-7b24-bd34-6ea9bbb6248f
+changes	project key	create prompt `greeting`	change	prompt	create	success			0	0	audit-lab-app	01a2ad60-734f-736a-86ee-17ea8382d7d6
+changes	project key	delete prompt `greeting`	change	prompt	delete	success			0	0	audit-lab-app	01a2ad60-9b5a-7cbb-906e-bac5064ab7aa
+reads, logging off	owner	open the tracing table	none									
+reads, logging off	owner	open the trace	none									
+reads, logging off	project key	GET /api/public/v2/observations	none									
+changes	owner	turn on Access Logging	change	organization	update	success			0	0		01a2ad60-e1f5-7f20-8c5e-a287c1572de2
+reads, logging on	owner	open the tracing table	access	observation	list	success	trpc	events.all	2	3	audit-lab-app	01a2ad60-f46e-72b2-80f8-41c331550891
+reads, logging on	owner	open the tracing table	access	observation	read	success	trpc	events.batchIO	2	3	audit-lab-app	01a2ad60-f49e-747f-ac5a-3e25c918c54c
+reads, logging on	owner	open the trace	access	trace	read	success	trpc	events.byTraceId	2	3	audit-lab-app	01a2ad61-0fe8-745d-bcdd-6aecd49b2117
+reads, logging on	owner	open the trace	access	score	list	success	trpc	events.scoresForTrace	1	2	audit-lab-app	01a2ad61-0ff1-7227-8ee2-7eb3c1e5cb03
+reads, logging on	owner	open the trace	access	observation	read	success	trpc	events.batchIO	1	2	audit-lab-app	01a2ad61-105e-73b6-b5f1-b327dc957340
+reads, logging on	owner	open the trace	access	trace	read	success	trpc	events.getAgentGraphData	2	3	audit-lab-app	01a2ad61-106a-738f-b3c9-4610db89559f
+reads, logging on	owner	open the trace	access	observation	read	success	trpc	events.batchIO	1	2	audit-lab-app	01a2ad61-107f-7172-8579-a4711955c642
+reads, logging on	project key	GET /api/public/v2/observations	access	observation	list	success	public-api	GET /api/public/v2/observations	1	2	audit-lab-app	01a2ad61-37cd-7248-a22f-6b9c2dca5951
+reads, logging on	project key	GET /api/public/v3/scores	access	score	list	success	public-api	GET /api/public/v3/scores	1	1	audit-lab-app	01a2ad61-5c2b-706f-a8f5-e120f26bce70
+reads, logging on	project key	GET /api/public/experiments	access	experiment	list	success	public-api	GET /api/public/experiments	0	0	audit-lab-app	01a2ad61-8432-76a0-923b-148992ec4158
+reads, logging on	project key	MCP tool listObservations	access	observation	list	success	mcp	listObservations	2	3	audit-lab-app	01a2ad61-accf-762b-a51d-e4a088895911
+reads, logging on	owner	download the trace as JSON	access	trace	download	success	internal-api	GET /api/traces/{traceId}/download	3	1	audit-lab-app	01a2ad61-d181-73c1-8caf-cdf2b5abc05b
+reads, logging on	outsider	read the trace without access	access	trace	read	denied	trpc	traces.byId	0	1	audit-lab-app	01a2ad61-f9e3-74cf-84a9-d506c6f929f8
+exports	owner	start a batch export of the tracing table	change	batchExport	create	success			0	0	audit-lab-app	01a2ad62-21dc-7f6d-8233-71382e6e661d
+exports	owner	start a batch export of the tracing table	access	batchExport	export	success	trpc	batchExport.create	0	0	audit-lab-app	01a2ad62-21df-75a1-9f16-66145ac974ee
+exports	owner	download the file of that batch export	change	batchExport	download	success			0	0	audit-lab-app	01a2ad62-4a2b-7a99-888d-b543c0e57e9b
+exports	owner	download the organization audit log	change	organization	downloadAuditLogs	success			0	0		01a2ad62-6e08-71c0-8691-8aae4a0b9fd7
+not recorded	owner	open the organization audit log	none									
+not recorded	owner	open the project audit log	none									
+not recorded	owner	open Prompts	none									
+not recorded	organization key	GET the audit log export	none									
+not recorded	organization key	GET /api/public/organizations/memberships	none									
+not recorded	project key	GET /api/public/v2/prompts	none									
+not recorded	project key	GET /api/public/v2/datasets	none									
+not recorded	project key	GET /api/public/v2/metrics	none									
+not recorded	wrong key	GET /api/public/v2/observations	none									

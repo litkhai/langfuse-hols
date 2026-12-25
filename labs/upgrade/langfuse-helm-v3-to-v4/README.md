@@ -140,6 +140,19 @@ mechanisms, and that each wait is real.
     accepts it. What the cutover stops is the legacy REST ingestion (`/api/public/ingestion` for
     anything but scores) and SDK v2.
 
+#### Upstream state of these findings
+
+Read from the GitHub API on 2026-12-25. The merged fixes were not re-run here; the steps above describe the
+versions this lab ran.
+
+| Finding | Issue | Fix |
+|---|---|---|
+| 1, 2 | [langfuse-docs#4249](https://github.com/langfuse/langfuse-docs/issues/4249) — open | [#4213](https://github.com/langfuse/langfuse-docs/pull/4213) — open |
+| 3 | [langfuse-k8s#463](https://github.com/langfuse/langfuse-k8s/issues/463) — closed | [#459](https://github.com/langfuse/langfuse-k8s/pull/459) — merged 2026-12-07 |
+| 4 | [langfuse-k8s#464](https://github.com/langfuse/langfuse-k8s/issues/464) — open | [#460](https://github.com/langfuse/langfuse-k8s/pull/460) — open |
+| 5 | [langfuse-k8s#465](https://github.com/langfuse/langfuse-k8s/issues/465) — open | [#461](https://github.com/langfuse/langfuse-k8s/pull/461) — open |
+| 6, 7, 8 | [langfuse-docs#4250](https://github.com/langfuse/langfuse-docs/issues/4250) — open | [#4214](https://github.com/langfuse/langfuse-docs/pull/4214) — merged 2026-12-23 |
+
 ### Not tested here
 
 - ArgoCD or any `helm template` pipeline. The chart warns that `lookup` does not run there, so
@@ -258,6 +271,19 @@ chart 1.5.41 → 2.2.1, kind 0.33.0(Kubernetes 1.37.0, 노드 1개), Helm 4.3.1,
    이름별 observation 수는 이 루트만큼 두 배가 됩니다. 더 들여다보지는 않았습니다.
 10. **Python SDK v3는 전환 뒤에도 동작합니다.** OpenTelemetry로 보내므로 `events_only`가 받습니다. 전환으로 막히는 것은
     legacy REST ingestion(score 외의 `/api/public/ingestion`)과 SDK v2입니다.
+
+#### upstream 상태
+
+2026-12-25에 GitHub API로 확인했습니다. 머지된 수정은 여기서 다시 돌려 보지 않았습니다. 위 항목은 이 실습이 돌린
+버전 기준입니다.
+
+| 항목 | 이슈 | 수정 |
+|---|---|---|
+| 1, 2 | [langfuse-docs#4249](https://github.com/langfuse/langfuse-docs/issues/4249) — 열림 | [#4213](https://github.com/langfuse/langfuse-docs/pull/4213) — 열림 |
+| 3 | [langfuse-k8s#463](https://github.com/langfuse/langfuse-k8s/issues/463) — 닫힘 | [#459](https://github.com/langfuse/langfuse-k8s/pull/459) — 2026-12-07 머지 |
+| 4 | [langfuse-k8s#464](https://github.com/langfuse/langfuse-k8s/issues/464) — 열림 | [#460](https://github.com/langfuse/langfuse-k8s/pull/460) — 열림 |
+| 5 | [langfuse-k8s#465](https://github.com/langfuse/langfuse-k8s/issues/465) — 열림 | [#461](https://github.com/langfuse/langfuse-k8s/pull/461) — 열림 |
+| 6, 7, 8 | [langfuse-docs#4250](https://github.com/langfuse/langfuse-docs/issues/4250) — 열림 | [#4214](https://github.com/langfuse/langfuse-docs/pull/4214) — 2026-12-23 머지 |
 
 ### 여기서 확인하지 않은 것
 

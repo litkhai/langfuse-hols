@@ -1,0 +1,96 @@
+# Overlay on _base/docker-compose.yml for this lab only (#148): Langfuse web and worker with the AI
+# Gateway turned on, the gateway container, and two local MCP servers with deterministic tools.
+# 01-up.sh starts it as its own compose project, lf-mcp-gateway-lab, with its own volumes.
+#
+# Host ports, all on 127.0.0.1: web 15000, gateway 15080, ClickHouse HTTP 15123,
+# catalog-mcp 15201 and helpdesk-mcp 15202 (only to read what each upstream received).
+#
+# Web and the gateway refuse MCP servers on private addresses. LANGFUSE_LLM_CONNECTION_WHITELISTED_HOST
+# is the documented exemption (ai-gateway/README.md, configuration table); it must be set on both.
+# Only the two names below are exempt: the same container under its alias `unlisted-mcp` stays refused.
+
+x-lab-env: &lab-env
+  NEXTAUTH_URL: http://localhost:15000
+  LANGFUSE_AI_GATEWAY_DEPLOYED: "true"
+  LANGFUSE_AI_GATEWAY_PUBLIC_URL: http://localhost:15080
+  LANGFUSE_AI_GATEWAY_SERVICE_KEY: ${GW_SERVICE_KEY:?run 01-up.sh, which sets GW_SERVICE_KEY}
+  LANGFUSE_AI_GATEWAY_JWT_PRIVATE_KEY: ${GW_JWT_PRIVATE_KEY:?run 01-up.sh, which sets GW_JWT_PRIVATE_KEY}
+  LANGFUSE_LLM_CONNECTION_WHITELISTED_HOST: catalog-mcp,helpdesk-mcp
+  TELEMETRY_ENABLED: "false"
+
+x-mcp-upstream: &mcp-upstream
+  image: docker.io/python:3.12.15-slim
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  user: "65534:65534"
+  command: ["python", "-B", "-u", "/srv/server.py"]
+  volumes:
+    - ${MCP_LAB_DIR:?set by lib.sh}/upstream/server.py:/srv/server.py:ro
+
+services:
+  langfuse-worker:
+    ports: !reset []
+    environment:
+      <<: *lab-env
+
+  langfuse-web:
+    ports: !override
+      - 127.0.0.1:15000:3000
+    environment:
+      <<: *lab-env
+
+  clickhouse:
+    ports: !override
+      - 127.0.0.1:15123:8123
+
+  minio:
+    ports: !reset []
+
+  redis:
+    ports: !reset []
+
+  postgres:
+    ports: !reset []
+
+  ai-gateway:
+    image: docker.io/langfuse/ai-gateway:${LANGFUSE_VERSION:?LANGFUSE_VERSION is not set}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on: [langfuse-web, gateway-redis]
+    environment:
+      LANGFUSE_AI_GATEWAY_WEB_URL: http://langfuse-web:3000
+      # Plain http is refused unless this is set; fine on the compose network, never across a public one.
+      LANGFUSE_AI_GATEWAY_ALLOW_HTTP_WEB_URL: "true"
+      LANGFUSE_AI_GATEWAY_SERVICE_KEY: ${GW_SERVICE_KEY:?run 01-up.sh, which sets GW_SERVICE_KEY}
+      LANGFUSE_LLM_CONNECTION_WHITELISTED_HOST: catalog-mcp,helpdesk-mcp
+      LANGFUSE_LOG_LEVEL: info
+      # Also caches the MCP protocol version of each upstream (gateway-mcp-protocol:*).
+      LANGFUSE_AI_GATEWAY_REDIS_URL: redis://gateway-redis:6379
+      LANGFUSE_AI_GATEWAY_REDIS_AUTH: gateway-redis-lab
+    ports:
+      - 127.0.0.1:15080:8080
+
+  gateway-redis:
+    image: docker.io/redis:${REDIS_VERSION:-7.2.16}
+    restart: unless-stopped
+    command: --requirepass gateway-redis-lab --maxmemory-policy noeviction --rdbcompression no
+
+  # MCP 2026-07-28 (stateless): server/discover, no session.
+  catalog-mcp:
+    <<: *mcp-upstream
+    environment: { MCP_NAME: catalog, MCP_ERA: "2026-07-28" }
+    networks:
+      default:
+        aliases: [unlisted-mcp]
+    ports:
+      - 127.0.0.1:15201:8000
+
+  # MCP 2025-11-25: initialize, Mcp-Session-Id, DELETE.
+  helpdesk-mcp:
+    <<: *mcp-upstream
+    environment: { MCP_NAME: helpdesk, MCP_ERA: "2025-11-25" }
+    ports:
+      - 127.0.0.1:15202:8000

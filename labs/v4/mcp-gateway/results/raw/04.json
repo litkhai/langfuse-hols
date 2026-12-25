@@ -1,0 +1,331 @@
+{
+  "step": "04",
+  "title": "Access policies per user, server and tool",
+  "finished": "2026-12-25 13:22:45 UTC",
+  "checks": [
+    {
+      "check": "Langfuse created a Default policy that allows everything to everyone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "the form stored the two entries",
+      "ok": true,
+      "detail": "{'id': 'cmy30sfjn0016qg07pxo5zms9', 'name': 'support', 'patterns': ['agent-tools:*', '-*:delete_*'], 'updatedAt': '2026-12-25T13:22:14.579Z', 'assignments': [{'id': 'cmy30sfjn0018qg07x6lyb8g7', 'scope': 'USER', 'userId': 'cmy30peh10009qg07r5o4hdyz', 'label': 'Alice', 'email': 'alice@example.com'}]}"
+    },
+    {
+      "check": "an exclude hides the tool [agent-tools:*, -*:delete_* on agent-tools]",
+      "ok": true,
+      "detail": "['catalog__get_item', 'catalog__search', 'helpdesk__create_ticket', 'helpdesk__get_config', 'helpdesk__get_customer', 'helpdesk__read_page', 'helpdesk__search']"
+    },
+    {
+      "check": "alice may read",
+      "ok": true,
+      "detail": "HTTP 200 · item p-1: desk lamp, 39 USD"
+    },
+    {
+      "check": "alice may not delete; no upstream received it",
+      "ok": true,
+      "detail": "HTTP 200 · error -32602 (mcp_tool_not_allowed): Tool 'catalog__delete_item' is not allowed by your MCP access policy"
+    },
+    {
+      "check": "the source server's own endpoint is closed to alice; no upstream received it",
+      "ok": true,
+      "detail": "HTTP 403 · error mcp_server_not_allowed: MCP server is not allowed by your access policy"
+    },
+    {
+      "check": "bob, without a policy of his own, keeps the Default [Default: * on agent-tools]",
+      "ok": true,
+      "detail": "['catalog__delete_item', 'catalog__get_item', 'catalog__search', 'helpdesk__create_ticket', 'helpdesk__get_config', 'helpdesk__get_customer', 'helpdesk__read_page', 'helpdesk__search']"
+    },
+    {
+      "check": "bob may delete under the Default policy",
+      "ok": true,
+      "detail": "HTTP 200 · catalog: deleted p-1"
+    },
+    {
+      "check": "a source exclude removes that source from the bundle [agent-tools:*, -helpdesk:* on agent-tools]",
+      "ok": true,
+      "detail": "['catalog__delete_item', 'catalog__get_item', 'catalog__search']"
+    },
+    {
+      "check": "helpdesk__search is refused; no upstream received it",
+      "ok": true,
+      "detail": "HTTP 200 · error -32602 (mcp_tool_not_allowed): Tool 'helpdesk__search' is not allowed by your MCP access policy"
+    },
+    {
+      "check": "excluding one source's search keeps the other source's search [agent-tools:*, -helpdesk:search on agent-tools]",
+      "ok": true,
+      "detail": "['catalog__delete_item', 'catalog__get_item', 'catalog__search', 'helpdesk__create_ticket', 'helpdesk__get_config', 'helpdesk__get_customer', 'helpdesk__read_page']"
+    },
+    {
+      "check": "catalog__search still answers",
+      "ok": true,
+      "detail": "HTTP 200 · catalog: 1 result for 'lamp'"
+    },
+    {
+      "check": "an entry without ':' allows that tool name on every server [search on agent-tools]",
+      "ok": true,
+      "detail": "['catalog__search', 'helpdesk__search']"
+    },
+    {
+      "check": "also on a remote server's own endpoint [search on helpdesk]",
+      "ok": true,
+      "detail": "['search']"
+    },
+    {
+      "check": "any other tool is refused; no upstream received it",
+      "ok": true,
+      "detail": "HTTP 200 · error -32602 (mcp_tool_not_allowed): Tool 'catalog__get_item' is not allowed by your MCP access policy"
+    },
+    {
+      "check": "-help* does not block the server helpdesk, only tools named help* [*, -help* on agent-tools]",
+      "ok": true,
+      "detail": "['catalog__delete_item', 'catalog__get_item', 'catalog__search', 'helpdesk__create_ticket', 'helpdesk__get_config', 'helpdesk__get_customer', 'helpdesk__read_page', 'helpdesk__search']"
+    },
+    {
+      "check": "-help*:* does block it [*, -help*:* on agent-tools]",
+      "ok": true,
+      "detail": "['catalog__delete_item', 'catalog__get_item', 'catalog__search']"
+    },
+    {
+      "check": "and closes its own endpoint [*, -help*:* on helpdesk]",
+      "ok": true,
+      "detail": "HTTP 403 · error mcp_server_not_allowed: MCP server is not allowed by your access policy"
+    },
+    {
+      "check": "an entry that spells out the prefix matches no tool [agent-tools:helpdesk__* on agent-tools]",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "allowing a source server does not open the virtual server [helpdesk:* on agent-tools]",
+      "ok": true,
+      "detail": "HTTP 403 · error mcp_server_not_allowed: MCP server is not allowed by your access policy"
+    },
+    {
+      "check": "one policy with an exclude [*, -delete_* on catalog]",
+      "ok": true,
+      "detail": "['falcon_status', 'get_item', 'get_photo', 'search']"
+    },
+    {
+      "check": "a second policy brings the excluded tool back [*, -delete_*, + second policy catalog:* on catalog]",
+      "ok": true,
+      "detail": "['delete_item', 'falcon_status', 'get_item', 'get_photo', 'search']"
+    },
+    {
+      "check": "bob's final policy [agent-tools:*, -helpdesk:create_ticket on agent-tools]",
+      "ok": true,
+      "detail": "['catalog__delete_item', 'catalog__get_item', 'catalog__search', 'helpdesk__get_config', 'helpdesk__get_customer', 'helpdesk__read_page', 'helpdesk__search']"
+    },
+    {
+      "check": "alice cannot read the policies",
+      "ok": true,
+      "detail": "FORBIDDEN: Forbidden, user does not have access to this resource or action"
+    }
+  ],
+  "policies": [
+    {
+      "who": "alice",
+      "patterns": [
+        "agent-tools:*",
+        "-*:delete_*"
+      ],
+      "server": "agent-tools",
+      "tools": [
+        "catalog__get_item",
+        "catalog__search",
+        "helpdesk__create_ticket",
+        "helpdesk__get_config",
+        "helpdesk__get_customer",
+        "helpdesk__read_page",
+        "helpdesk__search"
+      ],
+      "seconds_until_expected": 0.0
+    },
+    {
+      "who": "bob",
+      "patterns": [
+        "Default: *"
+      ],
+      "server": "agent-tools",
+      "tools": [
+        "catalog__delete_item",
+        "catalog__get_item",
+        "catalog__search",
+        "helpdesk__create_ticket",
+        "helpdesk__get_config",
+        "helpdesk__get_customer",
+        "helpdesk__read_page",
+        "helpdesk__search"
+      ],
+      "seconds_until_expected": 0.0
+    },
+    {
+      "who": "bob",
+      "patterns": [
+        "agent-tools:*",
+        "-helpdesk:*"
+      ],
+      "server": "agent-tools",
+      "tools": [
+        "catalog__delete_item",
+        "catalog__get_item",
+        "catalog__search"
+      ],
+      "seconds_until_expected": 0.0
+    },
+    {
+      "who": "bob",
+      "patterns": [
+        "agent-tools:*",
+        "-helpdesk:search"
+      ],
+      "server": "agent-tools",
+      "tools": [
+        "catalog__delete_item",
+        "catalog__get_item",
+        "catalog__search",
+        "helpdesk__create_ticket",
+        "helpdesk__get_config",
+        "helpdesk__get_customer",
+        "helpdesk__read_page"
+      ],
+      "seconds_until_expected": 0.0
+    },
+    {
+      "who": "bob",
+      "patterns": [
+        "search"
+      ],
+      "server": "agent-tools",
+      "tools": [
+        "catalog__search",
+        "helpdesk__search"
+      ],
+      "seconds_until_expected": 0.1
+    },
+    {
+      "who": "bob",
+      "patterns": [
+        "search"
+      ],
+      "server": "helpdesk",
+      "tools": [
+        "search"
+      ],
+      "seconds_until_expected": 0.0
+    },
+    {
+      "who": "bob",
+      "patterns": [
+        "*",
+        "-help*"
+      ],
+      "server": "agent-tools",
+      "tools": [
+        "catalog__delete_item",
+        "catalog__get_item",
+        "catalog__search",
+        "helpdesk__create_ticket",
+        "helpdesk__get_config",
+        "helpdesk__get_customer",
+        "helpdesk__read_page",
+        "helpdesk__search"
+      ],
+      "seconds_until_expected": 0.0
+    },
+    {
+      "who": "bob",
+      "patterns": [
+        "*",
+        "-help*:*"
+      ],
+      "server": "agent-tools",
+      "tools": [
+        "catalog__delete_item",
+        "catalog__get_item",
+        "catalog__search"
+      ],
+      "seconds_until_expected": 0.1
+    },
+    {
+      "who": "bob",
+      "patterns": [
+        "*",
+        "-help*:*"
+      ],
+      "server": "helpdesk",
+      "tools": "HTTP 403 · error mcp_server_not_allowed: MCP server is not allowed by your access policy",
+      "seconds_until_expected": 0.0
+    },
+    {
+      "who": "bob",
+      "patterns": [
+        "agent-tools:helpdesk__*"
+      ],
+      "server": "agent-tools",
+      "tools": [],
+      "seconds_until_expected": 0.0
+    },
+    {
+      "who": "bob",
+      "patterns": [
+        "helpdesk:*"
+      ],
+      "server": "agent-tools",
+      "tools": "HTTP 403 · error mcp_server_not_allowed: MCP server is not allowed by your access policy",
+      "seconds_until_expected": 0.0
+    },
+    {
+      "who": "bob",
+      "patterns": [
+        "*",
+        "-delete_*"
+      ],
+      "server": "catalog",
+      "tools": [
+        "falcon_status",
+        "get_item",
+        "get_photo",
+        "search"
+      ],
+      "seconds_until_expected": 0.0
+    },
+    {
+      "who": "bob",
+      "patterns": [
+        "*",
+        "-delete_*",
+        "+ second policy catalog:*"
+      ],
+      "server": "catalog",
+      "tools": [
+        "delete_item",
+        "falcon_status",
+        "get_item",
+        "get_photo",
+        "search"
+      ],
+      "seconds_until_expected": 0.1
+    },
+    {
+      "who": "bob",
+      "patterns": [
+        "agent-tools:*",
+        "-helpdesk:create_ticket"
+      ],
+      "server": "agent-tools",
+      "tools": [
+        "catalog__delete_item",
+        "catalog__get_item",
+        "catalog__search",
+        "helpdesk__get_config",
+        "helpdesk__get_customer",
+        "helpdesk__read_page",
+        "helpdesk__search"
+      ],
+      "seconds_until_expected": 0.0
+    }
+  ]
+}

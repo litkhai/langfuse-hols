@@ -1,0 +1,331 @@
+{
+  "step": "07",
+  "title": "Fields that guardrails do not check",
+  "finished": "2026-12-25 13:25:27 UTC",
+  "checks": [
+    {
+      "check": "control: a string value in the arguments: stopped",
+      "ok": true,
+      "detail": "HTTP 200 · error -32602 (guardrail_blocked): Request blocked by guardrail \"gap-arguments\""
+    },
+    {
+      "check": "control: a string value in a nested argument: stopped",
+      "ok": true,
+      "detail": "HTTP 200 · error -32602 (guardrail_blocked): Request blocked by guardrail \"gap-arguments\""
+    },
+    {
+      "check": "the tool name: passes unchecked",
+      "ok": true,
+      "detail": "HTTP 200 · on schedule"
+    },
+    {
+      "check": "_meta: passes unchecked",
+      "ok": true,
+      "detail": "HTTP 200 · catalog: 1 result for 'lamp'"
+    },
+    {
+      "check": "_meta reaches the server but not the trace",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "a key in the arguments: passes unchecked",
+      "ok": true,
+      "detail": "HTTP 200 · catalog: 1 result for 'lamp'"
+    },
+    {
+      "check": "control: the number as a string: stopped",
+      "ok": true,
+      "detail": "HTTP 200 · error -32602 (guardrail_blocked): Request blocked by guardrail \"gap-arguments\""
+    },
+    {
+      "check": "a number in the arguments: passes unchecked",
+      "ok": true,
+      "detail": "HTTP 200 · catalog: 1 result for 90210"
+    },
+    {
+      "check": "a word split over two arguments: passes unchecked",
+      "ok": true,
+      "detail": "HTTP 200 · catalog: 1 result for 'fal'"
+    },
+    {
+      "check": "arguments above 1 MiB (LANGFUSE_AI_GATEWAY_GUARDRAIL_MAX_SCAN_BYTES): stopped",
+      "ok": true,
+      "detail": "HTTP 200 · error -32602 (guardrail_input_too_large): Input too large for guardrail \"gap-arguments\""
+    },
+    {
+      "check": "control: text in a result: stopped",
+      "ok": true,
+      "detail": "HTTP 200 · error -32602 (guardrail_blocked): Response blocked by guardrail \"gap-results\""
+    },
+    {
+      "check": "an image and a resource link in a result: passes unchecked",
+      "ok": true,
+      "detail": "HTTP 200 · [image] / [resource_link]"
+    },
+    {
+      "check": "tool descriptions in tools/list: passes unchecked",
+      "ok": true,
+      "detail": "tools/list carries the description 'Status of the project code-named falcon'"
+    },
+    {
+      "check": "control: error.message, HTTP 200: stopped",
+      "ok": true,
+      "detail": "HTTP 200 · error -32602 (guardrail_blocked): Response blocked by guardrail \"gap-results\""
+    },
+    {
+      "check": "error.message when the server answers with HTTP 400: passes unchecked",
+      "ok": true,
+      "detail": "HTTP 400 · error -32000: search failed for falcon"
+    },
+    {
+      "check": "a question from the server: passes unchecked",
+      "ok": true,
+      "detail": "['Is x the falcon project?']"
+    },
+    {
+      "check": "the user's answer to it: passes unchecked",
+      "ok": true,
+      "detail": "the server received [{\"jsonrpc\": \"2.0\", \"id\": \"q-fffa5dfa\", \"result\": {\"action\": \"accept\", \"content\": {\"note\": \"falcon 9\"}}}]"
+    },
+    {
+      "check": "control: the result that repeats the answer is stopped",
+      "ok": true,
+      "detail": "HTTP 200 · error -32602 (guardrail_blocked): Response blocked by guardrail \"gap-results\""
+    },
+    {
+      "check": "an address split over two text parts of a result: passes unchecked",
+      "ok": true,
+      "detail": "HTTP 200 · split-1@exam / ple.com"
+    },
+    {
+      "check": "tools/call that asks for a task (BLOCK): stopped",
+      "ok": true,
+      "detail": "HTTP 200 · error -32601: Tasks are unavailable while guardrails check tool call results"
+    },
+    {
+      "check": "a result that cannot be read: compressed (gzip) (BLOCK): stopped",
+      "ok": true,
+      "detail": "HTTP 200 · error -32603 (guardrail_evaluation_failed): Guardrail \"gap-results\" could not read the response"
+    },
+    {
+      "check": "a result that cannot be read: nested 40 levels (BLOCK): stopped",
+      "ok": true,
+      "detail": "HTTP 200 · error -32603 (guardrail_evaluation_failed): Guardrail \"gap-results\" could not read the response"
+    },
+    {
+      "check": "a 17 MiB result (BLOCK): stopped",
+      "ok": true,
+      "detail": "HTTP 502 · error upstream_read_error: Upstream MCP response could not be read"
+    },
+    {
+      "check": "tools/call that asks for a task (LOG only): passes unchecked",
+      "ok": true,
+      "detail": "{\"jsonrpc\": \"2.0\", \"id\": 5, \"result\": {\"task\": {\"taskId\": \"task-1\", \"status\": \"working\"}}}"
+    },
+    {
+      "check": "a result that cannot be read: compressed (gzip) (LOG only): passes unchecked",
+      "ok": true,
+      "detail": "HTTP 200 · 122 characters"
+    },
+    {
+      "check": "a result that cannot be read: nested 40 levels (LOG only): passes unchecked",
+      "ok": true,
+      "detail": "HTTP 200 · 591 characters"
+    },
+    {
+      "check": "a 17 MiB result (LOG only): stopped",
+      "ok": true,
+      "detail": "HTTP 502 · error upstream_read_error: Upstream MCP response could not be read"
+    },
+    {
+      "check": "a 17 MiB result (bob, no guardrail): stopped",
+      "ok": true,
+      "detail": "HTTP 502 · error upstream_read_error: Upstream MCP response could not be read"
+    }
+  ],
+  "fields": [
+    {
+      "field": "control: a string value in the arguments",
+      "outcome": "stopped",
+      "client": "HTTP 200 · error -32602 (guardrail_blocked): Request blocked by guardrail \"gap-arguments\"",
+      "server_received": "",
+      "source": "README"
+    },
+    {
+      "field": "control: a string value in a nested argument",
+      "outcome": "stopped",
+      "client": "HTTP 200 · error -32602 (guardrail_blocked): Request blocked by guardrail \"gap-arguments\"",
+      "server_received": "",
+      "source": "README"
+    },
+    {
+      "field": "the tool name",
+      "outcome": "passes unchecked",
+      "client": "HTTP 200 · on schedule",
+      "server_received": "{\"name\": \"falcon_status\", \"arguments\": {}, \"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2026-07-28\", \"io.modelcontextprotocol/clientCapabilities\": {}}}",
+      "source": "README"
+    },
+    {
+      "field": "_meta",
+      "outcome": "passes unchecked",
+      "client": "HTTP 200 · catalog: 1 result for 'lamp'",
+      "server_received": "{\"name\": \"search\", \"arguments\": {\"query\": \"lamp\"}, \"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2026-07-28\", \"io.modelcontextprotocol/clientCapabilities\": {}, \"example.com/note\": \"falcon\"}}",
+      "source": "README"
+    },
+    {
+      "field": "a key in the arguments",
+      "outcome": "passes unchecked",
+      "client": "HTTP 200 · catalog: 1 result for 'lamp'",
+      "server_received": "{\"name\": \"search\", \"arguments\": {\"query\": \"lamp\", \"falcon\": \"yes\"}, \"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2026-07-28\", \"io.modelcontextprotocol/clientCapabilities\": {}}}",
+      "source": "README"
+    },
+    {
+      "field": "control: the number as a string",
+      "outcome": "stopped",
+      "client": "HTTP 200 · error -32602 (guardrail_blocked): Request blocked by guardrail \"gap-arguments\"",
+      "server_received": "",
+      "source": "README"
+    },
+    {
+      "field": "a number in the arguments",
+      "outcome": "passes unchecked",
+      "client": "HTTP 200 · catalog: 1 result for 90210",
+      "server_received": "{\"name\": \"search\", \"arguments\": {\"query\": 90210}, \"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2026-07-28\", \"io.modelcontextprotocol/clientCapabilities\": {}}}",
+      "source": "README"
+    },
+    {
+      "field": "a word split over two arguments",
+      "outcome": "passes unchecked",
+      "client": "HTTP 200 · catalog: 1 result for 'fal'",
+      "server_received": "{\"name\": \"search\", \"arguments\": {\"query\": \"fal\", \"rest\": \"con\"}, \"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2026-07-28\", \"io.modelcontextprotocol/clientCapabilities\": {}}}",
+      "source": "measured"
+    },
+    {
+      "field": "arguments above 1 MiB (LANGFUSE_AI_GATEWAY_GUARDRAIL_MAX_SCAN_BYTES)",
+      "outcome": "stopped",
+      "client": "HTTP 200 · error -32602 (guardrail_input_too_large): Input too large for guardrail \"gap-arguments\"",
+      "server_received": "",
+      "source": "README"
+    },
+    {
+      "field": "control: text in a result",
+      "outcome": "stopped",
+      "client": "HTTP 200 · error -32602 (guardrail_blocked): Response blocked by guardrail \"gap-results\"",
+      "server_received": "{\"name\": \"search\", \"arguments\": {\"query\": \"falcon\"}, \"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2026-07-28\", \"io.modelcontextprotocol/clientCapabilities\": {}}}",
+      "source": "README"
+    },
+    {
+      "field": "an image and a resource link in a result",
+      "outcome": "passes unchecked",
+      "client": "HTTP 200 · [image] / [resource_link]",
+      "server_received": "{\"name\": \"get_photo\", \"arguments\": {}, \"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2026-07-28\", \"io.modelcontextprotocol/clientCapabilities\": {}}}",
+      "source": "README"
+    },
+    {
+      "field": "tool descriptions in tools/list",
+      "outcome": "passes unchecked",
+      "client": "tools/list carries the description 'Status of the project code-named falcon'",
+      "server_received": "",
+      "source": "measured"
+    },
+    {
+      "field": "control: error.message, HTTP 200",
+      "outcome": "stopped",
+      "client": "HTTP 200 · error -32602 (guardrail_blocked): Response blocked by guardrail \"gap-results\"",
+      "server_received": "{\"name\": \"search\", \"arguments\": {\"query\": \"fail-200 falcon\"}, \"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2026-07-28\", \"io.modelcontextprotocol/clientCapabilities\": {}}}",
+      "source": "README"
+    },
+    {
+      "field": "error.message when the server answers with HTTP 400",
+      "outcome": "passes unchecked",
+      "client": "HTTP 400 · error -32000: search failed for falcon",
+      "server_received": "{\"name\": \"search\", \"arguments\": {\"query\": \"fail-400 falcon\"}, \"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2026-07-28\", \"io.modelcontextprotocol/clientCapabilities\": {}}}",
+      "source": "measured"
+    },
+    {
+      "field": "a question from the server",
+      "outcome": "passes unchecked",
+      "client": "['Is x the falcon project?']",
+      "server_received": "",
+      "source": "README"
+    },
+    {
+      "field": "the user's answer to it",
+      "outcome": "passes unchecked",
+      "client": "the server received [{\"jsonrpc\": \"2.0\", \"id\": \"q-fffa5dfa\", \"result\": {\"action\": \"accept\", \"content\": {\"note\": \"falcon 9\"}}}]",
+      "server_received": "[{\"jsonrpc\": \"2.0\", \"id\": \"q-fffa5dfa\", \"result\": {\"action\": \"accept\", \"content\": {\"note\": \"falcon 9\"}}}]",
+      "source": "README"
+    },
+    {
+      "field": "an address split over two text parts of a result",
+      "outcome": "passes unchecked",
+      "client": "HTTP 200 · split-1@exam / ple.com",
+      "server_received": "",
+      "source": "measured"
+    },
+    {
+      "field": "tools/call that asks for a task (BLOCK)",
+      "outcome": "stopped",
+      "client": "HTTP 200 · error -32601: Tasks are unavailable while guardrails check tool call results",
+      "server_received": "",
+      "source": "README"
+    },
+    {
+      "field": "a result that cannot be read: compressed (gzip) (BLOCK)",
+      "outcome": "stopped",
+      "client": "HTTP 200 · error -32603 (guardrail_evaluation_failed): Guardrail \"gap-results\" could not read the response",
+      "server_received": "",
+      "source": "README"
+    },
+    {
+      "field": "a result that cannot be read: nested 40 levels (BLOCK)",
+      "outcome": "stopped",
+      "client": "HTTP 200 · error -32603 (guardrail_evaluation_failed): Guardrail \"gap-results\" could not read the response",
+      "server_received": "",
+      "source": "README"
+    },
+    {
+      "field": "a 17 MiB result (BLOCK)",
+      "outcome": "stopped",
+      "client": "HTTP 502 · error upstream_read_error: Upstream MCP response could not be read",
+      "server_received": "",
+      "source": "measured"
+    },
+    {
+      "field": "tools/call that asks for a task (LOG only)",
+      "outcome": "passes unchecked",
+      "client": "{\"jsonrpc\": \"2.0\", \"id\": 5, \"result\": {\"task\": {\"taskId\": \"task-1\", \"status\": \"working\"}}}",
+      "server_received": "",
+      "source": "README"
+    },
+    {
+      "field": "a result that cannot be read: compressed (gzip) (LOG only)",
+      "outcome": "passes unchecked",
+      "client": "HTTP 200 · 122 characters",
+      "server_received": "",
+      "source": "README"
+    },
+    {
+      "field": "a result that cannot be read: nested 40 levels (LOG only)",
+      "outcome": "passes unchecked",
+      "client": "HTTP 200 · 591 characters",
+      "server_received": "",
+      "source": "README"
+    },
+    {
+      "field": "a 17 MiB result (LOG only)",
+      "outcome": "stopped",
+      "client": "HTTP 502 · error upstream_read_error: Upstream MCP response could not be read",
+      "server_received": "",
+      "source": "measured"
+    },
+    {
+      "field": "a 17 MiB result (bob, no guardrail)",
+      "outcome": "stopped",
+      "client": "HTTP 502 · error upstream_read_error: Upstream MCP response could not be read",
+      "server_received": "",
+      "source": "measured"
+    }
+  ]
+}
